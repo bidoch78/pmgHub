@@ -1,11 +1,12 @@
-#include <Arduino.h>
 #include <pmgHubConfig.h>
-#include <pmgHubServices.h>
-#include <pmgHubWebServer.h>
-#include <pmgHubSensorsSimulator.h>
-#include <pmgHubSessionManager.h>
-#include <pmgHubClientSessionManager.h>
-#include <pmgHubDevices.h>
+
+#include <pmgHubStorage.hpp>
+#include <pmgHubServices.hpp>
+#include <pmgHubWebServer.hpp>
+#include <pmgHubSensorsSimulator.hpp>
+#include <pmgHubSessionManager.hpp>
+#include <pmgHubClientSessionManager.hpp>
+#include <pmgHubDevices.hpp>
 
 pmgHub::devices myDevices;
 pmgHub::sessionManager mySessions(pmgHub::config::sessionTimeoutMs); 
@@ -24,8 +25,8 @@ void setup()
     myWebServer.initialize();
 
     // Serial.println("pmgHub started");
-    // Serial.printf("PSRAM total: %u", ESP.getPsramSize());
-    // Serial.printf("PSRAM free: %u", ESP.getFreePsram());
+    // Serial.printf("PSRAM total: %lu", ESP.getPsramSize());
+    // Serial.printf("PSRAM free: %lu", ESP.getFreePsram());
     
 }
 

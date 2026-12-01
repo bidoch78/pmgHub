@@ -1,6 +1,6 @@
 #pragma once
 
-#include <pmgHubSensors.h>
+#include <pmgHubSensors.hpp>
 #include <vector>
 
 namespace pmgHub {
@@ -24,7 +24,7 @@ namespace pmgHub {
 
         private:
 
-            std::map<sensor::sensorId, sensorSimData> _simData;
+            std::map<sensorId, sensorSimData> _simData;
 
         public:
 
@@ -33,11 +33,12 @@ namespace pmgHub {
             
             void retrieveSensors(const std::vector<sensor*>& sensors) override;
 
-            const sensorSimData* getSimData(sensor::sensorId id) const;
+            const sensorSimData* getSimData(sensorId id) const;
+            
             static float randomFloat(float min, float max);
             static float randomBool(float min, float max);
             static float convertLinar(float value, float inMin, float inMax, float outMin, float outMax);
+            
+    };
 
-        };
-
-};
+}

@@ -1,4 +1,4 @@
-#include <pmgHubServices.h>
+#include <pmgHubServices.hpp>
 
 using namespace pmgHub;
 

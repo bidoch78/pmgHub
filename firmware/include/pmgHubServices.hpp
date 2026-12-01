@@ -1,10 +1,10 @@
 #pragma once
 
-#include <pmgHubClientSessionManager.h>
-#include <pmgHubSessionManager.h>
-#include <pmgHubStorage.h>
-#include <pmgHubSensors.h>
-#include <pmgHubDevices.h>
+#include <pmgHubClientSessionManager.hpp>
+#include <pmgHubSessionManager.hpp>
+#include <pmgHubStorage.hpp>
+#include <pmgHubSensors.hpp>
+#include <pmgHubDevices.hpp>
 
 namespace pmgHub {
 
@@ -39,4 +39,4 @@ namespace pmgHub {
 
     };
 
-};
+}

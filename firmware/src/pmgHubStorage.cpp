@@ -1,4 +1,4 @@
-#include <pmgHubStorage.h>
+#include <pmgHubStorage.hpp>
 #include <LittleFS.h>
 
 using namespace pmgHub;
@@ -15,10 +15,10 @@ storage::storage() {
         Serial.println("Failed to mount storage filesystem");
     }
 
-};
+}
 
-fs::LittleFSFS& storage::getWebFS() { return _webFS; };
-fs::LittleFSFS& storage::getDataFS() { return _dataFS; } ;
+fs::LittleFSFS& storage::getWebFS() { return _webFS; }
+fs::LittleFSFS& storage::getDataFS() { return _dataFS; } 
 
-bool storage::isWebReady() const { return _webReady; };
-bool storage::isDataReady() const { return _dataReady; };
+bool storage::isWebReady() const { return _webReady; }
+bool storage::isDataReady() const { return _dataReady; }

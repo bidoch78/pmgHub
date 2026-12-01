@@ -1,12 +1,9 @@
-#include <pmgHubDevices.h>
-#include <pmgHubDevice.h>
+#include <pmgHubDevices.hpp>
+#include <pmgHubDevice.hpp>
 
 using namespace pmgHub;
 
-devices::devices() {
-};
-
-device& devices::registerWebAdmin(const String token) { 
+device& devices::registerWebAdmin(const token_t token) { 
     device nDev(token);
     auto [it, inserted] = _devices.emplace(nDev.getUID(), std::move(nDev));
     device& mapDevice = it->second; 
@@ -14,7 +11,7 @@ device& devices::registerWebAdmin(const String token) {
     mapDevice.setWebAdmin(true);
     mapDevice.setConnected(true);
     return mapDevice;
-};
+}
 
 device& devices::registerDevice() {
     device nDev;
@@ -22,4 +19,4 @@ device& devices::registerDevice() {
     device& mapDevice = it->second; 
     mapDevice.setServices(*_services);
     return mapDevice;
-};
+}

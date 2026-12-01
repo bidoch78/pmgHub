@@ -1,5 +1,5 @@
 
-#include "pmgHubCryptoManager.h"
+#include <pmgHubCryptoManager.hpp>
 
 #include <esp_random.h>
 #include <mbedtls/md.h>
@@ -12,31 +12,29 @@ using namespace pmgHub;
 // Convert binary -> hexal
 // =====================================================
 
-String CryptoManager::toHex(const uint8_t* data, size_t length) {
+std::string CryptoManager::toHex(const uint8_t* data, size_t length) {
     
     static constexpr char HEX_DIGITS[] = "0123456789abcdef";
 
-    String result;
-
-    if (!result.reserve(length * 2)) {
-        return String();
-    }
+    std::string result(length * 2, '\0');
 
     for (size_t i = 0; i < length; ++i) {
-        result += HEX_DIGITS[data[i] >> 4];
-        result += HEX_DIGITS[data[i] & 0x0F];
+        result[i * 2]     = HEX_DIGITS[data[i] >> 4];
+        result[i * 2 + 1] = HEX_DIGITS[data[i] & 0x0F];
     }
 
     return result;
+
 }
 
 // =====================================================
 // Convert hexa -> binary
 // =====================================================
 
-bool CryptoManager::fromHex(const String& hex, uint8_t* output, size_t outputLength) {
+bool CryptoManager::fromHex(const std::string& hex, uint8_t* output, size_t outputLength) {
 
     if (hex.length() != outputLength * 2) return false;
+    if (outputLength > 0 && output == nullptr) return false;
 
     auto hexValue = [](char c) -> int {
         if (c >= '0' && c <= '9')
@@ -67,6 +65,7 @@ bool CryptoManager::fromHex(const String& hex, uint8_t* output, size_t outputLen
     }
 
     return true;
+
 }
 
 // =====================================================
@@ -89,15 +88,15 @@ bool CryptoManager::constantTimeEqual(const uint8_t* a, const uint8_t* b, size_t
 // Generate Random Hexadecimal Values
 // =====================================================
 
-String CryptoManager::randomHex(size_t byteCount) {
+std::string CryptoManager::randomHex(size_t byteCount) {
 
-    if (byteCount == 0 || byteCount > TOKEN_SIZE) return String();
+    if (byteCount == 0 || byteCount > TOKEN_SIZE) return {};
 
     uint8_t buffer[TOKEN_SIZE] = {};
 
     esp_fill_random(buffer, byteCount);
 
-    String result = toHex(buffer, byteCount);
+    std::string result = toHex(buffer, byteCount);
 
     mbedtls_platform_zeroize(buffer, sizeof(buffer));
 
@@ -105,30 +104,34 @@ String CryptoManager::randomHex(size_t byteCount) {
 
 }
 
-String CryptoManager::generateSalt() { return randomHex(SALT_SIZE); }
+std::string CryptoManager::generateSalt() { return randomHex(SALT_SIZE); }
 
-String CryptoManager::generateToken() { return randomHex(TOKEN_SIZE); }
+token_t CryptoManager::generateToken() { return randomHex(TOKEN_SIZE); }
 
-String CryptoManager::generateNonce() { return randomHex(NONCE_SIZE); }
+std::string CryptoManager::generateNonce() { return randomHex(NONCE_SIZE); }
 
-String CryptoManager::generateUID() { return randomHex(UID_SIZE); }
+std::string CryptoManager::generateUID() { return randomHex(UID_SIZE); }
 
 // =====================================================
 // Hash Password with PBKDF2-HMAC-SHA256
 // =====================================================
 
-bool CryptoManager::hashPassword( const String& password, const String& saltHex, String& hashHex, uint32_t iterations) {
-    
-    hashHex = "";
+bool CryptoManager::hashPassword(const std::string& password, const std::string& saltHex, std::string& hashHex, uint32_t iterations) {
 
-    if (password.isEmpty()) return false;
+    hashHex.clear();
+
+    if (password.empty() || iterations == 0) return false;
 
     uint8_t salt[SALT_SIZE] = {};
     uint8_t hash[HASH_SIZE] = {};
 
-    if (!fromHex(saltHex, salt, sizeof(salt))) return false;
+    if (!fromHex(saltHex, salt, sizeof(salt))) {
+        mbedtls_platform_zeroize(salt, sizeof(salt));
+        return false;
+    }
 
     const mbedtls_md_info_t* md = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+
     if (md == nullptr) {
         mbedtls_platform_zeroize(salt, sizeof(salt));
         return false;
@@ -138,20 +141,11 @@ bool CryptoManager::hashPassword( const String& password, const String& saltHex,
     mbedtls_md_init(&context);
 
     int result = mbedtls_md_setup(&context, md, 1);
-    if (result == 0) {
-        result = mbedtls_pkcs5_pbkdf2_hmac(
-            &context,
-            reinterpret_cast<const unsigned char*>(password.c_str()),
-            password.length(),
-            salt,
-            sizeof(salt),
-            iterations,
-            sizeof(hash),
-            hash
-        );
-    }
+
+    if (result == 0) result = mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA256, reinterpret_cast<const unsigned char*>(password.data()), password.size(), salt, sizeof(salt), iterations, sizeof(hash), hash);
 
     mbedtls_md_free(&context);
+
     mbedtls_platform_zeroize(salt, sizeof(salt));
 
     if (result != 0) {
@@ -163,7 +157,12 @@ bool CryptoManager::hashPassword( const String& password, const String& saltHex,
 
     mbedtls_platform_zeroize(hash, sizeof(hash));
 
-    return hashHex.length() == HASH_SIZE * 2;
+    if (hashHex.size() != HASH_SIZE * 2) {
+        hashHex.clear();
+        return false;
+    }
+
+    return true;
 
 }
 
@@ -171,13 +170,13 @@ bool CryptoManager::hashPassword( const String& password, const String& saltHex,
 // Verify Password with PBKDF2-HMAC-SHA256
 // =====================================================
 
-bool CryptoManager::verifyPassword(const String& password, const String& saltHex, const String& expectedHashHex, uint32_t iterations) {
+bool CryptoManager::verifyPassword(const std::string& password, const std::string& saltHex, const std::string& expectedHashHex, uint32_t iterations) {
     
     uint8_t expected[HASH_SIZE] = {};
 
     if (!fromHex(expectedHashHex, expected, sizeof(expected))) return false;
 
-    String calculatedHex;
+    std::string calculatedHex;
 
     if (!hashPassword(password, saltHex, calculatedHex, iterations)) {
         mbedtls_platform_zeroize(expected, sizeof(expected));
@@ -197,24 +196,25 @@ bool CryptoManager::verifyPassword(const String& password, const String& saltHex
 
     mbedtls_platform_zeroize(calculated, sizeof(calculated));
 
-    // clear the calculatedHex string to remove sensitive data from memory
-    calculatedHex = "";
-
     return valid;
+
 }
 
 // =====================================================
 // HMAC-SHA256
 // =====================================================
 
-bool CryptoManager::computeHMAC(const String& secretHex, const String& message, String& hmacHex) {
+bool CryptoManager::computeHMAC(const std::string& secretHex, const std::string& message, std::string& hmacHex) {
     
-    hmacHex = "";
+    hmacHex.clear();
 
     uint8_t secret[TOKEN_SIZE] = {};
     uint8_t digest[HASH_SIZE] = {};
 
-    if (!fromHex(secretHex, secret, sizeof(secret))) return false;
+    if (!fromHex(secretHex, secret, sizeof(secret))) {
+        mbedtls_platform_zeroize(secret, sizeof(secret));
+        return false;
+    }
 
     const mbedtls_md_info_t* md = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
 
@@ -223,16 +223,7 @@ bool CryptoManager::computeHMAC(const String& secretHex, const String& message, 
         return false;
     }
 
-    int result = mbedtls_md_hmac(
-        md,
-        secret,
-        sizeof(secret),
-        reinterpret_cast<const unsigned char*>(
-            message.c_str()
-        ),
-        message.length(),
-        digest
-    );
+    const int result = mbedtls_md_hmac(md, secret, sizeof(secret), reinterpret_cast<const unsigned char*>(message.data()), message.size(), digest);
 
     mbedtls_platform_zeroize(secret, sizeof(secret));
 
@@ -245,20 +236,24 @@ bool CryptoManager::computeHMAC(const String& secretHex, const String& message, 
 
     mbedtls_platform_zeroize(digest, sizeof(digest));
 
-    return hmacHex.length() == HASH_SIZE * 2;
+    return hmacHex.size() == HASH_SIZE * 2;
+
 }
 
 // =====================================================
 // VERIFY HMAC-SHA256
 // =====================================================
 
-bool CryptoManager::verifyHMAC(const String& secretHex, const String& message, const String& expectedHmacHex) {
+bool CryptoManager::verifyHMAC(const std::string& secretHex, const std::string& message, const std::string& expectedHmacHex) {
     
     uint8_t expected[HASH_SIZE] = {};
 
-    if (!fromHex(expectedHmacHex, expected, sizeof(expected))) return false;
+    if (!fromHex(expectedHmacHex, expected, sizeof(expected))) {
+        mbedtls_platform_zeroize(expected, sizeof(expected));
+        return false;
+    }
 
-    String calculatedHex;
+    std::string calculatedHex;
 
     if (!computeHMAC(secretHex, message, calculatedHex)) {
         mbedtls_platform_zeroize(expected, sizeof(expected));
@@ -269,17 +264,23 @@ bool CryptoManager::verifyHMAC(const String& secretHex, const String& message, c
 
     if (!fromHex(calculatedHex, calculated, sizeof(calculated))) {
         mbedtls_platform_zeroize(expected, sizeof(expected));
+        mbedtls_platform_zeroize(calculated, sizeof(calculated));
+
+        if (!calculatedHex.empty())
+            mbedtls_platform_zeroize(
+                calculatedHex.data(),
+                calculatedHex.size()
+            );
+
         return false;
     }
 
-    bool valid = constantTimeEqual(expected, calculated, HASH_SIZE);
+    const bool valid = constantTimeEqual(expected, calculated, HASH_SIZE);
 
     mbedtls_platform_zeroize(expected, sizeof(expected));
-
     mbedtls_platform_zeroize(calculated, sizeof(calculated));
 
-    // clear the calculatedHex string to remove sensitive data from memory
-    calculatedHex = "";
+    if (!calculatedHex.empty()) mbedtls_platform_zeroize(calculatedHex.data(), calculatedHex.size());
 
     return valid;
 

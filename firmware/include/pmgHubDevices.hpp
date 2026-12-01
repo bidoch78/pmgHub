@@ -1,8 +1,7 @@
 #pragma once
 
-#include <Arduino.h>
-#include <pmgHubServicesBase.h>
-#include <pmgHubDevice.h>
+#include <pmgHubServicesBase.hpp>
+#include <pmgHubDevice.hpp>
 #include <map>
 
 namespace pmgHub {
@@ -11,16 +10,16 @@ namespace pmgHub {
 
         private:
 
-            std::map<String, device> _devices;
+            std::map<token_t, device> _devices;
             
         public:
 
-            devices();
+            devices() = default;
             ~devices() = default;
 
-            device& registerWebAdmin(const String token);
+            device& registerWebAdmin(const token_t token);
             device& registerDevice();
 
     };
     
-};
+}

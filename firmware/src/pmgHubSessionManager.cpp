@@ -1,23 +1,19 @@
-#include <Arduino.h>
-#include <map>
-#include <pmgHubSessionManager.h>
+#include <pmgHubSessionManager.hpp>
 
 using namespace pmgHub;
 
-sessionManager::sessionManager(uint32_t timeoutMs, const String& storePath)
-                                : _timeoutMs(timeoutMs), _storePath(storePath) {
-
+sessionManager::sessionManager(uint32_t timeoutMs, const std::string& storePath) : _timeoutMs(timeoutMs), _storePath(storePath) {
     //Load last sessions stored    
     loadSession();
-};
+}
 
 void sessionManager::loadSession() {
 
-};
+}
 
 void sessionManager::saveSessions() {
 
-};
+}
 
 void sessionManager::cleanup(bool save) {
     
@@ -35,16 +31,16 @@ void sessionManager::cleanup(bool save) {
 
     if (removedCount > 0 && save) saveSessions();
 
-};
+}
 
-String sessionManager::create(sessionType session_type) {
+token_t sessionManager::create(sessionType session_type) {
     
     cleanup();
 
     //If number of sessions is greater than maxSessions, remove the oldest session based on the lastActivity timestamp
     if (_sessions.size() >= pmgHub::config::maxSessions) {
         
-        const String* oldToken = nullptr;
+        const token_t* oldToken = nullptr;
         uint32_t oldActivity;
         for (auto& [token, sessionData] : _sessions) {
             if (oldToken == nullptr || oldActivity > sessionData.lastActivity) {
@@ -58,25 +54,25 @@ String sessionManager::create(sessionType session_type) {
     }
 
     //Create a new session token and ensure it's unique
-    String token;
+    token_t token;
     do {
         token = CryptoManager::generateToken();
     } while (!_sessions.emplace(token, sessionData(millis(), session_type)).second);
 
     return token;
 
-};
+}
 
-bool sessionManager::isType(const String& token, sessionManager::sessionType session_type) {
+bool sessionManager::isType(const token_t& token, sessionManager::sessionType session_type) {
     return getType(token) == session_type;
-};
+}
 
-sessionManager::sessionType sessionManager::getType(const String& token) {
+sessionManager::sessionType sessionManager::getType(const token_t& token) {
     auto it = _sessions.find(token);
     return it != _sessions.end() ? it->second.type : sessionManager::sessionType::unknown;
-};
+}
 
-bool sessionManager::validate(const String& token) {
+bool sessionManager::validate(const token_t& token) {
     auto it = _sessions.find(token);
     if (it != _sessions.end()) {
 
@@ -92,12 +88,12 @@ bool sessionManager::validate(const String& token) {
 
     }
     return false;
-};
+}
 
-bool sessionManager::remove(const String& token) {
+bool sessionManager::remove(const token_t& token) {
     bool removed = _sessions.erase(token) > 0;
     saveSessions();
     return removed;
-};
+}
 
 uint32_t sessionManager::countActiveSessions() { return _sessions.size(); };

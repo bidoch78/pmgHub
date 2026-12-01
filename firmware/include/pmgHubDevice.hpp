@@ -1,43 +1,45 @@
 #pragma once
 
-#include <Arduino.h>
-#include <pmgHubServicesBase.h>
+#include <pmgHubServicesBase.hpp>
+#include <pmgHubCryptoManager.hpp>
 
 namespace pmgHub {
+
+    using dUID_t = std::string;
 
     class device : public servicesBase {
 
         private:
 
-            String _uid;
-            String _token;
+            dUID_t _uid;
+            token_t _token;
             bool _isWebAdmin = false;
             bool _listenSensors = false;
             bool _connected = false;
             bool _pairing = false;
             bool _persistent = false;
-            String _name;
-            String _mac;
-            //std::map<> _sensors
-            // std::map<> _typeUnits
-            String _nonce;
+            std::string _name;
+            std::string _mac;
+//             //std::map<> _sensors
+//             // std::map<> _typeUnits
+            std::string _nonce;
             
         public:
 
             device();
-            device(String token);
+            device(token_t token);
 
             ~device() = default;
 
-            const String& getUID() const;
-            const String& getMAC() const; 
+            const dUID_t& getUID() const;
+            const std::string& getMAC() const; 
             bool isWebAdmin();
             bool isConnected();
 
-            void setMAC(const String mac);
+            void setMAC(const std::string mac);
             void setWebAdmin(bool admin);
             void setConnected(bool conn);
 
-};
+    };
 
 }

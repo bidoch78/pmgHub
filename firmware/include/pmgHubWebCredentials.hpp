@@ -1,6 +1,6 @@
 #pragma once
 
-#include <pmgHubServices.h>
+#include <pmgHubServices.hpp>
 #include <ArduinoJson.h>
 
 namespace pmgHub {
@@ -10,7 +10,6 @@ namespace pmgHub {
         private:
 
             services& _services;
-
             JsonDocument readCredentials();
 
         public:
@@ -19,10 +18,9 @@ namespace pmgHub {
             ~webCredentials() = default;
 
             bool hasCredentials();
-            bool isValidPassword(const String& password);
-            bool initializeCredentials(const String& password);
-
+            bool isValidPassword(const std::string& password);
+            bool initializeCredentials(const std::string& password);
 
     };
 
-};
+}

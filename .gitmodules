@@ -1,0 +1,3 @@
+[submodule "firmware/lib/pmglib"]
+	path = firmware/lib/pmglib
+	url = git@github.com:bidoch78/pmgLib.git

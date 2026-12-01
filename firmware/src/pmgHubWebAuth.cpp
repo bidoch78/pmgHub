@@ -1,73 +1,80 @@
-#include <pmgHubWebAuth.h>
+#include <pmgHubWebAuth.hpp>
 
 using namespace pmgHub;
 
-String webAuth::setSessionCookie(String& token, uint32_t maxAgeMs) {
-    return "session=" + token + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" + String(maxAgeMs/1000);
-};
+std::string webAuth::setSessionCookie(std::string& token, uint32_t maxAgeMs) {
+    return "session=" + token + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" + std::to_string(maxAgeMs/1000);
+}
 
-String webAuth::clearSessionCookie() {
+std::string webAuth::clearSessionCookie() {
     return "session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0";
-};
+}
 
-String webAuth::getSessionToken(httpd_req_t* req) { 
+std::string webAuth::getSessionToken(httpd_req_t* req) { 
     return getCookieData(webAuth::getCookieFromReq(req), "session"); 
 }
 
 bool webAuth::isAuthenticated(httpd_req_t* req) {
-    String token = getSessionToken(req);
+    token_t token = getSessionToken(req);
     return _services.getSessions().validate(token);
 };
 
 sessionManager::sessionType webAuth::getSessionTypeAuthenticated(httpd_req_t* req) { 
-    String token = getSessionToken(req);
+    token_t token = getSessionToken(req);
     if (!_services.getSessions().validate(token)) return sessionManager::sessionType::unknown;
     return _services.getSessions().getType(token);
 };
 
-String webAuth::getCookieFromReq(httpd_req_t* req) {
+std::string webAuth::getCookieFromReq(httpd_req_t* req) {
 
     size_t len = httpd_req_get_hdr_value_len(req, "Cookie");
 
     if (len == 0) return "";
 
-    char* buffer = new char[len + 1];
-    if (!buffer) return "";
+    std::string cookies(len + 1, '\0');
 
-    if (httpd_req_get_hdr_value_str(req, "Cookie", buffer, len + 1) != ESP_OK) { delete[] buffer; return ""; }
+    if (httpd_req_get_hdr_value_str(req, "Cookie", cookies.data(), len + 1) != ESP_OK) { return ""; }
 
-    String cookies(buffer);
-
-    delete[] buffer;
+    cookies.resize(len);
 
     return cookies;
+
 }
 
-String webAuth::getCookieData(const String& cookieHeader, const String& cookieName) {
+std::string webAuth::getCookieData(const std::string& cookieHeader, const std::string& cookieName) {
 
-    int32_t start = 0;
+   size_t start = 0;
 
     while (start < cookieHeader.length()) {
-        
-        int32_t end = cookieHeader.indexOf(';', start);
 
-        if (end < 0) end = cookieHeader.length();
+        size_t end = cookieHeader.find(';', start);
 
-        String part = cookieHeader.substring(start, end);
-        part.trim();
+        if (end == std::string::npos) end = cookieHeader.length();
 
-        int32_t separator = part.indexOf('=');
+        std::string part = cookieHeader.substr(start, end - start);
 
-        if (separator >= 0) {
+        // Trim
+        auto trim = [](std::string& s) {
+            auto notSpace = [](unsigned char c) { return !std::isspace(c); };
+            s.erase(s.begin(), std::find_if(s.begin(), s.end(), notSpace));
+            s.erase(std::find_if(s.rbegin(), s.rend(), notSpace).base(), s.end());
+        };
 
-            String name = part.substring(0, separator);
-            name.trim();
+        trim(part);
+
+        size_t separator = part.find('=');
+
+        if (separator != std::string::npos) {
+
+            std::string name = part.substr(0, separator);
+            trim(name);
 
             if (name == cookieName) {
-                String value = part.substring(separator + 1);
-                value.trim();
+                std::string value = part.substr(separator + 1);
+                trim(value);
                 return value;
             }
+
         }
 
         start = end + 1;
@@ -76,4 +83,4 @@ String webAuth::getCookieData(const String& cookieHeader, const String& cookieNa
 
     return "";
 
-};
+}

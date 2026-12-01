@@ -10,6 +10,8 @@
             "includePath": [
                 "/home/yann/dev/me/pmghub/firmware/include",
                 "/home/yann/dev/me/pmghub/firmware/src",
+                "/home/yann/dev/me/pmghub/firmware/lib/pmglib/include",
+                "/home/yann/dev/me/pmghub/firmware/lib/pmglib/src",
                 "/home/yann/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src",
                 "/home/yann/.platformio/packages/framework-arduinoespressif32/libraries/Network/src",
                 "/home/yann/.platformio/packages/framework-arduinoespressif32/libraries/LittleFS/src",
@@ -454,6 +456,8 @@
                 "path": [
                     "/home/yann/dev/me/pmghub/firmware/include",
                     "/home/yann/dev/me/pmghub/firmware/src",
+                    "/home/yann/dev/me/pmghub/firmware/lib/pmglib/include",
+                    "/home/yann/dev/me/pmghub/firmware/lib/pmglib/src",
                     "/home/yann/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src",
                     "/home/yann/.platformio/packages/framework-arduinoespressif32/libraries/Network/src",
                     "/home/yann/.platformio/packages/framework-arduinoespressif32/libraries/LittleFS/src",

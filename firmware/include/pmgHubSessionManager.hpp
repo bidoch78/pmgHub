@@ -1,9 +1,8 @@
 #pragma once
 
-#include <Arduino.h>
 #include <map>
-#include <pmgHubServicesBase.h>
-#include <pmgHubCryptoManager.h>
+#include <pmgHubServicesBase.hpp>
+#include <pmgHubCryptoManager.hpp>
 
 namespace pmgHub {
 
@@ -28,8 +27,8 @@ namespace pmgHub {
             };
 
             uint32_t _timeoutMs;
-            String _storePath;
-            std::map<String, sessionData> _sessions;
+            std::string _storePath;
+            std::map<token_t, sessionData> _sessions;
 
             void loadSession();
             void saveSessions();
@@ -37,20 +36,20 @@ namespace pmgHub {
 
         public:
 
-            sessionManager(uint32_t timeoutMs = 60*60*1000, const String& storePath = "/sessions.json");
+            sessionManager(uint32_t timeoutMs = 60*60*1000, const std::string& storePath = "/sessions.json");
             ~sessionManager() = default;
 
-            String create(sessionType session_type);
+            token_t create(sessionType session_type);
 
-            bool isType(const String& token, sessionType session_type);
-            sessionType getType(const String& token);
+            bool isType(const token_t& token, sessionType session_type);
+            sessionType getType(const token_t& token);
 
-            bool validate(const String& token);
+            bool validate(const token_t& token);
 
-            bool remove(const String& token);
+            bool remove(const token_t& token);
 
             uint32_t countActiveSessions();
 
     };
 
-};
+}

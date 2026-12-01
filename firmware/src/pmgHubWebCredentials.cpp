@@ -1,9 +1,9 @@
-#include <pmgHubConfig.h>
-#include <pmgHubWebCredentials.h>
-#include <LittleFS.h>
-#include <pmgHubServices.h>
+// #include <pmgHubConfig.h>
+#include <pmgHubWebCredentials.hpp>
+// #include <LittleFS.h>
+// #include <pmgHubServices.h>
 #include <ArduinoJson.h>
-#include <pmgHubCryptoManager.h>
+// #include <pmgHubCryptoManager.h>
 
 using namespace pmgHub;
 
@@ -28,16 +28,16 @@ JsonDocument webCredentials::readCredentials() {
 
     return doc;
 
-};
+}
 
 bool webCredentials::hasCredentials() {
     JsonDocument doc = readCredentials();
     return (doc.is<JsonObject>() && doc.size() > 0);
-};
+}
 
-bool webCredentials::isValidPassword(const String& password) {
+bool webCredentials::isValidPassword(const std::string& password) {
 
-    if (password.isEmpty()) return false;
+    if (password.empty()) return false;
 
     // if (password == emergencyPasswordAdmin) {
     //     resetCredentials();
@@ -46,69 +46,90 @@ bool webCredentials::isValidPassword(const String& password) {
 
     const JsonDocument credentials = readCredentials();
 
-    if (!credentials.is<JsonObject>() && credentials.size() == 0) return false;
+    if (!credentials.is<JsonObject>() || credentials.size() == 0) return false;
 
-    const String algorithm = credentials["algorithm"].as<String>();
+    const std::string algorithm = credentials["algorithm"].as<std::string>();
 
     if (algorithm == "pbkdf2-sha256") {
                     
-        const String salt = credentials["salt"].as<String>();
-        const String expectedHash = credentials["hash"].as<String>();
+        const std::string salt = credentials["salt"].as<std::string>();
+        const std::string expectedHash = credentials["hash"].as<std::string>();
         const uint32_t iterations = credentials["iterations"].as<uint32_t>();
 
-        String computedHash;
+        std::string computedHash;
 
-        bool success = pmgHub::CryptoManager::hashPassword(password, salt, computedHash, iterations);
+        if (salt.empty() || expectedHash.empty() || iterations == 0) return false;
 
-        if (success) return (computedHash == expectedHash);
+        if (!pmgHub::CryptoManager::hashPassword(password, salt, computedHash, iterations)) return false;
+
+        return (computedHash == expectedHash);
 
     }
     
     return false;
 
-};
+}
 
-bool webCredentials::initializeCredentials(const String& password) {
-                
+bool webCredentials::initializeCredentials(const std::string& password) {
+            
+    if (password.empty()) return false;
     if (hasCredentials()) return false;
     if (!_services.getStorage().isDataReady()) return false;
 
-    // Save credentials
-    String salt = pmgHub::CryptoManager::generateSalt();
-    String hash;
+    fs::LittleFSFS& fs = _services.getStorage().getDataFS();
 
-    bool success = pmgHub::CryptoManager::hashPassword(password, salt, hash, pmgHub::config::PBKDF2_HMAC_SHA256_iterations);
+    constexpr const char* tempPath = "/credentials.tmp";
+    constexpr const char* finalPath = "/credentials.json";    
 
-    if (success) {
-                    
-        JsonDocument doc;
-
-        doc["algorithm"] = "pbkdf2-sha256";
-        doc["iterations"] = pmgHub::config::PBKDF2_HMAC_SHA256_iterations;
-        doc["salt"] = salt;
-        doc["hash"] = hash;
-
-        Serial.println("Credentials initialized successfully.");
-
-        File file = _services.getStorage().getDataFS().open("/credentials.json", "w");
-        if (!file) {
-            Serial.println("Failed to open credentials file for writing.");
-            return false;
-        }
-
-        size_t bytesWritten = serializeJson(doc, file);
-        file.close();
-
-        if (bytesWritten == 0) {
-            Serial.println("Error during JSON writing");
-            return false;
-        }
-
-    } else {
-        Serial.println("Failed to hash password.");
+    // Prevent overwriting existing credentials
+    if (fs.exists(finalPath)) {
+        fs.remove(tempPath);
         return false;
     }
 
+    // Save credentials
+    std::string salt = pmgHub::CryptoManager::generateSalt();
+    if (salt.empty()) return false;
+
+    std::string hash;
+    if (!pmgHub::CryptoManager::hashPassword(password, salt, hash, pmgHub::config::PBKDF2_HMAC_SHA256_iterations)) {
+        Serial.println("Failed to hash password.");
+        return false;        
+    }
+
+    if (hash.empty()) return false;
+
+    JsonDocument doc;
+
+    doc["algorithm"] = "pbkdf2-sha256";
+    doc["iterations"] = pmgHub::config::PBKDF2_HMAC_SHA256_iterations;
+    doc["salt"] = salt;
+    doc["hash"] = hash;
+
+    File file = fs.open(tempPath, "w");
+    if (!file) {
+        Serial.println("Failed to open credentials file for writing.");
+        return false;
+    }
+
+    size_t expectedSize = measureJson(doc);
+    size_t bytesWritten = serializeJson(doc, file);
+    file.flush();
+    file.close();
+
+    if (bytesWritten != expectedSize) {
+        Serial.println("Failed to write credentials.");
+        fs.remove(tempPath);
+        return false;
+    }
+
+    if (!fs.rename(tempPath, finalPath)) {
+        Serial.println("Failed to rename credentials file.");
+        fs.remove(tempPath);
+        return false;
+    }
+
+    Serial.println("Credentials initialized successfully.");
     return true;
 
-};
+}

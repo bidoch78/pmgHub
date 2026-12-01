@@ -1,45 +1,44 @@
-#include <pmgHubSensorsSimulator.h>
-#include <pmgHubSensors.h>
+#include <pmgHubSensorsSimulator.hpp>
+// #include <pmgHubSensors.h>
 #include <esp_random.h>
-#include <algorithm>
+#include <cmath>
+// #include <algorithm>
 
 using namespace pmgHub;
 
 sensorsSimulator::sensorsSimulator() {
 
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::ENGINE_AIRPRESSURE), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { -0.5f, 2.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::ENGINE_COOLANTTEMP), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.0f, 100.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::ENGINE_WB_LEFT), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.68f, 1.36f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::ENGINE_WB_RIGHT), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.68f, 1.36f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::ENGINE_OIL_PRESSURE), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.0f, 7.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::FUEL_PRESSURE), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.0f, 5.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::FUEL_LEVEL), sensorSimData(simDataType::SIM_RANGE, {0.0f, 12.0f}, { 0.0f, 100.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_OIL_TEMP), sensorSimData(simDataType::SIM_RANGE, {0.0f, 12.0f}, { 0.0f, 120.0f }));
+    _simData.emplace(toSensorId(sensorID::ENGINE_AIRPRESSURE), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { -0.5f, 2.0f }));
+    _simData.emplace(toSensorId(sensorID::ENGINE_COOLANTTEMP), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.0f, 100.0f }));
+    _simData.emplace(toSensorId(sensorID::ENGINE_WB_LEFT), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.68f, 1.36f }));
+    _simData.emplace(toSensorId(sensorID::ENGINE_WB_RIGHT), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.68f, 1.36f }));
+    _simData.emplace(toSensorId(sensorID::ENGINE_OIL_PRESSURE), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.0f, 7.0f }));
+    _simData.emplace(toSensorId(sensorID::FUEL_PRESSURE), sensorSimData(simDataType::SIM_RANGE, {0.0f, 5.0f}, { 0.0f, 5.0f }));
+    _simData.emplace(toSensorId(sensorID::FUEL_LEVEL), sensorSimData(simDataType::SIM_RANGE, {0.0f, 12.0f}, { 0.0f, 100.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_OIL_TEMP), sensorSimData(simDataType::SIM_RANGE, {0.0f, 12.0f}, { 0.0f, 120.0f }));
 
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_A), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_B), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_LC), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_NA), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_1), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_2), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_D), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_R), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_SOL_A), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_SOL_B), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_SOL_LC), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_GEARSEL_NA), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_GEARSEL_1), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_GEARSEL_2), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_GEARSEL_D), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::TRANS_GEARSEL_R), sensorSimData(simDataType::SIM_PULL, {0.0f, 12.0f}, { 0.0f, 1.0f }));
 
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::ENV_DAYNIGHT), sensorSimData(simDataType::SIM_PULL, {0.0f, 5.0f}, { 0.0f, 1.0f }));
+    _simData.emplace(toSensorId(sensorID::ENV_DAYNIGHT), sensorSimData(simDataType::SIM_PULL, {0.0f, 5.0f}, { 0.0f, 1.0f }));
 
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::FUEL_LEVEL_LOW), sensorSimData(simDataType::SIM_VIRTUAL, {}, {}));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL), sensorSimData(simDataType::SIM_VIRTUAL, {}, {}));
-    _simData.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_SELECTOR), sensorSimData(simDataType::SIM_VIRTUAL, {}, {}));
+    _simData.emplace(toSensorId(sensorID::FUEL_LEVEL_LOW), sensorSimData(simDataType::SIM_VIRTUAL, {}, {}));
+    _simData.emplace(toSensorId(sensorID::TRANS_GEARSEL), sensorSimData(simDataType::SIM_VIRTUAL, {}, {}));
+    _simData.emplace(toSensorId(sensorID::TRANS_SELECTOR), sensorSimData(simDataType::SIM_VIRTUAL, {}, {}));
 
-};
+}
 
-const sensorsSimulator::sensorSimData* sensorsSimulator::getSimData(sensor::sensorId id) const {
-    
+const sensorsSimulator::sensorSimData* sensorsSimulator::getSimData(sensorId id) const {    
     auto it = _simData.find(id);
     if (it == _simData.end()) return nullptr;
     return &it->second;
-
-};
+}
 
 void sensorsSimulator::retrieveSensors(const std::vector<sensor*>& sensors) {
 
@@ -63,19 +62,22 @@ void sensorsSimulator::retrieveSensors(const std::vector<sensor*>& sensors) {
                 if (data->in.size() > 1) voltage = randomBool(data->in[0], data->in[1]);
                 break;
 
+            case simDataType::SIM_VIRTUAL:
+                break;
+
         }
 
         float value = (data->in.size() > 1 && data->out.size() > 1) ? convertLinar(voltage, data->in[0], data->in[1], data->out[0], data->out[1]) : NAN;
 
         //Update sensor values
-        sensor->setValue(voltage, sensors::convertFloatToSensorValue(value, sensor->getUnit()));
+        sensor->setValue(voltage, units::convertFloatToUnitValue(value, sensor->getUnit()));
 
     //    Serial.printf(" - voltage: %f, value: %f, format: %s\n", voltage, value, sensor->getStringValue());
     
     }
     //Serial.printf("\n");
 
-};
+}
 
 float sensorsSimulator::randomFloat(float min, float max) {
     return min + (esp_random() / (float)UINT32_MAX) * (max - min);

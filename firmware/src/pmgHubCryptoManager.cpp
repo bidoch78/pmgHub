@@ -142,7 +142,18 @@ bool CryptoManager::hashPassword(const std::string& password, const std::string&
 
     int result = mbedtls_md_setup(&context, md, 1);
 
-    if (result == 0) result = mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA256, reinterpret_cast<const unsigned char*>(password.data()), password.size(), salt, sizeof(salt), iterations, sizeof(hash), hash);
+    if (result == 0) {
+        result = mbedtls_pkcs5_pbkdf2_hmac(
+            &context,
+            reinterpret_cast<const unsigned char*>(password.data()),
+            password.size(),
+            salt,
+            sizeof(salt),
+            iterations,
+            sizeof(hash),
+            hash
+        );
+    }
 
     mbedtls_md_free(&context);
 

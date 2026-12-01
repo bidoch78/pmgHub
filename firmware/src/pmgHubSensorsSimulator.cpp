@@ -70,9 +70,8 @@ void sensorsSimulator::retrieveSensors(const std::vector<sensor*>& sensors) {
         float value = (data->in.size() > 1 && data->out.size() > 1) ? convertLinar(voltage, data->in[0], data->in[1], data->out[0], data->out[1]) : NAN;
 
         //Update sensor values
-        sensor->setValue(voltage, units::convertFloatToUnitValue(value, sensor->getUnit()));
-
-    //    Serial.printf(" - voltage: %f, value: %f, format: %s\n", voltage, value, sensor->getStringValue());
+        //sensor->setValue(voltage, units::convertFloatToUnitValue(value, sensor->getUnit()));
+        //Serial.printf(" - voltage: %f, value: %f, format: %s\n", voltage, value, sensor->getStringValue());
     
     }
     //Serial.printf("\n");

@@ -6,7 +6,7 @@
 #include <pmgHubWebAuth.hpp>
 #include <pmgHubWebCredentials.hpp>
 #include <pmgHubServices.hpp>
-// #include <esp_http_server.h>
+#include <esp_http_server.h>
 // #include <pmgHubWebSocket.h>
 
 namespace pmgHub {
@@ -34,15 +34,14 @@ namespace pmgHub {
             bool returnFile(httpd_req_t* req, const std::string& uri);
             void startHttpServer();
 
-//             bool getPostData(httpd_req_t* req, String& data);
-//             esp_err_t sendJson(httpd_req_t* req, const String& json);
-//             esp_err_t webHandler(httpd_req_t *req);
+            bool getPostData(httpd_req_t* req, std::string& data);
+            esp_err_t webHandler(httpd_req_t *req);
 //             esp_err_t wsHandler(httpd_req_t *req);
 //             esp_err_t wsConnection(httpd_req_t *req, int fd);
 
-//             static esp_err_t httpUriHandler(httpd_req_t* req);
+            static esp_err_t httpUriHandler(httpd_req_t* req);
 //             static esp_err_t webSocketHandler(httpd_req_t* req);
-//             static void closeCallback(httpd_handle_t hd, int sockfd);
+            static void closeCallback(httpd_handle_t hd, int sockfd);
 
 //             webSocket* getWebSocket(int fd);
 //             std::map<int, webSocket> _webSockets; 

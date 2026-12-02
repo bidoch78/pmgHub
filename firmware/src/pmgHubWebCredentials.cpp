@@ -30,19 +30,26 @@ JsonDocument webCredentials::readCredentials() {
 
 }
 
+std::string& webCredentials::getEmergencyPassword() { return _emergencyPassword; }
+
 bool webCredentials::hasCredentials() {
     JsonDocument doc = readCredentials();
     return (doc.is<JsonObject>() && doc.size() > 0);
+}
+
+void webCredentials::resetCredentials() {
+    if (!_services.getStorage().isDataReady()) return;
+    _services.getStorage().getDataFS().remove("/credentials.json");
 }
 
 bool webCredentials::isValidPassword(const std::string& password) {
 
     if (password.empty()) return false;
 
-    // if (password == emergencyPasswordAdmin) {
-    //     resetCredentials();
-    //     return true;
-    // }
+    if (password == _emergencyPassword) {
+        resetCredentials();
+        return true;
+    }
 
     const JsonDocument credentials = readCredentials();
 

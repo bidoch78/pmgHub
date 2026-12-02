@@ -11,9 +11,17 @@ JsonDocument webCredentials::readCredentials() {
 
     if (!_services.getStorage().isDataReady()) return JsonDocument();
 
-    File file = _services.getStorage().getDataFS().open("/credentials.json", "r");
+    fs::LittleFSFS& fs = _services.getStorage().getDataFS();
+    constexpr const char* credentialsPath = "/credentials.json";
+
+    if (!fs.exists(credentialsPath)) {
+        //Serial.println("Credentials file not found.");
+        return JsonDocument();
+    }
+
+    File file = fs.open(credentialsPath, "r");
     if (!file) {
-        Serial.println("Failed to open credentials file for reading.");
+        //Serial.println("Failed to open credentials file for reading.");
         return JsonDocument();
     }
 
@@ -22,7 +30,7 @@ JsonDocument webCredentials::readCredentials() {
     file.close();
 
     if (error) {
-        Serial.println("Failed to parse credentials JSON.");
+        //Serial.println("Failed to parse credentials JSON.");
         doc.clear();
     }
 
@@ -44,6 +52,8 @@ void webCredentials::resetCredentials() {
 
 bool webCredentials::isValidPassword(const std::string& password) {
 
+    Serial.printf("Verifying password: %s\n", password.c_str());
+
     if (password.empty()) return false;
 
     if (password == _emergencyPassword) {
@@ -51,14 +61,22 @@ bool webCredentials::isValidPassword(const std::string& password) {
         return true;
     }
 
+    Serial.printf("Reading credentials from storage...\n");
+
     const JsonDocument credentials = readCredentials();
 
-    if (!credentials.is<JsonObject>() || credentials.size() == 0) return false;
+    //Serial.printf("Credentials read: %s\n", credentials.as<std::string>().c_str());
+
+    if (!credentials.is<JsonObjectConst>() || credentials.size() == 0) return false;
 
     const std::string algorithm = credentials["algorithm"].as<std::string>();
 
+    //Serial.printf("Verifying password using algorithm: %s\n", algorithm.c_str());
+
     if (algorithm == "pbkdf2-sha256") {
                     
+        //Serial.println("Verifying password using PBKDF2-HMAC-SHA256...");
+
         const std::string salt = credentials["salt"].as<std::string>();
         const std::string expectedHash = credentials["hash"].as<std::string>();
         const uint32_t iterations = credentials["iterations"].as<uint32_t>();

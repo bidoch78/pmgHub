@@ -3,6 +3,7 @@
 #include <esp_random.h>
 #include <cmath>
 // #include <algorithm>
+#include <Arduino.h>
 
 using namespace pmgHub;
 
@@ -42,10 +43,10 @@ const sensorsSimulator::sensorSimData* sensorsSimulator::getSimData(sensorId id)
 
 void sensorsSimulator::retrieveSensors(const std::vector<sensor*>& sensors) {
 
-    //Serial.printf("Read\n");
+    Serial.printf("Read\n");
     for (sensor* sensor : sensors) {
 
-        //Serial.printf(" %s", sensor->getName().c_str());
+        Serial.printf(" %s", sensor->getName().c_str());
 
         const sensorSimData* data = getSimData(sensor->getId());
         if (data == nullptr) continue;
@@ -70,11 +71,11 @@ void sensorsSimulator::retrieveSensors(const std::vector<sensor*>& sensors) {
         float value = (data->in.size() > 1 && data->out.size() > 1) ? convertLinar(voltage, data->in[0], data->in[1], data->out[0], data->out[1]) : NAN;
 
         //Update sensor values
-        //sensor->setValue(voltage, units::convertFloatToUnitValue(value, sensor->getUnit()));
-        //Serial.printf(" - voltage: %f, value: %f, format: %s\n", voltage, value, sensor->getStringValue());
+        sensor->setValue(voltage, units::convertFloatToUnitValue(value, sensor->getUnit()));
+        Serial.printf(" - voltage: %f, value: %f, format: %s\n", voltage, value, sensor->getStringValue().c_str());
     
     }
-    //Serial.printf("\n");
+    Serial.printf("\n");
 
 }
 

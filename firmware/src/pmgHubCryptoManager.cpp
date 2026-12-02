@@ -130,32 +130,16 @@ bool CryptoManager::hashPassword(const std::string& password, const std::string&
         return false;
     }
 
-    const mbedtls_md_info_t* md = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-
-    if (md == nullptr) {
-        mbedtls_platform_zeroize(salt, sizeof(salt));
-        return false;
-    }
-
-    mbedtls_md_context_t context;
-    mbedtls_md_init(&context);
-
-    int result = mbedtls_md_setup(&context, md, 1);
-
-    if (result == 0) {
-        result = mbedtls_pkcs5_pbkdf2_hmac(
-            &context,
-            reinterpret_cast<const unsigned char*>(password.data()),
-            password.size(),
-            salt,
-            sizeof(salt),
-            iterations,
-            sizeof(hash),
-            hash
-        );
-    }
-
-    mbedtls_md_free(&context);
+    const int result = mbedtls_pkcs5_pbkdf2_hmac_ext(
+        MBEDTLS_MD_SHA256,
+        reinterpret_cast<const unsigned char*>(password.data()),
+        password.size(),
+        salt,
+        sizeof(salt),
+        iterations,
+        sizeof(hash),
+        hash
+    );
 
     mbedtls_platform_zeroize(salt, sizeof(salt));
 

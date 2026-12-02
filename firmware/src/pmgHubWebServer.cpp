@@ -1,4 +1,5 @@
 #include <pmgHubWebServer.hpp>
+#include <pmgUtils.hpp>
 // #include <pmgHubServices.h>
 
 // #include <esp_http_server.h>
@@ -204,7 +205,7 @@ bool webServer::getPostData(httpd_req_t* req, std::string& data) {
 
 void webServer::process() {
 
-    uint32_t now = millis();
+    uint32_t now = pmg::util::time::millis();
 
     //Check wifi connection
     if (now - _lastWifiCheckStatus >= CHECK_WIFI_EVERY) {

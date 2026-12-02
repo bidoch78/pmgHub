@@ -1,5 +1,6 @@
 // #include <Arduino.h>
 #include <pmgHubSensors.hpp>
+#include <pmgUtils.hpp>
 // #include <pmgHubSensor.h>
 // #include <vector>
 
@@ -107,42 +108,42 @@ const sensor* sensors::find(sensorId sid) const {
 
 void sensors::update() {
 
-//     const uint32_t now = millis();
+    const uint32_t now = pmg::util::time::millis();
 
-//     if (!_lastUpdate) _lastUpdate = now;
+    if (!_lastUpdate) _lastUpdate = now;
 
-//     const uint32_t elapsed = now - _lastUpdate;
-//     const uint32_t updateSrate = elapsed >= 1000;    
+    const uint32_t elapsed = now - _lastUpdate;
+    const uint32_t updateSrate = elapsed >= 1000;    
 
-//     std::vector<sensor*> virtuals;
-//     std::vector<sensor*> updateSensors;
+    std::vector<sensor*> virtuals;
+    std::vector<sensor*> updateSensors;
     
-//     for (auto& [id, sensor] : _sensors) {
+    for (auto& [id, sensor] : _sensors) {
         
-//         if (updateSrate) {
-//             sensor.setSampleRate(sensor.getCountRead() * 1000 / elapsed);
-//             sensor.resetCountRead();
-//         }
+        if (updateSrate) {
+            sensor.setSampleRate(sensor.getCountRead() * 1000 / elapsed);
+            sensor.resetCountRead();
+        }
 
-//         const uint32_t lRead = sensor.getLastRead();
-//         if (lRead && (now - lRead) < sensor.getRate()) continue;
+        const uint32_t lRead = sensor.getLastRead();
+        if (lRead && (now - lRead) < sensor.getSampleRate()) continue;
 
-//         sensor.read(now);
+        sensor.read(now);
     
-//         if (sensor.isVirtual()) {
-//             virtuals.push_back(&sensor);
-//             continue;
-//         }
+        if (sensor.isVirtual()) {
+            virtuals.push_back(&sensor);
+            continue;
+        }
 
-//         /// Need to read sensor
-//         updateSensors.push_back(&sensor);
+        /// Need to read sensor
+        updateSensors.push_back(&sensor);
 
-//     }
+    }
 
-//     if (!updateSensors.empty()) retrieveSensors(updateSensors);
+    if (!updateSensors.empty()) retrieveSensors(updateSensors);
 
-//     // Virtual sensors
-//     for (sensor* const s : virtuals) {
+    // Virtual sensors
+    for (sensor* const s : virtuals) {
         
 //         switch(s->getId()) {
 //             case sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL):
@@ -156,9 +157,9 @@ void sensors::update() {
 //                 break;
 //         }
 
-//     }
+    }
 
-//     if (updateSrate) _lastUpdate = now;
+    if (updateSrate) _lastUpdate = now;
 
 };
 

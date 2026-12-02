@@ -1,4 +1,5 @@
 #include <pmgHubSessionManager.hpp>
+#include <pmgUtils.hpp>
 
 using namespace pmgHub;
 
@@ -17,7 +18,7 @@ void sessionManager::saveSessions() {
 
 void sessionManager::cleanup(bool save) {
     
-    uint32_t now = millis();
+    uint32_t now = pmg::util::time::millis();
     uint32_t removedCount = 0;
 
     for (auto it = _sessions.begin(); it != _sessions.end(); ) {
@@ -57,7 +58,7 @@ token_t sessionManager::create(sessionType session_type) {
     token_t token;
     do {
         token = CryptoManager::generateToken();
-    } while (!_sessions.emplace(token, sessionData(millis(), session_type)).second);
+    } while (!_sessions.emplace(token, sessionData(pmg::util::time::millis(), session_type)).second);
 
     return token;
 
@@ -76,7 +77,7 @@ bool sessionManager::validate(const token_t& token) {
     auto it = _sessions.find(token);
     if (it != _sessions.end()) {
 
-        uint32_t now = millis();
+        uint32_t now = pmg::util::time::millis();
 
         if (now - it->second.lastActivity > _timeoutMs) {
             remove(token);

@@ -22,6 +22,7 @@ void webServer::onWiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
             Serial.print("[WiFi] IP: ");
             Serial.println(WiFi.localIP());
             Serial.println(WiFi.macAddress());
+            Serial.printf("Emergency Password: %s\n", _webCredentials.getEmergencyPassword().c_str());
             //Start the http server
             startHttpServer();
             break;

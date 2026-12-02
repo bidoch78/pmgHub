@@ -299,7 +299,7 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
     const bool isAuth = _webAuth.isAuthenticated(req);
 
     // ----------  API PUBLIC ROUTES ----------
-    if (path.find("/api/")) {
+    if (path.find("/api/") != std::string::npos) {
 
         // ---------- API CREDENTIALS IS CREATED ?----------
         if (path == "/api/auth/status" && req->method == HTTP_GET) {
@@ -325,7 +325,7 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
     // ----------  LOGIN REDIRECTION ----------                
     if (!isAuth) {
 
-        if (path.find("/api/")) {
+        if (path.find("/api/") != std::string::npos) {
 
             if (path == "/api/auth/initialize" && req->method == HTTP_POST) {
 

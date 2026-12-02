@@ -16,7 +16,7 @@ namespace pmgHub {
 
         public:
 
-            webCredentials(services& svc) : _services(svc) { _emergencyPassword = CryptoManager::generateNonce(); }
+            webCredentials(services& svc) : _services(svc) { _emergencyPassword = CryptoManager::generateUID(); }
             ~webCredentials() = default;
 
             bool hasCredentials();

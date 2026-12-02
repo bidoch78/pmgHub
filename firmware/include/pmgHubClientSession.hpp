@@ -1,25 +1,27 @@
 #pragma once
 
-// #include <pmgHubDevice.h>
-// #include <pmgHubWebSocket.h>
+#include <pmgHubDevice.hpp>
+#include <pmgWebSocket.hpp>
+
+using namespace pmg::core;
 
 namespace pmgHub {
 
-//     class wsClientSession {
+    class wsClientSession {
 
-//         private:
+        private:
 
-//             device& _device;
-//             webSocket& _ws;
+            webSocket& _ws;
+            device& _device;
+            
+        public:
 
-//         public:
+            wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv) {}
+            ~wsClientSession() = default;
 
-//             // wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv) {}
-//             // ~wsClientSession() = default;
+            device& getDevice();
+            webSocket& getWebSocket();
 
-//             device& getDevice();
-//             webSocket& getWebSocket();
-
-//     };
+    };
 
 }

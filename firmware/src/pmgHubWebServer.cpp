@@ -1,11 +1,5 @@
 #include <pmgHubWebServer.hpp>
 #include <pmgUtils.hpp>
-// #include <pmgHubServices.h>
-
-// #include <esp_http_server.h>
-// #include <LittleFS.h>
-// #include <ArduinoJson.h>
-// #include <pmgHubWebSocket.h>
 
 using namespace pmgHub;
 
@@ -235,17 +229,17 @@ void webServer::startHttpServer() {
         return;
     }
 
-    // httpd_uri_t wsAdmin = {
-    //     .uri      = "/ws/admin",
-    //     .method   = HTTP_GET,
-    //     .handler  = webSocketHandler,
-    //     .user_ctx = this,
-    //     .is_websocket = true
-    // };
+    httpd_uri_t wsAdmin = {
+        .uri      = "/ws/admin",
+        .method   = HTTP_GET,
+        .handler  = webSocketHandler,
+        .user_ctx = this,
+        .is_websocket = true
+    };
 
-    // if (httpd_register_uri_handler(_server, &wsAdmin) != ESP_OK) {
-    //     Serial.println("Unable to register WebSocket admin handler");
-    // }
+    if (httpd_register_uri_handler(_server, &wsAdmin) != ESP_OK) {
+        Serial.println("Unable to register WebSocket admin handler");
+    }
 
     httpd_uri_t httpGetUri = {
         .uri      = "/*",
@@ -444,26 +438,26 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
 
 }
 
-// esp_err_t webServer::webSocketHandler(httpd_req_t* req) {
+esp_err_t webServer::webSocketHandler(httpd_req_t* req) {
 
-//     //Becasue it's static function we get the context and execute webHandler to retrieve context
-//     webServer* self = static_cast<webServer*>(req->user_ctx);
-//     return self->wsHandler(req);    
+    //Becasue it's static function we get the context and execute webHandler to retrieve context
+    webServer* self = static_cast<webServer*>(req->user_ctx);
+    return self->wsHandler(req);    
 
-// };
+};
 
-// webSocket* webServer::getWebSocket(int fd) {
-//     auto it = _webSockets.find(fd);
-//     if (it == _webSockets.end()) return nullptr;
-//     return &it->second;    
-// }
+webSocket* webServer::getWebSocket(int fd) {
+    auto it = _webSockets.find(fd);
+    if (it == _webSockets.end()) return nullptr;
+    return &it->second;    
+}
 
-// esp_err_t webServer::wsHandler(httpd_req_t *req) {
+esp_err_t webServer::wsHandler(httpd_req_t *req) {
 
-//     int fd = httpd_req_to_sockfd(req);
+    int fd = httpd_req_to_sockfd(req);
 
-//     //Simulate Connection event
-//     if (req->method == HTTP_GET) return wsConnection(req, fd);
+    //Simulate Connection event
+    if (req->method == HTTP_GET) return wsConnection(req, fd);
 
 //     //Send message to WebSocket
 //     webSocket* ws = getWebSocket(fd);
@@ -587,59 +581,59 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
 
 //     // Serial.printf("Unknown WebSocket command: %s\n", type);
 
-//     // return ESP_OK;
+    return ESP_OK;
 
-// };
+};
 
-// esp_err_t webServer::wsConnection(httpd_req_t *req, int fd) {
+esp_err_t webServer::wsConnection(httpd_req_t *req, int fd) {
 
-//     Serial.printf("wsConnection %i (Size %i, Max %i)\n", fd, _webSockets.size(), pmgHub::config::maxWebSocket);
+    Serial.printf("wsConnection %i (Size %zu, Max %lu)\n", fd, _webSockets.size(), pmgHub::config::maxWebSocket);
  
-//     if (_webSockets.size() >= pmgHub::config::maxWebSocket) return ESP_FAIL;
+    if (_webSockets.size() >= pmgHub::config::maxWebSocket) return ESP_FAIL;
     
-//     Serial.printf("[WebSocket] Request: %s\n", req->uri);
+    Serial.printf("[WebSocket] Request: %s\n", req->uri);
 
-//     //because we use the same handler for /ws/admin & /ws/device
-//     String path = req->uri;
+    //because we use the same handler for /ws/admin & /ws/device
+    std::string path = req->uri;
     
-//     bool isAdmin = false;
+    bool isAdmin = false;
 
-//     if (path.startsWith("/ws/admin")) {
+    if (path.find("/ws/admin") != std::string::npos) {
       
-//         if (!(_webAuth.isAuthenticated(req) && _webAuth.getSessionTypeAuthenticated(req) == sessionManager::sessionType::webAdmin)) {
-//             httpd_resp_send_err(req, HTTPD_401_UNAUTHORIZED, "Unauthorized");
-//             return ESP_FAIL;
-//         }
+        if (!(_webAuth.isAuthenticated(req) && _webAuth.getSessionTypeAuthenticated(req) == sessionManager::sessionType::webAdmin)) {
+            httpd_resp_send_err(req, HTTPD_401_UNAUTHORIZED, "Unauthorized");
+            return ESP_FAIL;
+        }
 
-//         isAdmin = true;
+        isAdmin = true;
 
-//     }
+    }
 
-//     //instanciate and add directly object on the map
-//     auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
-//     webSocket& newSocket = it->second;
+    //instanciate and add directly object on the map
+    auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
+    webSocket& newSocket = it->second;
 
-//     if (isAdmin) {
-//         String token = _webAuth.getSessionToken(req);
-//         device& device = _services.getDevices().registerWebAdmin(token);
-//         device.setMAC(WiFi.macAddress());
-//         _services.getCSManager().add(newSocket, device);
-//     }
-//     else {
+    if (isAdmin) {
+        token_t token = _webAuth.getSessionToken(req);
+        device& device = _services.getDevices().registerWebAdmin(token);
+        device.setMAC(WiFi.macAddress().c_str());
+        //_services.getCSManager().add(newSocket, device);
+    }
+    else {
 
-//     }
+    }
 
-//     return ESP_OK;
+    return ESP_OK;
 
-// }
+}
 
 void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
-//     Serial.printf("close socket callback: sockfd=%d\n", sockfd);
+    Serial.printf("close socket callback: sockfd=%d\n", sockfd);
 
-//     close(sockfd); // Close the socket to free resources
+    close(sockfd); // Close the socket to free resources
 
-//     if (webServer::_instance == nullptr) return;
+    if (webServer::_instance == nullptr) return;
 
 //     webSocket* ws = webServer::_instance->getWebSocket(sockfd);
 //     if (ws == nullptr) return;

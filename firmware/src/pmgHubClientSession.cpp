@@ -1,6 +1,6 @@
-// #include <pmgHubClientSession.h>
+#include <pmgHubClientSession.hpp>
 
-// using namespace pmgHub;
+using namespace pmgHub;
 
-// // device& wsClientSession::getDevice() { return _device; }
-// // webSocket& wsClientSession::getWebSocket() { return _ws; }
+device& wsClientSession::getDevice() { return _device; }
+webSocket& wsClientSession::getWebSocket() { return _ws; }

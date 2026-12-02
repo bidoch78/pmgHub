@@ -1,10 +1,10 @@
 #include <pmgHubClientSessionManager.hpp>
-// #include <ArduinoJson.h>
 
 using namespace pmgHub;
 
-// wsClientSession& wsClientSessionManager::add(webSocket& ws, device& dv) {
-//     auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv, _pingInterval);
+wsClientSession& wsClientSessionManager::add(webSocket& ws, device& dv) {
+
+    auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv, _pingInterval);
 
 //     // ws.onMessage([this](int socketfd, const String& message) {
         
@@ -46,8 +46,9 @@ using namespace pmgHub;
 
 //     // });
 
-//     return it->second.clientSession;
-// };
+    return it->second.clientSession;
+
+}
 
 // bool wsClientSessionManager::close(const String& clientUID, uint32_t error, const String& message) {
 
@@ -113,4 +114,4 @@ using namespace pmgHub;
 
 // }
 
-// uint32_t wsClientSessionManager::countSessions() { return _cSockets.size(); }
+uint32_t wsClientSessionManager::countSessions() { return _cSockets.size(); }

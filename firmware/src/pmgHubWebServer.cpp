@@ -459,11 +459,11 @@ esp_err_t webServer::wsHandler(httpd_req_t *req) {
     //Simulate Connection event
     if (req->method == HTTP_GET) return wsConnection(req, fd);
 
-//     //Send message to WebSocket
-//     webSocket* ws = getWebSocket(fd);
-//     if (ws == nullptr) return ESP_OK;
+    //Send message to WebSocket
+    webSocket* ws = getWebSocket(fd);
+    if (ws == nullptr) return ESP_OK;
 
-//     Serial.printf("[WebSocket Msg]");
+    Serial.printf("[WebSocket Msg]");
 
 //     httpd_ws_frame_t frame = {};
 //     esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);    
@@ -617,7 +617,7 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd) {
         token_t token = _webAuth.getSessionToken(req);
         device& device = _services.getDevices().registerWebAdmin(token);
         device.setMAC(WiFi.macAddress().c_str());
-        //_services.getCSManager().add(newSocket, device);
+        _services.getCSManager().add(newSocket, device);
     }
     else {
 
@@ -635,8 +635,8 @@ void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
     if (webServer::_instance == nullptr) return;
 
-//     webSocket* ws = webServer::_instance->getWebSocket(sockfd);
-//     if (ws == nullptr) return;
+    webSocket* ws = webServer::_instance->getWebSocket(sockfd);
+    if (ws == nullptr) return;
 
 //     ws->dispatchClose(1000, "socket is closed");
 

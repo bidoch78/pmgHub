@@ -1,5 +1,6 @@
 #include <pmgHubWebServer.hpp>
 #include <pmgUtils.hpp>
+#include <pmgWebSocketTx.hpp>
 
 using namespace pmgHub;
 
@@ -263,6 +264,12 @@ void webServer::startHttpServer() {
         Serial.println("Unable to register HTTP handler 2");
     }
 
+    // Create Websocket buffer manager
+    _webSocketTx = std::make_unique<pmg::core::webSocketTx>(_server);
+    if (!_webSocketTx->isInitialized()) {
+        Serial.println("Unable to initialise Websocket TX");
+    }
+
 }
 
 esp_err_t webServer::httpUriHandler(httpd_req_t* req) {
@@ -481,7 +488,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req) {
 //     }
 
 //     uint8_t* payload = static_cast<uint8_t*>(malloc(frame.len + 1));
-//     if (payload == nullptr) return ESP_ERR_NO_MEM;
+//     if (payload == nullptr) returAutn ESP_ERR_NO_MEM;
 
 //     frame.payload = payload;
 //     ret = httpd_ws_recv_frame(req, &frame, frame.len);

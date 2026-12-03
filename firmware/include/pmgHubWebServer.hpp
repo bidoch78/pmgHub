@@ -6,6 +6,7 @@
 #include <pmgHubServices.hpp>
 #include <esp_http_server.h>
 #include <pmgWebSocket.hpp>
+#include <pmgWebSocketTx.hpp>
 
 namespace pmgHub {
 
@@ -43,6 +44,8 @@ namespace pmgHub {
 
             webSocket* getWebSocket(int fd);
             std::map<int, webSocket> _webSockets; 
+
+            std::unique_ptr<pmg::core::webSocketTx> _webSocketTx;
 
         public:
 

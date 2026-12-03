@@ -1,13 +1,15 @@
 #include <pmgHubServices.hpp>
 
-using namespace pmgHub;
+namespace pmgHub {
 
-void services::deviceCloseConnection(uint32_t uID) {
+    void services::deviceCloseConnection(uint32_t uID) {
 
 
-}
+    }
 
-void services::removeAllPairingDevices() {
+    void services::removeAllPairingDevices() {
 
+
+    }
 
 }

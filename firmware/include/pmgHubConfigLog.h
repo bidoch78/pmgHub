@@ -28,7 +28,7 @@ namespace pmgHub::config::Log {
     #endif
 
     #if LOG_APPLICATION_ENABLED
-       
+        inline constexpr const char* STDOUTPUT      = "STDOUT";
     #endif
 
 }

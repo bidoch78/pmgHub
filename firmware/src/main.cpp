@@ -1,4 +1,5 @@
 #include <pmgHubConfig.h>
+#include <pmgHubConfigLog.h>
 
 #include <pmgHubStorage.hpp>
 #include <pmgHubServices.hpp>
@@ -32,6 +33,8 @@ void setup()
     cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::WEBSOCKET);
     cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::WIFI);
     
+    cLog->enableSubCategory(pmg::core::Log::category::Application, pmgHub::config::Log::STDOUTPUT);
+
     ////////////////////
 
     LOG_SYSTEM(pmgHub::config::Log::STARTUP, "WebServer init");

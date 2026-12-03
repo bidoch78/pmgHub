@@ -1,6 +1,8 @@
 #include <pmgHubWebServer.hpp>
 #include <pmgUtils.hpp>
 #include <pmgWebSocketTx.hpp>
+#include <pmgHubConfigLog.h>
+#include <pmgLog.hpp>
 
 using namespace pmgHub;
 
@@ -10,21 +12,20 @@ void webServer::onWiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
 
     switch (event) {
         case ARDUINO_EVENT_WIFI_STA_CONNECTED:
-            Serial.println("[WiFi] Connected");
+            LOG_NETWORK(config::Log::WIFI, "Connected to WiFi");
             break;
 
         case ARDUINO_EVENT_WIFI_STA_GOT_IP:
             _firstConnection = false;
-            Serial.print("[WiFi] IP: ");
-            Serial.println(WiFi.localIP());
-            Serial.println(WiFi.macAddress());
-            Serial.printf("Emergency Password: %s\n", _webCredentials.getEmergencyPassword().c_str());
+            LOG_NETWORK(config::Log::WIFI, "IP: %s", WiFi.localIP().toString().c_str());
+            LOG_NETWORK(config::Log::WIFI, "MAC: %s", WiFi.macAddress().c_str());
+            LOG_APPLICATION(config::Log::STDOUTPUT, "Emergency Password: %s", _webCredentials.getEmergencyPassword().c_str());
             //Start the http server
             startHttpServer();
             break;
 
         case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
-            Serial.println("[WiFi] Disconnected");
+            LOG_NETWORK(config::Log::WIFI, "Disconnected from WiFi");
             break;
 
         default:

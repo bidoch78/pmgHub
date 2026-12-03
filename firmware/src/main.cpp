@@ -34,10 +34,8 @@ void setup()
     
     ////////////////////
 
+    LOG_SYSTEM(pmgHub::config::Log::STARTUP, "WebServer init");
     myWebServer.initialize();
-
-    //pmg::core::Log::get()->enableSubCategory(pmg::core::Log::log_category::Application, "test");
-    //LOG_APPLICATION("test", "pmgHub started");
 
     // Serial.println("pmgHub started");
     // Serial.printf("PSRAM total: %lu", ESP.getPsramSize());

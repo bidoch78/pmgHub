@@ -7,6 +7,7 @@
 #include <pmgHubSessionManager.hpp>
 #include <pmgHubClientSessionManager.hpp>
 #include <pmgHubDevices.hpp>
+#include <pmgLog.hpp>
 
 pmgHub::devices myDevices;
 pmgHub::sessionManager mySessions(pmgHub::config::sessionTimeoutMs); 
@@ -23,6 +24,9 @@ void setup()
     Serial.begin(115200);
 
     myWebServer.initialize();
+
+    pmg::core::Log::get()->enableSubCategory(pmg::core::Log::log_category::Application, "test");
+    LOG_APPLICATION("test", "pmgHub started");
 
     // Serial.println("pmgHub started");
     // Serial.printf("PSRAM total: %lu", ESP.getPsramSize());

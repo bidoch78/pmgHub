@@ -21,12 +21,23 @@ pmgHub::webServer myWebServer(myServices);
 void setup()
 {
 
-    Serial.begin(115200);
+    //Initialize log
+    Log* cLog = pmg::core::Log::get();
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::CONFIG);
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::MEMORY);
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::STARTUP);
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::STORAGE);
+
+    cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::HTTP);
+    cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::WEBSOCKET);
+    cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::WIFI);
+    
+    ////////////////////
 
     myWebServer.initialize();
 
-    pmg::core::Log::get()->enableSubCategory(pmg::core::Log::log_category::Application, "test");
-    LOG_APPLICATION("test", "pmgHub started");
+    //pmg::core::Log::get()->enableSubCategory(pmg::core::Log::log_category::Application, "test");
+    //LOG_APPLICATION("test", "pmgHub started");
 
     // Serial.println("pmgHub started");
     // Serial.printf("PSRAM total: %lu", ESP.getPsramSize());

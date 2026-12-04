@@ -395,7 +395,7 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
                     return httpd_resp_sendstr(req, R"({"error":"INVALID_CREDENTIALS"})");
                 }
 
-                Serial.println("Login successful");
+                LOG_NETWORK(config::Log::HTTP, "Login successful");
 
                 token_t token = _services.getSessions().create(sessionManager::sessionType::webAdmin);
                 std::string cookie = _webAuth.setSessionCookie(token, pmgHub::config::sessionTimeoutMs);
@@ -450,7 +450,7 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
 }
 
 esp_err_t webServer::webSocketHandler(httpd_req_t* req) {
-
+    
     //Becasue it's static function we get the context and execute webHandler to retrieve context
     webServer* self = static_cast<webServer*>(req->user_ctx);
     return self->wsHandler(req);    
@@ -474,7 +474,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req) {
     webSocket* ws = getWebSocket(fd);
     if (ws == nullptr) return ESP_OK;
 
-    Serial.printf("[WebSocket Msg]");
+    LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket Msg");
 
 //     httpd_ws_frame_t frame = {};
 //     esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);    
@@ -598,11 +598,11 @@ esp_err_t webServer::wsHandler(httpd_req_t *req) {
 
 esp_err_t webServer::wsConnection(httpd_req_t *req, int fd) {
 
-    Serial.printf("wsConnection %i (Size %zu, Max %lu)\n", fd, _webSockets.size(), pmgHub::config::maxWebSocket);
- 
+    LOG_NETWORK(config::Log::WEBSOCKET, "wsConnection %i (Size %zu, Max %lu)", fd, _webSockets.size(), pmgHub::config::maxWebSocket);
+
     if (_webSockets.size() >= pmgHub::config::maxWebSocket) return ESP_FAIL;
     
-    Serial.printf("[WebSocket] Request: %s\n", req->uri);
+    LOG_NETWORK(config::Log::WEBSOCKET, "Request: %s", req->uri);
 
     //because we use the same handler for /ws/admin & /ws/device
     std::string path = req->uri;
@@ -625,13 +625,14 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd) {
     webSocket& newSocket = it->second;
 
     if (isAdmin) {
+        LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
         token_t token = _webAuth.getSessionToken(req);
         device& device = _services.getDevices().registerWebAdmin(token);
         device.setMAC(WiFi.macAddress().c_str());
         _services.getCSManager().add(newSocket, device);
     }
     else {
-
+        LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
     }
 
     return ESP_OK;
@@ -640,7 +641,7 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd) {
 
 void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
-    Serial.printf("close socket callback: sockfd=%d\n", sockfd);
+    LOG_NETWORK(config::Log::WEBSOCKET, "close socket callback: sockfd=%d", sockfd);
 
     close(sockfd); // Close the socket to free resources
 

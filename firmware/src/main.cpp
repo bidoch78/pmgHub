@@ -34,6 +34,7 @@ void setup()
     cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::WIFI);
     
     cLog->enableSubCategory(pmg::core::Log::category::Application, pmgHub::config::Log::STDOUTPUT);
+    //cLog->enableSubCategory(pmg::core::Log::category::Application, pmgHub::config::Log::SENSORVALUES);
 
     ////////////////////
 

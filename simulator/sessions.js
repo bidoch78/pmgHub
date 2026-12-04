@@ -87,7 +87,7 @@ class SessionManager {
         if (cptDeleted && save) this.saveSessions();
 
         //Clean tickets
-        this.cleanWsTicket();
+        this.cleanupWsTicket();
 
     }
 
@@ -157,7 +157,7 @@ class SessionManager {
 
     //////////
 
-    cleanWsTicket() {
+    cleanupWsTicket() {
         const now = Date.now();
         for (const [ticket, expiresAt] of this._wsTickets) {
             if (expiresAt <= now) this._wsTickets.delete(ticket);
@@ -165,7 +165,7 @@ class SessionManager {
     }
 
     validateWsTicket(ticket) {
-        this.cleanWsTicket();
+        this.cleanupWsTicket();
         if (!ticket) return false;
         if (!this._wsTickets.has(ticket)) return false;
         let tDate = this._wsTickets.get(ticket);
@@ -175,7 +175,7 @@ class SessionManager {
     }
    
     generateWsTicket() {
-        this.cleanWsTicket();
+        this.cleanupWsTicket();
         if (this._wsTickets.size > this._maxTickets) return null;
         var ticket = crypto.randomBytes(32).toString("hex");
         this._wsTickets.set(ticket, Date.now() + this._timeoutTicketMs); // 5 seconds

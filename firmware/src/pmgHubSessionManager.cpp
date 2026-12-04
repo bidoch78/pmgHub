@@ -1,11 +1,14 @@
 #include <pmgHubSessionManager.hpp>
 #include <pmgUtils.hpp>
+#include <pmgHubConfig.h>
 
 namespace pmgHub {
 
     sessionManager::sessionManager(uint32_t timeoutMs, const std::string& storePath) : _timeoutMs(timeoutMs), _storePath(storePath) {
         //Load last sessions stored    
         loadSession();
+        _timeoutTicketMs = pmgHub::config::webSocketTicketTimeoutMs;
+        _maxTickets = pmgHub::config::webSocketMaxTickets;
     }
 
     void sessionManager::loadSession() {
@@ -31,6 +34,8 @@ namespace pmgHub {
         }
 
         if (removedCount > 0 && save) saveSessions();
+
+        cleanupWsTicket();
 
     }
 
@@ -98,5 +103,50 @@ namespace pmgHub {
     }
 
     uint32_t sessionManager::countActiveSessions() { return _sessions.size(); }
+
+    /** WebSocket Tickets */
+
+    void sessionManager::cleanupWsTicket() {
+
+        uint32_t now = pmg::util::time::millis();
+
+        for (auto it = _wsTickets.begin(); it != _wsTickets.end(); ) {
+            if (now - it->second > _timeoutTicketMs) it = _wsTickets.erase(it);
+        }
+
+    }
+
+    token_t sessionManager::generateWsTicket() {
+
+        cleanupWsTicket();        
+
+        if (_wsTickets.size() > _maxTickets) return {};
+
+        token_t ticket = CryptoManager::generateToken();
+        _wsTickets.emplace(ticket, pmg::util::time::millis());
+
+        return ticket;
+
+    }
+
+    bool sessionManager::validateWsTicket(const token_t& ticket) {
+
+        cleanupWsTicket();
+
+        auto it = _wsTickets.find(ticket);
+        bool isOk = false;
+
+        //find
+        if (it != _wsTickets.end()) {
+            uint32_t now = pmg::util::time::millis();
+            isOk = (now - it->second) <= _timeoutTicketMs;
+            _wsTickets.erase(it);
+        }
+
+        return isOk;        
+
+    }
+
+    uint32_t sessionManager::countActiveTickets() { return _wsTickets.size(); }
 
 }

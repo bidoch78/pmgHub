@@ -30,9 +30,14 @@ namespace pmgHub {
             std::string _storePath;
             std::map<token_t, sessionData> _sessions;
 
+            uint32_t _timeoutTicketMs;
+            uint32_t _maxTickets;
+            std::map<token_t, uint32_t> _wsTickets;
+
             void loadSession();
             void saveSessions();
             void cleanup(bool save = true);
+            void cleanupWsTicket();
 
         public:
 
@@ -49,6 +54,11 @@ namespace pmgHub {
             bool remove(const token_t& token);
 
             uint32_t countActiveSessions();
+
+            token_t generateWsTicket();
+            bool validateWsTicket(const token_t& ticket);
+
+            uint32_t countActiveTickets();
 
     };
 

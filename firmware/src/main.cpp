@@ -44,7 +44,13 @@ void setup()
     // Serial.println("pmgHub started");
     // Serial.printf("PSRAM total: %lu", ESP.getPsramSize());
     // Serial.printf("PSRAM free: %lu", ESP.getFreePsram());
-    
+
+    #ifdef CONFIG_HTTPD_WS_SUPPORT
+        LOG_SYSTEM(pmgHub::config::Log::STARTUP, "WebSocket support enabled");
+    #else 
+        LOG_SYSTEM(pmgHub::config::Log::STARTUP, "WebSocket support disabled");
+    #endif
+
 }
 
 void loop()

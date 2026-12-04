@@ -29,6 +29,7 @@ namespace pmgHub::config::Log {
 
     #if LOG_APPLICATION_ENABLED
         inline constexpr const char* STDOUTPUT      = "STDOUT";
+        inline constexpr const char* SENSORVALUES   = "SENSORVALUES";
     #endif
 
 }

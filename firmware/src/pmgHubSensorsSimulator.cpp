@@ -1,9 +1,8 @@
 #include <pmgHubSensorsSimulator.hpp>
-// #include <pmgHubSensors.h>
 #include <esp_random.h>
 #include <cmath>
-// #include <algorithm>
-#include <Arduino.h>
+#include <pmgLog.hpp>
+#include <pmgHubConfigLog.h>
 
 namespace pmgHub {
 
@@ -43,10 +42,8 @@ namespace pmgHub {
 
     void sensorsSimulator::retrieveSensors(const std::vector<sensor*>& sensors) {
 
-        Serial.printf("Read\n");
+        LOG_APPLICATION(pmgHub::config::Log::SENSORVALUES, "Read");
         for (sensor* sensor : sensors) {
-
-            Serial.printf(" %s", sensor->getName().c_str());
 
             const sensorSimData* data = getSimData(sensor->getId());
             if (data == nullptr) continue;
@@ -72,10 +69,10 @@ namespace pmgHub {
 
             //Update sensor values
             sensor->setValue(voltage, units::convertFloatToUnitValue(value, sensor->getUnit()));
-            Serial.printf(" - voltage: %f, value: %f, format: %s\n", voltage, value, sensor->getStringValue().c_str());
+
+            LOG_APPLICATION(pmgHub::config::Log::SENSORVALUES, "%s  - voltage: %f, value: %f, format: %s", sensor->getName().c_str(), voltage, value, sensor->getStringValue().c_str());
         
         }
-        Serial.printf("\n");
 
     }
 

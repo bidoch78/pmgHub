@@ -61,6 +61,12 @@ class WSClientSession {
 
             case "webadmin.init":
 
+                //Check if the ticket is validated (tweak esp32)
+                if (!this._device.services.getSessions().validateWsTicket(message.data)) {
+                    this._ws.close(4103, "Invalid ticket");
+                    return;
+                }
+
                 if (this._device.isWebAdmin) {
                     
                     const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
@@ -79,11 +85,9 @@ class WSClientSession {
             
             case "ping":
 
-                if (this._ws) this._ws.send(JSON.stringify({ type: "pong" }));
-                
+                if (this._ws) this._ws.send(JSON.stringify({ type: "pong" }));                
                 break;
 
-            
             case "sensor.resetuservalues":
 
                 if (this._device.isWebAdmin) {
@@ -174,7 +178,6 @@ class WSClientSession {
                             devices.unregister(deviceRejected);
                             csManager.broadcastToWebAdmin(JSON.stringify({ type: "devices.list", "data": devices.getDevices(true) }));
                         }
-                        console.log("la2");
                     }
                 }
                 else {

@@ -239,7 +239,8 @@ void webServer::startHttpServer() {
         .method   = HTTP_GET,
         .handler  = webSocketAdminHandler,
         .user_ctx = this,
-        .is_websocket = true
+        .is_websocket = true,
+        //.ws_pre_handshake_cb = webSocketHandshakeHandler
     };
 
     if (httpd_register_uri_handler(_server, &wsAdmin) != ESP_OK) {
@@ -251,7 +252,8 @@ void webServer::startHttpServer() {
         .method   = HTTP_GET,
         .handler  = webSocketDeviceHandler,
         .user_ctx = this,
-        .is_websocket = true
+        .is_websocket = true,
+        //.ws_pre_handshake_cb = webSocketHandshakeHandler
     };
 
     if (httpd_register_uri_handler(_server, &wsDevice) != ESP_OK) {
@@ -466,14 +468,14 @@ esp_err_t webServer::webSocketAdminHandler(httpd_req_t* req) {
     webServer* self = static_cast<webServer*>(req->user_ctx);
     return self->wsHandler(req, true);
 
-};
+}
 
 esp_err_t webServer::webSocketDeviceHandler(httpd_req_t* req) {
 
     webServer* self = static_cast<webServer*>(req->user_ctx);
     return self->wsHandler(req, false);
 
-};
+}
 
 webSocket* webServer::getWebSocket(int fd) {
     auto it = _webSockets.find(fd);
@@ -487,10 +489,11 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     //Send message to WebSocket
     webSocket* ws = getWebSocket(fd);
+
     //If doesn't exist => Simulate Connection event
     if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
 
-    LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket Msg");
+    LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket is validated");
 
 //     httpd_ws_frame_t frame = {};
 //     esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);    
@@ -618,28 +621,41 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
 
     if (_webSockets.size() >= pmgHub::config::maxWebSocket) return ESP_FAIL;
     
-    LOG_NETWORK(config::Log::WEBSOCKET, "Request: %s", req->uri);
-
-    if (isAdminRoute && !(_webAuth.isAuthenticated(req) && _webAuth.getSessionTypeAuthenticated(req) == sessionManager::sessionType::webAdmin)) {
-        LOG_NETWORK(config::Log::WEBSOCKET, "Not Authenticated for admin route");        
-        httpd_resp_send_err(req, HTTPD_401_UNAUTHORIZED, "Unauthorized");
-        return ESP_FAIL;
-    }
-
-    //instanciate and add directly object on the map
-    auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
-    webSocket& newSocket = it->second;
-
     if (isAdminRoute) {
-        LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
-        token_t token = _webAuth.getSessionToken(req);
-        device& device = _services.getDevices().registerWebAdmin(token);
-        device.setMAC(WiFi.macAddress().c_str());
-        _services.getCSManager().add(newSocket, device);
+
+        //Check the first data send (it's session)
+
+
     }
     else {
+
         LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
+
+        //instanciate and add directly object on the map
+        auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
+        webSocket& newSocket = it->second;        
+
+        device& device = _services.getDevices().registerDevice();
+        _services.getCSManager().add(newSocket, device);
+
     }
+
+    // if (isAdminRoute && !(_webAuth.isAuthenticated(req) && _webAuth.getSessionTypeAuthenticated(req) == sessionManager::sessionType::webAdmin)) {
+    //     LOG_NETWORK(config::Log::WEBSOCKET, "Not Authenticated for admin route");        
+    //     httpd_resp_send_err(req, HTTPD_401_UNAUTHORIZED, "Unauthorized");
+    //     return ESP_FAIL;
+    // }
+
+    // if (isAdminRoute) {
+    //     LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
+    //     token_t token = _webAuth.getSessionToken(req);
+    //     device& device = _services.getDevices().registerWebAdmin(token);
+    //     device.setMAC(WiFi.macAddress().c_str());
+    //     _services.getCSManager().add(newSocket, device);
+    // }
+    // else {
+    //     LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
+    // }
 
     return ESP_OK;
 

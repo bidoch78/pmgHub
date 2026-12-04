@@ -1,7 +1,8 @@
 import {
         getAuthStatus,
         logout,
-        sendWSCommand
+        sendWSCommand,
+        getWsTicket
 } from "./api.js";
 
 const connectionStatus = document.getElementById("connectionStatus");
@@ -18,6 +19,15 @@ let wsCom = null;
 
 const sensorCards = new Map();
 const sensorCategoryGroups = new Map();
+
+function getCookie(name, defaultV = null) {
+    const cookies = document.cookie.split(";");
+    for (const cookie of cookies) {
+        const [key, ...value] = cookie.trim().split("=");
+        if (key === name) return decodeURIComponent(value.join("="));
+    }
+    return defaultV;
+}
 
 function displaySensors(data, read = false) {
 
@@ -561,7 +571,7 @@ async function initialize() {
     refreshPairingRequests();
     refreshPairingWindow();
 
-    wsCom = connectWebSocket(status => {
+    wsCom = await connectWebSocket(status => {
         connectionStatus.textContent = status;
         connectionStatus.classList.toggle("online", status === "Connected");
         connectionStatus.classList.toggle("offline", status !== "Connected");
@@ -569,17 +579,17 @@ async function initialize() {
 
 }
 
-function connectWebSocket(onStatus) {
+async function connectWebSocket(onStatus) {
     
+    const ticket = await getWsTicket();
+
     const protocol = location.protocol === "https:" ? "wss" : "ws";
     const socket = new WebSocket(`${protocol}://${location.host}/ws/admin`);
 
     socket.addEventListener("open", () => {
         onStatus?.("Connected");
-
         console.log("WebSocket connection established");
-
-        socket.send(JSON.stringify({ 'type': 'webadmin.init', 'data': null }));
+        socket.send(JSON.stringify({ 'type': 'webadmin.init', 'data': ticket.ticket }));
     });
 
     socket.addEventListener("message", event => {
@@ -603,7 +613,7 @@ function connectWebSocket(onStatus) {
                 break;
 
             case "ping":
-                socket.send(JSON.stringify({ 'type': "pong", 'data': null }))
+                socket.send(JSON.stringify({ 'type': "pong" }))
                 break;
 
             case "sensors.list":
@@ -638,7 +648,7 @@ function connectWebSocket(onStatus) {
 
             case "devices.list":
 
-                refreshDevices( message.data);
+                refreshDevices(message.data);
                 break;
 
         }
@@ -651,8 +661,8 @@ function connectWebSocket(onStatus) {
         console.log(`WebSocket closed: code=${event.code}, reason=${event.reason}, wasClean=${event.wasClean}`);
 
         //Wait an try to reconnect
-        setTimeout(() => {
-                wsCom = connectWebSocket(status => {
+        setTimeout(async () => {
+                wsCom = await connectWebSocket(status => {
                     connectionStatus.textContent = status;
                     connectionStatus.classList.toggle("online", status === "Connected");
                     connectionStatus.classList.toggle("offline", status !== "Connected");

@@ -18,6 +18,7 @@ namespace pmgHub {
             static constexpr size_t TOKEN_SIZE = 32;
             static constexpr size_t NONCE_SIZE = 16;
 
+            static bool initializeCrypto();
             static std::string generateSalt();
             static token_t generateToken();
             static std::string generateNonce();

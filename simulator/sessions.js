@@ -5,7 +5,8 @@
  * YBI 05/11/2026
  * 
  * Finally SessionManager is used only by WebAdmin
- *
+ * 
+ * YBI 04/12/2026 => Add WebSocket Tickets
  */
 
 const crypto = require("crypto");
@@ -20,10 +21,13 @@ class SessionManager {
     /* default max 10 connections & timeout after 1 hour of inactivity */
     constructor(services, timeoutMs = 60 * 60 * 1000, storePath = process.env.PMGHUB_SESSION_STORE_PATH || path.resolve(__dirname, "../data/sessions.json")) {
         this._maxSessions = 20;
+        this._maxTickets = 10;
+        this._timeoutTicketMs = 5000; 
         this._timeoutMs = timeoutMs;
         this._storePath = storePath;
         this._services = services;
         this._sessions = new Map();
+        this._wsTickets = new Map();
         this.loadSessions();
     }
 
@@ -81,6 +85,9 @@ class SessionManager {
         }
 
         if (cptDeleted && save) this.saveSessions();
+
+        //Clean tickets
+        this.cleanWsTicket();
 
     }
 
@@ -146,6 +153,33 @@ class SessionManager {
     countActiveSessions() {
         this.cleanup();
         return this._sessions.size;
+    }
+
+    //////////
+
+    cleanWsTicket() {
+        const now = Date.now();
+        for (const [ticket, expiresAt] of this._wsTickets) {
+            if (expiresAt <= now) this._wsTickets.delete(ticket);
+        }
+    }
+
+    validateWsTicket(ticket) {
+        this.cleanWsTicket();
+        if (!ticket) return false;
+        if (!this._wsTickets.has(ticket)) return false;
+        let tDate = this._wsTickets.get(ticket);
+        const ticketIsValidated = Date.now() < tDate;
+        this._wsTickets.delete(ticket);
+        return ticketIsValidated;
+    }
+   
+    generateWsTicket() {
+        this.cleanWsTicket();
+        if (this._wsTickets.size > this._maxTickets) return null;
+        var ticket = crypto.randomBytes(32).toString("hex");
+        this._wsTickets.set(ticket, Date.now() + this._timeoutTicketMs); // 5 seconds
+        return ticket;
     }
 
 }

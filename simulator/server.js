@@ -242,10 +242,24 @@ const server = http.createServer(async (req, res) => {
 
             if (url.pathname !== "/login") {
                 res.writeHead(302, { Location: "/login" });
-                res.end();
+                res.end('Retry-After: 5');
                 return;
             }
 
+        }
+
+    }
+    else {
+        
+        if (url.pathname.startsWith("/api/websocket/ticket") && req.method === "GET") {
+            let ticket = services.getSessions().generateWsTicket();
+            if (ticket === null) {
+                res.writeHead(429, { "Retry-After": "5" });
+                res.end();
+                return;
+            }
+            sendJson(res, 200, { 'ticket': ticket });
+            return;
         }
 
     }

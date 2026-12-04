@@ -2,11 +2,18 @@
 #include <pmgHubCryptoManager.hpp>
 
 #include <esp_random.h>
-#include <mbedtls/md.h>
-#include <mbedtls/pkcs5.h>
+#include <psa/crypto.h>
 #include <mbedtls/platform_util.h>
 
 namespace pmgHub {
+
+
+    bool CryptoManager::initializeCrypto() {
+
+        static const bool initialized = []() { return psa_crypto_init() == PSA_SUCCESS; }();
+        return initialized;
+
+    }
 
     // =====================================================
     // Convert binary -> hexal
@@ -122,6 +129,8 @@ namespace pmgHub {
 
         if (password.empty() || iterations == 0) return false;
 
+        if (!initializeCrypto()) return false;
+
         uint8_t salt[SALT_SIZE] = {};
         uint8_t hash[HASH_SIZE] = {};
 
@@ -130,20 +139,19 @@ namespace pmgHub {
             return false;
         }
 
-        const int result = mbedtls_pkcs5_pbkdf2_hmac_ext(
-            MBEDTLS_MD_SHA256,
-            reinterpret_cast<const unsigned char*>(password.data()),
-            password.size(),
-            salt,
-            sizeof(salt),
-            iterations,
-            sizeof(hash),
-            hash
-        );
+        psa_key_derivation_operation_t operation = PSA_KEY_DERIVATION_OPERATION_INIT;
+        psa_status_t status = psa_key_derivation_setup(&operation, PSA_ALG_PBKDF2_HMAC(PSA_ALG_SHA_256));
+
+        if (status == PSA_SUCCESS) status = psa_key_derivation_input_integer(&operation, PSA_KEY_DERIVATION_INPUT_COST, iterations);
+        if (status == PSA_SUCCESS) status = psa_key_derivation_input_bytes(&operation, PSA_KEY_DERIVATION_INPUT_SALT, salt, sizeof(salt));
+        if (status == PSA_SUCCESS) status = psa_key_derivation_input_bytes(&operation, PSA_KEY_DERIVATION_INPUT_PASSWORD, reinterpret_cast<const uint8_t*>(password.data()), password.size());
+        if (status == PSA_SUCCESS) status = psa_key_derivation_output_bytes(&operation, hash, sizeof(hash));
+
+        const psa_status_t abortStatus = psa_key_derivation_abort(&operation);
 
         mbedtls_platform_zeroize(salt, sizeof(salt));
 
-        if (result != 0) {
+        if (status != PSA_SUCCESS || abortStatus != PSA_SUCCESS) {
             mbedtls_platform_zeroize(hash, sizeof(hash));
             return false;
         }
@@ -153,6 +161,7 @@ namespace pmgHub {
         mbedtls_platform_zeroize(hash, sizeof(hash));
 
         if (hashHex.size() != HASH_SIZE * 2) {
+            if (!hashHex.empty()) mbedtls_platform_zeroize(hashHex.data(), hashHex.size());
             hashHex.clear();
             return false;
         }
@@ -200,8 +209,10 @@ namespace pmgHub {
     // =====================================================
 
     bool CryptoManager::computeHMAC(const std::string& secretHex, const std::string& message, std::string& hmacHex) {
-        
+ 
         hmacHex.clear();
+
+        if (!initializeCrypto()) return false;
 
         uint8_t secret[TOKEN_SIZE] = {};
         uint8_t digest[HASH_SIZE] = {};
@@ -211,27 +222,46 @@ namespace pmgHub {
             return false;
         }
 
-        const mbedtls_md_info_t* md = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+        psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
+        psa_set_key_type(&attributes, PSA_KEY_TYPE_HMAC);
+        psa_set_key_bits(&attributes, sizeof(secret) * 8);
+        psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_SIGN_MESSAGE);
+        psa_set_key_algorithm(&attributes, PSA_ALG_HMAC(PSA_ALG_SHA_256));
 
-        if (md == nullptr) {
-            mbedtls_platform_zeroize(secret, sizeof(secret));
-            return false;
-        }
+        psa_key_id_t keyId = 0;
+        psa_status_t status = psa_import_key(&attributes, secret, sizeof(secret), &keyId);
 
-        const int result = mbedtls_md_hmac(md, secret, sizeof(secret), reinterpret_cast<const unsigned char*>(message.data()), message.size(), digest);
+        psa_reset_key_attributes(&attributes);
 
         mbedtls_platform_zeroize(secret, sizeof(secret));
 
-        if (result != 0) {
+        if (status != PSA_SUCCESS) {
             mbedtls_platform_zeroize(digest, sizeof(digest));
             return false;
         }
 
-        hmacHex = toHex(digest, sizeof(digest));
+        size_t digestLength = 0;
+
+        status = psa_mac_compute(keyId, PSA_ALG_HMAC(PSA_ALG_SHA_256), reinterpret_cast<const uint8_t*>(message.data()), message.size(), digest, sizeof(digest), &digestLength);
+
+        const psa_status_t destroyStatus = psa_destroy_key(keyId);
+
+        if (status != PSA_SUCCESS || destroyStatus != PSA_SUCCESS || digestLength != HASH_SIZE) {
+            mbedtls_platform_zeroize(digest, sizeof(digest));
+            return false;
+        }
+
+        hmacHex = toHex(digest, digestLength);
 
         mbedtls_platform_zeroize(digest, sizeof(digest));
 
-        return hmacHex.size() == HASH_SIZE * 2;
+        if (hmacHex.size() != HASH_SIZE * 2) {
+            if (!hmacHex.empty()) mbedtls_platform_zeroize(hmacHex.data(), hmacHex.size());
+            hmacHex.clear();
+            return false;
+        }
+
+        return true;
 
     }
 

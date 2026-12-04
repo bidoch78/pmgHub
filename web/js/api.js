@@ -32,6 +32,14 @@ export async function login(password) {
 
 }
 
+export async function getWsTicket() {
+
+    const response = await fetch("api/websocket/ticket");
+    if (!response.ok) { throw new Error("Unable to retrieve a ticket"); }
+    return response.json();
+
+}
+
 export async function getAuthStatus() {
     
     const response = await fetch("/api/auth/status");

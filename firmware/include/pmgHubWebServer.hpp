@@ -35,11 +35,12 @@ namespace pmgHub {
 
             bool getPostData(httpd_req_t* req, std::string& data);
             esp_err_t webHandler(httpd_req_t *req);
-            esp_err_t wsHandler(httpd_req_t *req);
-            esp_err_t wsConnection(httpd_req_t *req, int fd);
+            esp_err_t wsHandler(httpd_req_t *req, bool isAdminRoute);
+            esp_err_t wsConnection(httpd_req_t *req, int fd, bool isAdminRoute);
 
             static esp_err_t httpUriHandler(httpd_req_t* req);
-            static esp_err_t webSocketHandler(httpd_req_t* req);
+            static esp_err_t webSocketAdminHandler(httpd_req_t* req);
+            static esp_err_t webSocketDeviceHandler(httpd_req_t* req);
             static void closeCallback(httpd_handle_t hd, int sockfd);
 
             webSocket* getWebSocket(int fd);

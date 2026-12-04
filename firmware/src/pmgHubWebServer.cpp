@@ -237,13 +237,25 @@ void webServer::startHttpServer() {
     httpd_uri_t wsAdmin = {
         .uri      = "/ws/admin",
         .method   = HTTP_GET,
-        .handler  = webSocketHandler,
+        .handler  = webSocketAdminHandler,
         .user_ctx = this,
         .is_websocket = true
     };
 
     if (httpd_register_uri_handler(_server, &wsAdmin) != ESP_OK) {
         LOG_NETWORK(config::Log::WEBSOCKET, "Unable to register WebSocket admin handler");
+    }
+
+    httpd_uri_t wsDevice = {
+        .uri      = "/ws/device",
+        .method   = HTTP_GET,
+        .handler  = webSocketDeviceHandler,
+        .user_ctx = this,
+        .is_websocket = true
+    };
+
+    if (httpd_register_uri_handler(_server, &wsDevice) != ESP_OK) {
+        LOG_NETWORK(config::Log::WEBSOCKET, "Unable to register WebSocket device handler");
     }
 
     httpd_uri_t httpGetUri = {
@@ -294,7 +306,7 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
 
     // ---------- STATIC ASSETS ----------
 
-    LOG_NETWORK(config::Log::HTTP, "Request: %s\n", path.c_str());
+    LOG_NETWORK(config::Log::HTTP, "Request: %s", path.c_str());
 
     const std::string& webFile = path;
 
@@ -449,11 +461,17 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
 
 }
 
-esp_err_t webServer::webSocketHandler(httpd_req_t* req) {
+esp_err_t webServer::webSocketAdminHandler(httpd_req_t* req) {
     
-    //Becasue it's static function we get the context and execute webHandler to retrieve context
     webServer* self = static_cast<webServer*>(req->user_ctx);
-    return self->wsHandler(req);    
+    return self->wsHandler(req, true);
+
+};
+
+esp_err_t webServer::webSocketDeviceHandler(httpd_req_t* req) {
+
+    webServer* self = static_cast<webServer*>(req->user_ctx);
+    return self->wsHandler(req, false);
 
 };
 
@@ -463,16 +481,14 @@ webSocket* webServer::getWebSocket(int fd) {
     return &it->second;    
 }
 
-esp_err_t webServer::wsHandler(httpd_req_t *req) {
+esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     int fd = httpd_req_to_sockfd(req);
 
-    //Simulate Connection event
-    if (req->method == HTTP_GET) return wsConnection(req, fd);
-
     //Send message to WebSocket
     webSocket* ws = getWebSocket(fd);
-    if (ws == nullptr) return ESP_OK;
+    //If doesn't exist => Simulate Connection event
+    if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
 
     LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket Msg");
 
@@ -596,7 +612,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req) {
 
 };
 
-esp_err_t webServer::wsConnection(httpd_req_t *req, int fd) {
+esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
 
     LOG_NETWORK(config::Log::WEBSOCKET, "wsConnection %i (Size %zu, Max %lu)", fd, _webSockets.size(), pmgHub::config::maxWebSocket);
 
@@ -604,27 +620,17 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd) {
     
     LOG_NETWORK(config::Log::WEBSOCKET, "Request: %s", req->uri);
 
-    //because we use the same handler for /ws/admin & /ws/device
-    std::string path = req->uri;
-    
-    bool isAdmin = false;
-
-    if (path.find("/ws/admin") != std::string::npos) {
-      
-        if (!(_webAuth.isAuthenticated(req) && _webAuth.getSessionTypeAuthenticated(req) == sessionManager::sessionType::webAdmin)) {
-            httpd_resp_send_err(req, HTTPD_401_UNAUTHORIZED, "Unauthorized");
-            return ESP_FAIL;
-        }
-
-        isAdmin = true;
-
+    if (isAdminRoute && !(_webAuth.isAuthenticated(req) && _webAuth.getSessionTypeAuthenticated(req) == sessionManager::sessionType::webAdmin)) {
+        LOG_NETWORK(config::Log::WEBSOCKET, "Not Authenticated for admin route");        
+        httpd_resp_send_err(req, HTTPD_401_UNAUTHORIZED, "Unauthorized");
+        return ESP_FAIL;
     }
 
     //instanciate and add directly object on the map
     auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
     webSocket& newSocket = it->second;
 
-    if (isAdmin) {
+    if (isAdminRoute) {
         LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
         token_t token = _webAuth.getSessionToken(req);
         device& device = _services.getDevices().registerWebAdmin(token);

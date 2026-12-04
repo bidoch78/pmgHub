@@ -208,7 +208,10 @@ void webServer::process() {
 
         _lastWifiCheckStatus = now;
         if (!_firstConnection) {
-            if (WiFi.status() != WL_CONNECTED) WiFi.reconnect();
+            if (WiFi.status() != WL_CONNECTED) {
+                LOG_NETWORK(config::Log::WIFI, "WIFI disconneted, try to reconnect");
+                WiFi.reconnect();
+            }
         }
 
     }
@@ -227,7 +230,7 @@ void webServer::startHttpServer() {
 
     if (httpd_start(&_server, &config) != ESP_OK) {
         _server = nullptr;
-        Serial.println("Unable to start HTTP server");
+        LOG_NETWORK(config::Log::HTTP, "Unable to start HTTP server");
         return;
     }
 
@@ -240,7 +243,7 @@ void webServer::startHttpServer() {
     };
 
     if (httpd_register_uri_handler(_server, &wsAdmin) != ESP_OK) {
-        Serial.println("Unable to register WebSocket admin handler");
+        LOG_NETWORK(config::Log::WEBSOCKET, "Unable to register WebSocket admin handler");
     }
 
     httpd_uri_t httpGetUri = {
@@ -251,7 +254,7 @@ void webServer::startHttpServer() {
     };
 
     if (httpd_register_uri_handler(_server, &httpGetUri) != ESP_OK) {
-        Serial.println("Unable to register HTTP handler 1");
+        LOG_NETWORK(config::Log::HTTP, "Unable to register HTTP handler (1)");
     }
 
     httpd_uri_t httpPOSTUri = {
@@ -262,13 +265,13 @@ void webServer::startHttpServer() {
     };
 
     if (httpd_register_uri_handler(_server, &httpPOSTUri) != ESP_OK) {
-        Serial.println("Unable to register HTTP handler 2");
+        LOG_NETWORK(config::Log::HTTP, "Unable to register HTTP handler (2)");
     }
 
     // Create Websocket buffer manager
     _webSocketTx = std::make_unique<pmg::core::webSocketTx>(_server);
     if (!_webSocketTx->isInitialized()) {
-        Serial.println("Unable to initialise Websocket TX");
+        LOG_NETWORK(config::Log::WEBSOCKET, "Unable to initialise Websocket TX");
     }
 
 }
@@ -291,7 +294,7 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
 
     // ---------- STATIC ASSETS ----------
 
-    Serial.printf("[HTTP] Request: %s\n", path.c_str());
+    LOG_NETWORK(config::Log::HTTP, "Request: %s\n", path.c_str());
 
     const std::string& webFile = path;
 

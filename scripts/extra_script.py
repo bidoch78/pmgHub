@@ -114,19 +114,31 @@ def upload_web(source, target, env):
     print()
 
     uploader = env.subst("$UPLOADER")
-    python = env.subst("$PYTHONEXE")
 
-    if not uploader or not python:
-        raise RuntimeError(
-            "PlatformIO Python or esptool uploader not available"
-        )
+    if not uploader:
+        raise RuntimeError("PlatformIO esptool uploader not available")
+
+    if (
+        os.name == "nt"
+        and not os.path.isfile(uploader)
+        and os.path.isfile(uploader + ".exe")
+    ):
+        uploader += ".exe"
+
+    if not os.path.isfile(uploader):
+        raise RuntimeError(f"esptool uploader not found: {uploader}")
+
+    command = [uploader]
+    if uploader.lower().endswith(".py"):
+        python = env.subst("$PYTHONEXE")
+        if not python:
+            raise RuntimeError("PlatformIO Python executable not available")
+        command.insert(0, python)
 
     upload_port = env.subst("$UPLOAD_PORT")
     upload_speed = env.subst("$UPLOAD_SPEED")
 
-    subprocess.check_call([
-        python,
-        uploader,
+    subprocess.check_call(command + [
         "--chip", "esp32s3",
         "--port", upload_port,
         "--baud", upload_speed,

@@ -589,7 +589,7 @@ async function connectWebSocket(onStatus) {
     socket.addEventListener("open", () => {
         onStatus?.("Connected");
         console.log("WebSocket connection established");
-        socket.send(JSON.stringify({ 'type': 'webadmin.init', 'data': ticket.ticket }));
+        //socket.send(JSON.stringify({ 'type': 'webadmin.init', 'data': ticket.ticket }));
     });
 
     socket.addEventListener("message", event => {

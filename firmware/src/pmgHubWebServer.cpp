@@ -505,11 +505,11 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     int fd = httpd_req_to_sockfd(req);
 
-    // //Send message to WebSocket
-    // webSocket* ws = getWebSocket(fd);
+    //Send message to WebSocket
+    webSocket* ws = getWebSocket(fd);
 
-    // //If doesn't exist => Simulate Connection event
-    // if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
+    //If doesn't exist => Simulate Connection event
+    if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
 
     LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket is validated");
 
@@ -641,8 +641,14 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
     
     if (isAdminRoute) {
 
-        //Check the first data send (it's session)
+        LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
+        auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
+        webSocket& newSocket = it->second;               
 
+        token_t token = _webAuth.getSessionToken(req);
+        device& device = _services.getDevices().registerWebAdmin(token);
+        device.setMAC(WiFi.macAddress().c_str());
+        _services.getCSManager().add(newSocket, device);
 
     }
     else {
@@ -657,23 +663,6 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
         _services.getCSManager().add(newSocket, device);
 
     }
-
-    // if (isAdminRoute && !(_webAuth.isAuthenticated(req) && _webAuth.getSessionTypeAuthenticated(req) == sessionManager::sessionType::webAdmin)) {
-    //     LOG_NETWORK(config::Log::WEBSOCKET, "Not Authenticated for admin route");        
-    //     httpd_resp_send_err(req, HTTPD_401_UNAUTHORIZED, "Unauthorized");
-    //     return ESP_FAIL;
-    // }
-
-    // if (isAdminRoute) {
-    //     LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
-    //     token_t token = _webAuth.getSessionToken(req);
-    //     device& device = _services.getDevices().registerWebAdmin(token);
-    //     device.setMAC(WiFi.macAddress().c_str());
-    //     _services.getCSManager().add(newSocket, device);
-    // }
-    // else {
-    //     LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
-    // }
 
     return ESP_OK;
 

@@ -670,18 +670,24 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
 
 void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
-    LOG_NETWORK(config::Log::WEBSOCKET, "close socket callback: sockfd=%d", sockfd);
+    LOG_NETWORK(config::Log::HTTP, "close callback: sockfd=%d", sockfd);
+
+    if (webServer::_instance == nullptr) {
+
+        webSocket* ws = webServer::_instance->getWebSocket(sockfd);
+        if (ws != nullptr) {
+
+            LOG_NETWORK(config::Log::WEBSOCKET, "close websocket callback: sockfd=%d", sockfd);
+
+        //     ws->dispatchClose(1000, "socket is closed");
+
+        //     // //ESP_LOGI(TAG, "Socket %d closed", sockfd);
+        //     // // ...
+
+        }
+
+    }
 
     close(sockfd); // Close the socket to free resources
-
-    if (webServer::_instance == nullptr) return;
-
-    webSocket* ws = webServer::_instance->getWebSocket(sockfd);
-    if (ws == nullptr) return;
-
-//     ws->dispatchClose(1000, "socket is closed");
-
-//     // //ESP_LOGI(TAG, "Socket %d closed", sockfd);
-//     // // ...
 
 }

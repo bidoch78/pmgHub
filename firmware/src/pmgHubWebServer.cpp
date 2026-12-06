@@ -758,34 +758,47 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
 esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
 
-    LOG_NETWORK(config::Log::WEBSOCKET, "wsConnection %i (Size %zu, Max %lu)", fd, _webSockets.size(), pmgHub::config::maxWebSocket);
+   LOG_NETWORK(
+        config::Log::WEBSOCKET,
+        "wsConnection %d",
+        fd
+    );
 
-    if (_webSockets.size() >= pmgHub::config::maxWebSocket) return ESP_FAIL;
+    auto [it, inserted] =
+        _webSockets.try_emplace(fd, _server, fd);
+
+    if (!inserted) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    // LOG_NETWORK(config::Log::WEBSOCKET, "wsConnection %i (Size %zu, Max %lu)", fd, _webSockets.size(), pmgHub::config::maxWebSocket);
+
+    // if (_webSockets.size() >= pmgHub::config::maxWebSocket) return ESP_FAIL;
     
-    if (isAdminRoute) {
+    // if (isAdminRoute) {
 
-        LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
-        auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
-        webSocket& newSocket = it->second;               
+    //     LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
+    //     auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
+    //     webSocket& newSocket = it->second;               
 
-        token_t token = _webAuth.getSessionToken(req);
-        device& device = _services.getDevices().registerWebAdmin(token);
-        device.setMAC(WiFi.macAddress().c_str());
-        _services.getCSManager().add(newSocket, device);
+    //     token_t token = _webAuth.getSessionToken(req);
+    //     device& device = _services.getDevices().registerWebAdmin(token);
+    //     device.setMAC(WiFi.macAddress().c_str());
+    //     _services.getCSManager().add(newSocket, device);
 
-    }
-    else {
+    // }
+    // else {
 
-        LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
+    //     LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
 
-        //instanciate and add directly object on the map
-        auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
-        webSocket& newSocket = it->second;        
+    //     //instanciate and add directly object on the map
+    //     auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
+    //     webSocket& newSocket = it->second;        
 
-        device& device = _services.getDevices().registerDevice();
-        _services.getCSManager().add(newSocket, device);
+    //     device& device = _services.getDevices().registerDevice();
+    //     _services.getCSManager().add(newSocket, device);
 
-    }
+    // }
 
     return ESP_OK;
 

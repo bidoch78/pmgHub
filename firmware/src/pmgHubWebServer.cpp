@@ -445,13 +445,11 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
                 httpd_resp_set_status(req, "429 Too Many Requests");
                 httpd_resp_set_type(req, "application/json");
                 httpd_resp_set_hdr(req, "Retry-After", "5");
-                httpd_resp_sendstr(req, R"({"error":"Too many requests"})");
-                return ESP_OK;
+                return httpd_resp_sendstr(req, R"({"error":"Too many requests"})");
             }
             std::string response = R"({"ticket":")" + ticket + R"("})";
             httpd_resp_set_type(req, "application/json");
-            httpd_resp_sendstr(req, response.c_str());
-            return ESP_OK;
+            return httpd_resp_sendstr(req, response.c_str());
         }       
 
     }
@@ -512,6 +510,35 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
 
     LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket is validated");
+
+httpd_ws_frame_t frame{};
+
+esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
+
+if (ret != ESP_OK) {
+    return ret;
+}
+
+std::vector<uint8_t> payload(frame.len);
+
+if (frame.len > 0) {
+    frame.payload = payload.data();
+
+    ret = httpd_ws_recv_frame(req, &frame, frame.len);
+
+    if (ret != ESP_OK) {
+        return ret;
+    }
+}
+
+LOG_NETWORK(
+    config::Log::WEBSOCKET,
+    "WS frame consumed: fd=%d type=%d len=%u",
+    fd,
+    static_cast<int>(frame.type),
+    static_cast<unsigned int>(frame.len)
+);
+
 
 //     httpd_ws_frame_t frame = {};
 //     esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);    

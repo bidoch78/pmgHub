@@ -550,7 +550,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     }
 
     // Pour ce test, "test" doit faire 4 octets
-    uint8_t payload[16]{};
+    uint8_t payload[pmgHub::config::webServerMaxBodySize]{};
 
     if (frame.len >= sizeof(payload)) {
         LOG_NETWORK(

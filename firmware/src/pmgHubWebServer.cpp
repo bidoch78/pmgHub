@@ -535,115 +535,9 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     LOG_NETWORK(
         config::Log::WEBSOCKET,
-        "WS HANDLER: fd=%d method=%d",
-        fd,
-        static_cast<int>(req->method)
+        "WS handler: fd=%d",
+        fd
     );
-
-LOG_NETWORK(
-    config::Log::WEBSOCKET,
-    "WS HANDLER: fd=%d method=%d GET=%d",
-    fd,
-    static_cast<int>(req->method),
-    static_cast<int>(HTTP_GET)
-);
-
-    /*
-     * Invocation du handler pour le handshake.
-     *
-     * HTTPD enverra le 101 Switching Protocols après le retour
-     * ESP_OK du handler.
-     */
-    if (req->method == HTTP_GET) {
-        LOG_NETWORK(
-            config::Log::WEBSOCKET,
-            "WS HANDSHAKE: fd=%d",
-            fd
-        );
-
-        return wsConnection(req, fd, isAdminRoute);
-    }
-
-    webSocket* ws = getWebSocket(fd);
-
-    if (ws == nullptr) {
-        LOG_NETWORK(
-            config::Log::WEBSOCKET,
-            "WS frame for unknown fd=%d",
-            fd
-        );
-
-        return ESP_FAIL;
-    }
-
-    httpd_ws_frame_t frame{};
-
-    // 1. Lire l'en-tête et récupérer la taille
-    esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
-
-    if (ret != ESP_OK) {
-        LOG_NETWORK(
-            config::Log::WEBSOCKET,
-            "WS HEADER ERROR: fd=%d ret=%s",
-            fd,
-            esp_err_to_name(ret)
-        );
-
-        return ret;
-    }
-
-    if (frame.len > pmgHub::config::webServerMaxBodySize) {
-        LOG_NETWORK(
-            config::Log::WEBSOCKET,
-            "WS FRAME TOO LARGE: fd=%d len=%u",
-            fd,
-            static_cast<unsigned>(frame.len)
-        );
-
-        return ESP_ERR_INVALID_SIZE;
-    }
-
-    std::vector<uint8_t> payload(frame.len + 1);
-    frame.payload = payload.data();
-
-    // 2. Lire le contenu
-    if (frame.len > 0) {
-        ret = httpd_ws_recv_frame(req, &frame, frame.len);
-
-        if (ret != ESP_OK) {
-            LOG_NETWORK(
-                config::Log::WEBSOCKET,
-                "WS PAYLOAD ERROR: fd=%d ret=%s",
-                fd,
-                esp_err_to_name(ret)
-            );
-
-            return ret;
-        }
-    }
-
-    payload[frame.len] = '\0';
-
-    LOG_NETWORK(
-        config::Log::WEBSOCKET,
-        "WS FRAME: fd=%d type=%d len=%u",
-        fd,
-        static_cast<int>(frame.type),
-        static_cast<unsigned>(frame.len)
-    );
-
-    if (frame.type == HTTPD_WS_TYPE_TEXT) {
-        ws->dispatchMessage(std::string(
-            reinterpret_cast<const char*>(payload.data()),
-            frame.len
-        ));
-    } else if (frame.type == HTTPD_WS_TYPE_CLOSE) {
-        LOG_NETWORK(
-            config::Log::WEBSOCKET,
-            "WS CLOSE: fd=%d",
-            fd
-        );
-    }
 
     return ESP_OK;
 
@@ -924,23 +818,23 @@ void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
     LOG_NETWORK(config::Log::HTTP, "close callback: sockfd=%d", sockfd);
 
-    if (webServer::_instance != nullptr) {
+    // if (webServer::_instance != nullptr) {
 
-        webSocket* ws = webServer::_instance->getWebSocket(sockfd);
-        if (ws != nullptr) {
+    //     webSocket* ws = webServer::_instance->getWebSocket(sockfd);
+    //     if (ws != nullptr) {
 
-            LOG_NETWORK(config::Log::WEBSOCKET, "close websocket callback: sockfd=%d", sockfd);
+    //         LOG_NETWORK(config::Log::WEBSOCKET, "close websocket callback: sockfd=%d", sockfd);
 
-            // ws->dispatchClose(1000, "socket is closed");
+    //         // ws->dispatchClose(1000, "socket is closed");
 
-        //     // //ESP_LOGI(TAG, "Socket %d closed", sockfd);
-        //     // // ...
+    //     //     // //ESP_LOGI(TAG, "Socket %d closed", sockfd);
+    //     //     // // ...
 
-            webServer::_instance->_webSockets.erase(sockfd);
+    //         webServer::_instance->_webSockets.erase(sockfd);
 
-        }
+    //     }
 
-    }
+    // }
 
     close(sockfd); // Close the socket to free resources
 

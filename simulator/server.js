@@ -251,7 +251,7 @@ const server = http.createServer(async (req, res) => {
     }
     else {
         
-        if (url.pathname.startsWith("/api/websocket/ticket") && req.method === "GET") {
+        if (url.pathname == "/api/websocket/ticket" && req.method === "GET") {
             let ticket = services.getSessions().generateWsTicket();
             if (ticket === null) {
                 res.writeHead(429, { "Retry-After": "5" });

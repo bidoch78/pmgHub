@@ -283,10 +283,10 @@ void webServer::startHttpServer() {
     }
 
     // Create Websocket buffer manager
-    _webSocketTx = std::make_unique<pmg::core::webSocketTx>(_server);
-    if (!_webSocketTx->isInitialized()) {
-        LOG_NETWORK(config::Log::WEBSOCKET, "Unable to initialise Websocket TX");
-    }
+    // _webSocketTx = std::make_unique<pmg::core::webSocketTx>(_server);
+    // if (!_webSocketTx->isInitialized()) {
+    //     LOG_NETWORK(config::Log::WEBSOCKET, "Unable to initialise Websocket TX");
+    // }
 
 }
 
@@ -437,6 +437,24 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
         }
 
     }
+    else {
+
+        if (path == "/api/websocket/ticket" && req->method == HTTP_GET) {
+            token_t ticket = _services.getSessions().generateWsTicket();
+            if (ticket.empty()) {
+                httpd_resp_set_status(req, "429 Too Many Requests");
+                httpd_resp_set_type(req, "application/json");
+                httpd_resp_set_hdr(req, "Retry-After", "5");
+                httpd_resp_sendstr(req, R"({"error":"Too many requests"})");
+                return ESP_OK;
+            }
+            std::string response = R"({"ticket":")" + ticket + R"("})";
+            httpd_resp_set_type(req, "application/json");
+            httpd_resp_sendstr(req, response.c_str());
+            return ESP_OK;
+        }       
+
+    }
 
     // ---------- DEFAULT PAGE ----------
     if (path == "/" && req->method == HTTP_GET) {
@@ -487,11 +505,11 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     int fd = httpd_req_to_sockfd(req);
 
-    //Send message to WebSocket
-    webSocket* ws = getWebSocket(fd);
+    // //Send message to WebSocket
+    // webSocket* ws = getWebSocket(fd);
 
-    //If doesn't exist => Simulate Connection event
-    if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
+    // //If doesn't exist => Simulate Connection event
+    // if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
 
     LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket is validated");
 

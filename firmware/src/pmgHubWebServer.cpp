@@ -679,10 +679,12 @@ void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
             LOG_NETWORK(config::Log::WEBSOCKET, "close websocket callback: sockfd=%d", sockfd);
 
-        //     ws->dispatchClose(1000, "socket is closed");
+            // ws->dispatchClose(1000, "socket is closed");
 
         //     // //ESP_LOGI(TAG, "Socket %d closed", sockfd);
         //     // // ...
+
+            webServer::_instance->_webSockets.erase(sockfd);
 
         }
 

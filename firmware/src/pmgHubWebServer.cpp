@@ -467,8 +467,7 @@ LOG_NETWORK(
                 fd
             );
 
-            token_t ticket =
-                _services.getSessions().generateWsTicket();
+            token_t ticket = _services.getSessions().generateWsTicket();
 
             if (ticket.empty()) {
                 httpd_resp_set_status(req, "429 Too Many Requests");
@@ -581,6 +580,15 @@ if (frame.len > 0) {
     frame.payload = payload.data();
 
     ret = httpd_ws_recv_frame(req, &frame, frame.len);
+
+LOG_NETWORK(
+    config::Log::WEBSOCKET,
+    "WS HEADER: fd=%d ret=%s type=%d len=%u",
+    fd,
+    esp_err_to_name(ret),
+    static_cast<int>(frame.type),
+    static_cast<unsigned int>(frame.len)
+);
 
     if (ret != ESP_OK) {
         return ret;

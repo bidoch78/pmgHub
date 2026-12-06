@@ -110,8 +110,15 @@ namespace pmgHub {
 
         uint32_t now = pmg::util::time::millis();
 
-        for (auto it = _wsTickets.begin(); it != _wsTickets.end(); ) {
-            if (now - it->second > _timeoutTicketMs) it = _wsTickets.erase(it);
+        for (auto it = _wsTickets.begin(); it != _wsTickets.end();) {
+
+            if (now - it->second > _timeoutTicketMs) {
+                it = _wsTickets.erase(it);
+            }
+            else {
+                ++it;
+            }
+
         }
 
     }

@@ -533,35 +533,96 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     const int fd = httpd_req_to_sockfd(req);
 
-    webSocket* ws = getWebSocket(fd);
+    LOG_NETWORK(
+        config::Log::WEBSOCKET,
+        "WS HANDLER: fd=%d method=%d",
+        fd,
+        static_cast<int>(req->method)
+    );
 
-    if (ws == nullptr) {
+LOG_NETWORK(
+    config::Log::WEBSOCKET,
+    "WS HANDLER: fd=%d method=%d GET=%d",
+    fd,
+    static_cast<int>(req->method),
+    static_cast<int>(HTTP_GET)
+);
+
+    /*
+     * Invocation du handler pour le handshake.
+     *
+     * HTTPD enverra le 101 Switching Protocols après le retour
+     * ESP_OK du handler.
+     */
+    if (req->method == HTTP_GET) {
+        LOG_NETWORK(
+            config::Log::WEBSOCKET,
+            "WS HANDSHAKE: fd=%d",
+            fd
+        );
+
         return wsConnection(req, fd, isAdminRoute);
     }
 
-    std::vector<uint8_t> payload(
-        pmgHub::config::webServerMaxBodySize + 1
-    );
+    webSocket* ws = getWebSocket(fd);
+
+    if (ws == nullptr) {
+        LOG_NETWORK(
+            config::Log::WEBSOCKET,
+            "WS frame for unknown fd=%d",
+            fd
+        );
+
+        return ESP_FAIL;
+    }
 
     httpd_ws_frame_t frame{};
-    frame.payload = payload.data();
 
-    const esp_err_t ret = httpd_ws_recv_frame(
-        req,
-        &frame,
-        pmgHub::config::webServerMaxBodySize
-    );
+    // 1. Lire l'en-tête et récupérer la taille
+    esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
 
     if (ret != ESP_OK) {
         LOG_NETWORK(
             config::Log::WEBSOCKET,
-            "WS RECEIVE ERROR: fd=%d ret=%s",
+            "WS HEADER ERROR: fd=%d ret=%s",
             fd,
             esp_err_to_name(ret)
         );
 
         return ret;
     }
+
+    if (frame.len > pmgHub::config::webServerMaxBodySize) {
+        LOG_NETWORK(
+            config::Log::WEBSOCKET,
+            "WS FRAME TOO LARGE: fd=%d len=%u",
+            fd,
+            static_cast<unsigned>(frame.len)
+        );
+
+        return ESP_ERR_INVALID_SIZE;
+    }
+
+    std::vector<uint8_t> payload(frame.len + 1);
+    frame.payload = payload.data();
+
+    // 2. Lire le contenu
+    if (frame.len > 0) {
+        ret = httpd_ws_recv_frame(req, &frame, frame.len);
+
+        if (ret != ESP_OK) {
+            LOG_NETWORK(
+                config::Log::WEBSOCKET,
+                "WS PAYLOAD ERROR: fd=%d ret=%s",
+                fd,
+                esp_err_to_name(ret)
+            );
+
+            return ret;
+        }
+    }
+
+    payload[frame.len] = '\0';
 
     LOG_NETWORK(
         config::Log::WEBSOCKET,
@@ -572,8 +633,6 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     );
 
     if (frame.type == HTTPD_WS_TYPE_TEXT) {
-        payload[frame.len] = '\0';
-
         ws->dispatchMessage(std::string(
             reinterpret_cast<const char*>(payload.data()),
             frame.len
@@ -581,12 +640,69 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     } else if (frame.type == HTTPD_WS_TYPE_CLOSE) {
         LOG_NETWORK(
             config::Log::WEBSOCKET,
-            "WS CLOSE received: fd=%d",
+            "WS CLOSE: fd=%d",
             fd
         );
     }
 
     return ESP_OK;
+
+    // const int fd = httpd_req_to_sockfd(req);
+
+    // webSocket* ws = getWebSocket(fd);
+
+    // if (ws == nullptr) {
+    //     return wsConnection(req, fd, isAdminRoute);
+    // }
+
+    // std::vector<uint8_t> payload(
+    //     pmgHub::config::webServerMaxBodySize + 1
+    // );
+
+    // httpd_ws_frame_t frame{};
+    // frame.payload = payload.data();
+
+    // const esp_err_t ret = httpd_ws_recv_frame(
+    //     req,
+    //     &frame,
+    //     pmgHub::config::webServerMaxBodySize
+    // );
+
+    // if (ret != ESP_OK) {
+    //     LOG_NETWORK(
+    //         config::Log::WEBSOCKET,
+    //         "WS RECEIVE ERROR: fd=%d ret=%s",
+    //         fd,
+    //         esp_err_to_name(ret)
+    //     );
+
+    //     return ret;
+    // }
+
+    // LOG_NETWORK(
+    //     config::Log::WEBSOCKET,
+    //     "WS FRAME: fd=%d type=%d len=%u",
+    //     fd,
+    //     static_cast<int>(frame.type),
+    //     static_cast<unsigned>(frame.len)
+    // );
+
+    // if (frame.type == HTTPD_WS_TYPE_TEXT) {
+    //     payload[frame.len] = '\0';
+
+    //     ws->dispatchMessage(std::string(
+    //         reinterpret_cast<const char*>(payload.data()),
+    //         frame.len
+    //     ));
+    // } else if (frame.type == HTTPD_WS_TYPE_CLOSE) {
+    //     LOG_NETWORK(
+    //         config::Log::WEBSOCKET,
+    //         "WS CLOSE received: fd=%d",
+    //         fd
+    //     );
+    // }
+
+    // return ESP_OK;
 
 //     int fd = httpd_req_to_sockfd(req);
 
@@ -752,7 +868,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
 //     // Serial.printf("Unknown WebSocket command: %s\n", type);
 
-    return ESP_OK;
+//    return ESP_OK;
 
 };
 

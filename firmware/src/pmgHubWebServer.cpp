@@ -228,6 +228,13 @@ void webServer::startHttpServer() {
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.close_fn = closeCallback;
 
+LOG_NETWORK(
+    config::Log::HTTP,
+    "HTTP config: max_open_sockets=%u lru_purge=%d",
+    static_cast<unsigned int>(config.max_open_sockets),
+    config.lru_purge_enable
+);
+
     if (httpd_start(&_server, &config) != ESP_OK) {
         _server = nullptr;
         LOG_NETWORK(config::Log::HTTP, "Unable to start HTTP server");
@@ -299,6 +306,16 @@ esp_err_t webServer::httpUriHandler(httpd_req_t* req) {
 }
 
 esp_err_t webServer::webHandler(httpd_req_t *req) {
+
+const int fd = httpd_req_to_sockfd(req);
+
+LOG_NETWORK(
+    config::Log::HTTP,
+    "HTTP ENTER: fd=%d method=%d uri=%s",
+    fd,
+    static_cast<int>(req->method),
+    req->uri
+);
 
     std::string path = req->uri;
 
@@ -439,18 +456,57 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
     }
     else {
 
-        if (path == "/api/websocket/ticket" && req->method == HTTP_GET) {
-            token_t ticket = _services.getSessions().generateWsTicket();
+        if (path == "/api/websocket/ticket" &&
+            req->method == HTTP_GET) {
+
+            const int fd = httpd_req_to_sockfd(req);
+
+            LOG_NETWORK(
+                config::Log::HTTP,
+                "TICKET ENTER: fd=%d",
+                fd
+            );
+
+            token_t ticket =
+                _services.getSessions().generateWsTicket();
+
             if (ticket.empty()) {
                 httpd_resp_set_status(req, "429 Too Many Requests");
                 httpd_resp_set_type(req, "application/json");
                 httpd_resp_set_hdr(req, "Retry-After", "5");
-                return httpd_resp_sendstr(req, R"({"error":"Too many requests"})");
+
+                esp_err_t ret = httpd_resp_sendstr(
+                    req,
+                    R"({"error":"Too many requests"})"
+                );
+
+                LOG_NETWORK(
+                    config::Log::HTTP,
+                    "TICKET RESPONSE: fd=%d status=429 ret=%s",
+                    fd,
+                    esp_err_to_name(ret)
+                );
+
+                return ret;
             }
-            std::string response = R"({"ticket":")" + ticket + R"("})";
+
+            std::string response =
+                R"({"ticket":")" + ticket + R"("})";
+
             httpd_resp_set_type(req, "application/json");
-            return httpd_resp_sendstr(req, response.c_str());
-        }       
+
+            esp_err_t ret =
+                httpd_resp_sendstr(req, response.c_str());
+
+            LOG_NETWORK(
+                config::Log::HTTP,
+                "TICKET RESPONSE: fd=%d status=200 ret=%s",
+                fd,
+                esp_err_to_name(ret)
+            );
+
+            return ret;
+        }    
 
     }
 

@@ -531,11 +531,11 @@ webSocket* webServer::getWebSocket(int fd) {
 
 esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
-    const int fd = httpd_req_to_sockfd(req);
+   const int fd = httpd_req_to_sockfd(req);
 
     httpd_ws_frame_t frame{};
 
-    // 1. Récupérer la taille de la frame
+    // 1. Récupérer la taille et le type de la frame
     esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
 
     if (ret != ESP_OK) {
@@ -549,46 +549,53 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
         return ret;
     }
 
-    // Pour ce test, "test" doit faire 4 octets
-    uint8_t payload[pmgHub::config::webServerMaxBodySize + 1]{};
-
+    // Vérifier la taille avant allocation/utilisation
     if (frame.len > pmgHub::config::webServerMaxBodySize) {
         LOG_NETWORK(
             config::Log::WEBSOCKET,
-            "WS frame too large: fd=%d len=%u",
+            "WS frame too large: fd=%d len=%u max=%u",
             fd,
-            static_cast<unsigned>(frame.len)
+            static_cast<unsigned>(frame.len),
+            static_cast<unsigned>(pmgHub::config::webServerMaxBodySize)
         );
 
         return ESP_FAIL;
     }
 
- frame.payload = payload;
+    // +1 pour pouvoir terminer un payload texte par '\0'
+    uint8_t payload[pmgHub::config::webServerMaxBodySize + 1]{};
 
-ret = httpd_ws_recv_frame(req, &frame, frame.len);
+    frame.payload = payload;
 
-if (ret != ESP_OK) {
+    // 2. Consommer réellement le payload
+    if (frame.len > 0) {
+
+        ret = httpd_ws_recv_frame(req, &frame, frame.len);
+
+        if (ret != ESP_OK) {
+            LOG_NETWORK(
+                config::Log::WEBSOCKET,
+                "WS payload error: fd=%d ret=%s",
+                fd,
+                esp_err_to_name(ret)
+            );
+
+            return ret;
+        }
+    }
+
+    payload[frame.len] = '\0';
+
     LOG_NETWORK(
         config::Log::WEBSOCKET,
-        "WS payload error: fd=%d ret=%s",
+        "WS received: fd=%d type=%d len=%u data=%s",
         fd,
-        esp_err_to_name(ret)
+        static_cast<int>(frame.type),
+        static_cast<unsigned>(frame.len),
+        reinterpret_cast<char*>(payload)
     );
-    return ret;
-}
 
-payload[frame.len] = '\0';
-
-LOG_NETWORK(
-    config::Log::WEBSOCKET,
-    "WS received: fd=%d type=%d len=%u data=%s",
-    fd,
-    static_cast<int>(frame.type),
-    static_cast<unsigned>(frame.len),
-    reinterpret_cast<char*>(payload)
-);
-
-return ESP_OK;
+    return ESP_OK;
 
     // const int fd = httpd_req_to_sockfd(req);
 

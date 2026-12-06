@@ -22,6 +22,8 @@ pmgHub::webServer myWebServer(myServices);
 void setup()
 {
 
+    pmg::core::webSocketRx::maxPayloadSize = pmgHub::config::webServerMaxBodySize;
+
     //Initialize log
     Log* cLog = pmg::core::Log::get();
     cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::CONFIG);

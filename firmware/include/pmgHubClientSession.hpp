@@ -16,7 +16,7 @@ namespace pmgHub {
             
         public:
 
-            wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv) {}
+            wsClientSession(webSocket& ws, device& dv);
             ~wsClientSession() = default;
 
             device& getDevice();

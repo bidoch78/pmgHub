@@ -8,10 +8,10 @@ namespace pmgHub {
 
         auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv, _pingInterval);
 
-        LOG_NETWORK(config::Log::WEBSOCKET, "CSManager add socket: fd=%d device:%s", ws.getSocketFd(), dv.getUID());
+        LOG_NETWORK(config::Log::WEBSOCKET, "CSManager add socket: fd=%d device:%s", ws.getSocketFd(), dv.getUID().c_str());
 
-        ws.onMessage([this](int socketfd, const std::string& message) {
-        
+        ws.onMessage([this](int socketfd) {
+            
             // cSocketData* socketData = getBySocketFD(socketfd);
             // if (socketData == nullptr) return;
             

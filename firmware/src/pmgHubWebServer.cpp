@@ -672,7 +672,7 @@ void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
     LOG_NETWORK(config::Log::HTTP, "close callback: sockfd=%d", sockfd);
 
-    if (webServer::_instance == nullptr) {
+    if (webServer::_instance != nullptr) {
 
         webSocket* ws = webServer::_instance->getWebSocket(sockfd);
         if (ws != nullptr) {

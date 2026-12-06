@@ -531,7 +531,40 @@ webSocket* webServer::getWebSocket(int fd) {
 
 esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
-   const int fd = httpd_req_to_sockfd(req);
+    const int fd = httpd_req_to_sockfd(req);
+
+    webSocket* ws = getWebSocket(fd);
+
+    if (ws == nullptr) {
+    
+        auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
+        webSocket& newSocket = it->second;   
+
+        if (!inserted) {
+            LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket already exists: fd=%d", fd);
+            return ESP_ERR_INVALID_STATE;
+        }
+
+        if (isAdminRoute) {
+            LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");            
+
+            token_t token = _webAuth.getSessionToken(req);
+            device& device = _services.getDevices().registerWebAdmin(token);
+            device.setMAC(WiFi.macAddress().c_str());
+            _services.getCSManager().add(newSocket, device);
+            
+        }
+        else {
+            LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
+            
+            device& device = _services.getDevices().registerDevice();
+            _services.getCSManager().add(newSocket, device);
+
+        }
+
+        ws = &newSocket;
+
+    }
 
     httpd_ws_frame_t frame{};
 
@@ -874,23 +907,18 @@ void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
     LOG_NETWORK(config::Log::HTTP, "close callback: sockfd=%d", sockfd);
 
-    // if (webServer::_instance != nullptr) {
+    if (webServer::_instance != nullptr) {
 
-    //     webSocket* ws = webServer::_instance->getWebSocket(sockfd);
-    //     if (ws != nullptr) {
+        webSocket* ws = webServer::_instance->getWebSocket(sockfd);
+        if (ws != nullptr) {
 
-    //         LOG_NETWORK(config::Log::WEBSOCKET, "close websocket callback: sockfd=%d", sockfd);
+            LOG_NETWORK(config::Log::WEBSOCKET, "close websocket callback: sockfd=%d", sockfd);
+            ws->dispatchClose(1006, "socket is closed");
+            webServer::_instance->_webSockets.erase(sockfd);
 
-    //         // ws->dispatchClose(1000, "socket is closed");
+        }
 
-    //     //     // //ESP_LOGI(TAG, "Socket %d closed", sockfd);
-    //     //     // // ...
-
-    //         webServer::_instance->_webSockets.erase(sockfd);
-
-    //     }
-
-    // }
+    }
 
     close(sockfd); // Close the socket to free resources
 

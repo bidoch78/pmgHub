@@ -6,45 +6,45 @@ namespace pmgHub {
 
         auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv, _pingInterval);
 
-    //     // ws.onMessage([this](int socketfd, const String& message) {
+        ws.onMessage([this](int socketfd, const std::string& message) {
             
-    //     //     cSocketData* socketData = getBySocketFD(socketfd);
-    //     //     if (socketData == nullptr) return;
+            // cSocketData* socketData = getBySocketFD(socketfd);
+            // if (socketData == nullptr) return;
             
-    //     //     String clientUID = socketData->clientSession.getDevice().getUID();
+            // String clientUID = socketData->clientSession.getDevice().getUID();
 
-    //     //     JsonDocument doc;
-    //     //     DeserializationError error = deserializeJson(doc, message.c_str(), message.length());
+            // JsonDocument doc;
+            // DeserializationError error = deserializeJson(doc, message.c_str(), message.length());
             
-    //     //     if (error || !doc.is<JsonObject>() || !doc["type"].is<const char*>()) return;
+            // if (error || !doc.is<JsonObject>() || !doc["type"].is<const char*>()) return;
 
-    //     //     const char* type = doc["type"].as<const char*>();
-    //     //     if (doc["type"] == "pong" && socketData->awaitingPong) {
+            // const char* type = doc["type"].as<const char*>();
+            // if (doc["type"] == "pong" && socketData->awaitingPong) {
 
-    //     //         Serial.printf("Heartbeat receive pong from (%s)\n", clientUID.c_str());
+            //     Serial.printf("Heartbeat receive pong from (%s)\n", clientUID.c_str());
 
-    //     //         socketData->lastPong = millis();
-    //     //         socketData->awaitingPong = false;
-    //     //         socketData->pongDeadline = 0;
-    //     //         socketData->nextPing = socketData->lastPong + _pingInterval;
+            //     socketData->lastPong = millis();
+            //     socketData->awaitingPong = false;
+            //     socketData->pongDeadline = 0;
+            //     socketData->nextPing = socketData->lastPong + _pingInterval;
 
-    //     //     }
+            // }
             
-    //     //     socketData->createdAt = 0;
+            // socketData->createdAt = 0;
 
-    //     // });
+        });
 
-    //     // ws.onClose([this](int socketfd, int32_t code, const String& message) {
+        ws.onClose([this](int socketfd, int32_t code, const std::string& message) {
 
-    //     //     cSocketData* socketData = getBySocketFD(socketfd);
-    //     //     if (socketData == nullptr) return;
+            // cSocketData* socketData = getBySocketFD(socketfd);
+            // if (socketData == nullptr) return;
 
-    //     //     String clientUID = socketData->clientSession.getDevice().getUID();
+            // String clientUID = socketData->clientSession.getDevice().getUID();
 
-    //     //     Serial.printf("WSS Close (%s)\n", clientUID.c_str());
-    //     //     remove(clientUID);
+            // Serial.printf("WSS Close (%s)\n", clientUID.c_str());
+            // remove(clientUID);
 
-    //     // });
+        });
 
         return it->second.clientSession;
 

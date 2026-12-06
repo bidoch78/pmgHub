@@ -1,4 +1,5 @@
 #include <pmgHubClientSession.hpp>
+#include <pmgHubConfigLog.h>
 #include <pmgLog.hpp>
 
 namespace pmgHub {

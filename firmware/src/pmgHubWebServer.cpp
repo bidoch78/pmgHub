@@ -550,9 +550,9 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     }
 
     // Pour ce test, "test" doit faire 4 octets
-    uint8_t payload[pmgHub::config::webServerMaxBodySize]{};
+    uint8_t payload[pmgHub::config::webServerMaxBodySize + 1]{};
 
-    if (frame.len >= sizeof(payload)) {
+    if (frame.len > pmgHub::config::webServerMaxBodySize) {
         LOG_NETWORK(
             config::Log::WEBSOCKET,
             "WS frame too large: fd=%d len=%u",
@@ -563,34 +563,32 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
         return ESP_FAIL;
     }
 
-    frame.payload = payload;
+ frame.payload = payload;
 
-    // 2. Consommer le payload
-    ret = httpd_ws_recv_frame(req, &frame, frame.len);
+ret = httpd_ws_recv_frame(req, &frame, frame.len);
 
-    if (ret != ESP_OK) {
-        LOG_NETWORK(
-            config::Log::WEBSOCKET,
-            "WS payload error: fd=%d ret=%s",
-            fd,
-            esp_err_to_name(ret)
-        );
-
-        return ret;
-    }
-
-    payload[frame.len] = '\0';
-
+if (ret != ESP_OK) {
     LOG_NETWORK(
         config::Log::WEBSOCKET,
-        "WS received: fd=%d type=%d len=%u data=%s",
+        "WS payload error: fd=%d ret=%s",
         fd,
-        static_cast<int>(frame.type),
-        static_cast<unsigned>(frame.len),
-        reinterpret_cast<char*>(payload)
+        esp_err_to_name(ret)
     );
+    return ret;
+}
 
-    return ESP_OK;
+payload[frame.len] = '\0';
+
+LOG_NETWORK(
+    config::Log::WEBSOCKET,
+    "WS received: fd=%d type=%d len=%u data=%s",
+    fd,
+    static_cast<int>(frame.type),
+    static_cast<unsigned>(frame.len),
+    reinterpret_cast<char*>(payload)
+);
+
+return ESP_OK;
 
     // const int fd = httpd_req_to_sockfd(req);
 

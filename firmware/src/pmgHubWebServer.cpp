@@ -596,9 +596,9 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     }
 
     // +1 pour pouvoir terminer un payload texte par '\0'
-    uint8_t payload[pmgHub::config::webServerMaxBodySize + 1]{};
+    std::vector<uint8_t> payload(frame.len + 1);
 
-    frame.payload = payload;
+    frame.payload = payload.data();
 
     // 2. Consommer réellement le payload
     if (frame.len > 0) {
@@ -625,7 +625,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
         fd,
         static_cast<int>(frame.type),
         static_cast<unsigned>(frame.len),
-        reinterpret_cast<char*>(payload)
+        reinterpret_cast<char*>(payload.data())
     );
 
     return ESP_OK;

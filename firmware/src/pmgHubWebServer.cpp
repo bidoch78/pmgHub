@@ -460,11 +460,7 @@ LOG_NETWORK(
 
             const int fd = httpd_req_to_sockfd(req);
 
-            LOG_NETWORK(
-                config::Log::HTTP,
-                "TICKET ENTER: fd=%d",
-                fd
-            );
+            LOG_NETWORK(config::Log::HTTP, "TICKET ENTER: fd=%d", fd);
 
             token_t ticket = _services.getSessions().generateWsTicket();
 
@@ -472,36 +468,18 @@ LOG_NETWORK(
                 httpd_resp_set_status(req, "429 Too Many Requests");
                 httpd_resp_set_type(req, "application/json");
                 httpd_resp_set_hdr(req, "Retry-After", "5");
+                esp_err_t ret = httpd_resp_sendstr(req, R"({"error":"Too many requests"})");
 
-                esp_err_t ret = httpd_resp_sendstr(
-                    req,
-                    R"({"error":"Too many requests"})"
-                );
-
-                LOG_NETWORK(
-                    config::Log::HTTP,
-                    "TICKET RESPONSE: fd=%d status=429 ret=%s",
-                    fd,
-                    esp_err_to_name(ret)
-                );
+                LOG_NETWORK(config::Log::HTTP, "TICKET RESPONSE: fd=%d status=429 ret=%s", fd, esp_err_to_name(ret));
 
                 return ret;
             }
 
-            std::string response =
-                R"({"ticket":")" + ticket + R"("})";
-
+            std::string response = R"({"ticket":")" + ticket + R"("})";
             httpd_resp_set_type(req, "application/json");
+            esp_err_t ret = httpd_resp_sendstr(req, response.c_str());
 
-            esp_err_t ret =
-                httpd_resp_sendstr(req, response.c_str());
-
-            LOG_NETWORK(
-                config::Log::HTTP,
-                "TICKET RESPONSE: fd=%d status=200 ret=%s",
-                fd,
-                esp_err_to_name(ret)
-            );
+            LOG_NETWORK(config::Log::HTTP, "TICKET RESPONSE: fd=%d status=200 ret=%s", fd, esp_err_to_name(ret));
 
             return ret;
         }    
@@ -527,9 +505,7 @@ LOG_NETWORK(
         return ESP_OK;
     }
 
-    httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, ("Not found: " + path).c_str());
-
-    return ESP_OK;
+    return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, ("Not found: " + path).c_str());
 
 }
 
@@ -555,52 +531,109 @@ webSocket* webServer::getWebSocket(int fd) {
 
 esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
-    int fd = httpd_req_to_sockfd(req);
+    const int fd = httpd_req_to_sockfd(req);
 
-    //Send message to WebSocket
     webSocket* ws = getWebSocket(fd);
 
-    //If doesn't exist => Simulate Connection event
-    if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
+    if (ws == nullptr) {
+        return wsConnection(req, fd, isAdminRoute);
+    }
 
-    LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket is validated");
+    std::vector<uint8_t> payload(
+        pmgHub::config::webServerMaxBodySize + 1
+    );
 
-httpd_ws_frame_t frame{};
-
-esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
-
-if (ret != ESP_OK) {
-    return ret;
-}
-
-std::vector<uint8_t> payload(frame.len);
-
-if (frame.len > 0) {
+    httpd_ws_frame_t frame{};
     frame.payload = payload.data();
 
-    ret = httpd_ws_recv_frame(req, &frame, frame.len);
-
-LOG_NETWORK(
-    config::Log::WEBSOCKET,
-    "WS HEADER: fd=%d ret=%s type=%d len=%u",
-    fd,
-    esp_err_to_name(ret),
-    static_cast<int>(frame.type),
-    static_cast<unsigned int>(frame.len)
-);
+    const esp_err_t ret = httpd_ws_recv_frame(
+        req,
+        &frame,
+        pmgHub::config::webServerMaxBodySize
+    );
 
     if (ret != ESP_OK) {
+        LOG_NETWORK(
+            config::Log::WEBSOCKET,
+            "WS RECEIVE ERROR: fd=%d ret=%s",
+            fd,
+            esp_err_to_name(ret)
+        );
+
         return ret;
     }
-}
 
-LOG_NETWORK(
-    config::Log::WEBSOCKET,
-    "WS frame consumed: fd=%d type=%d len=%u",
-    fd,
-    static_cast<int>(frame.type),
-    static_cast<unsigned int>(frame.len)
-);
+    LOG_NETWORK(
+        config::Log::WEBSOCKET,
+        "WS FRAME: fd=%d type=%d len=%u",
+        fd,
+        static_cast<int>(frame.type),
+        static_cast<unsigned>(frame.len)
+    );
+
+    if (frame.type == HTTPD_WS_TYPE_TEXT) {
+        payload[frame.len] = '\0';
+
+        ws->dispatchMessage(std::string(
+            reinterpret_cast<const char*>(payload.data()),
+            frame.len
+        ));
+    } else if (frame.type == HTTPD_WS_TYPE_CLOSE) {
+        LOG_NETWORK(
+            config::Log::WEBSOCKET,
+            "WS CLOSE received: fd=%d",
+            fd
+        );
+    }
+
+    return ESP_OK;
+
+//     int fd = httpd_req_to_sockfd(req);
+
+//     //Send message to WebSocket
+//     webSocket* ws = getWebSocket(fd);
+
+//     //If doesn't exist => Simulate Connection event
+//     if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
+
+//     LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket is validated");
+
+// httpd_ws_frame_t frame{};
+
+// esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
+
+// if (ret != ESP_OK) {
+//     return ret;
+// }
+
+// std::vector<uint8_t> payload(frame.len);
+
+// if (frame.len > 0) {
+//     frame.payload = payload.data();
+
+//     ret = httpd_ws_recv_frame(req, &frame, frame.len);
+
+// LOG_NETWORK(
+//     config::Log::WEBSOCKET,
+//     "WS HEADER: fd=%d ret=%s type=%d len=%u",
+//     fd,
+//     esp_err_to_name(ret),
+//     static_cast<int>(frame.type),
+//     static_cast<unsigned int>(frame.len)
+// );
+
+//     if (ret != ESP_OK) {
+//         return ret;
+//     }
+// }
+
+// LOG_NETWORK(
+//     config::Log::WEBSOCKET,
+//     "WS frame consumed: fd=%d type=%d len=%u",
+//     fd,
+//     static_cast<int>(frame.type),
+//     static_cast<unsigned int>(frame.len)
+// );
 
 
 //     httpd_ws_frame_t frame = {};

@@ -225,9 +225,11 @@ void webServer::startHttpServer() {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.stack_size = 8192;
     config.server_port = 80;
-    config.max_open_sockets = pmgHub::config::maxWebSocket + pmgHub::config::httpReservedSockets;
+    config.max_open_sockets = pmgHub::config::maxWebSocket;
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.close_fn = closeCallback;
+
+    static_assert(pmgHub::config::maxWebSocket <= CONFIG_LWIP_MAX_SOCKETS - 3, "maxWebSocket is too large for CONFIG_LWIP_MAX_SOCKETS");
 
     LOG_NETWORK(config::Log::HTTP, "LWIP max sockets: %d", CONFIG_LWIP_MAX_SOCKETS);
     LOG_NETWORK(config::Log::HTTP, "HTTP config: max_open_sockets=%u lru_purge=%d", static_cast<unsigned int>(config.max_open_sockets), config.lru_purge_enable);

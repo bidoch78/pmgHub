@@ -566,95 +566,17 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     }
 
-    httpd_ws_frame_t frame{};
-
-    // 1. Récupérer la taille et le type de la frame
-    esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
-
-    if (ret != ESP_OK) {
-        LOG_NETWORK(
-            pmg::core::Log::WEBSOCKET,
-            "WS header error: fd=%d ret=%s",
-            fd,
-            esp_err_to_name(ret)
-        );
-
-        return ret;
-    }
-
-    // Vérifier la taille avant allocation/utilisation
-    if (frame.len > pmgHub::config::webServerMaxBodySize) {
-        LOG_NETWORK(
-            pmg::core::Log::WEBSOCKET,
-            "WS frame too large: fd=%d len=%u max=%u",
-            fd,
-            static_cast<unsigned>(frame.len),
-            static_cast<unsigned>(pmgHub::config::webServerMaxBodySize)
-        );
-
-        return ESP_FAIL;
-    }
-
-    // +1 pour pouvoir terminer un payload texte par '\0'
-    std::vector<uint8_t> payload(frame.len + 1);
-
-    frame.payload = payload.data();
-
-    // 2. Consommer réellement le payload
-    if (frame.len > 0) {
-
-        ret = httpd_ws_recv_frame(req, &frame, frame.len);
-
-        if (ret != ESP_OK) {
-            LOG_NETWORK(
-                pmg::core::Log::WEBSOCKET,
-                "WS payload error: fd=%d ret=%s",
-                fd,
-                esp_err_to_name(ret)
-            );
-
-            return ret;
-        }
-    }
-
-    payload[frame.len] = '\0';
-
-    LOG_NETWORK(
-        pmg::core::Log::WEBSOCKET,
-        "WS received: fd=%d type=%d len=%u data=%s",
-        fd,
-        static_cast<int>(frame.type),
-        static_cast<unsigned>(frame.len),
-        reinterpret_cast<char*>(payload.data())
-    );
-
-    return ESP_OK;
-
-    // const int fd = httpd_req_to_sockfd(req);
-
-    // webSocket* ws = getWebSocket(fd);
-
-    // if (ws == nullptr) {
-    //     return wsConnection(req, fd, isAdminRoute);
-    // }
-
-    // std::vector<uint8_t> payload(
-    //     pmgHub::config::webServerMaxBodySize + 1
-    // );
+    ws->read(req, true);
 
     // httpd_ws_frame_t frame{};
-    // frame.payload = payload.data();
 
-    // const esp_err_t ret = httpd_ws_recv_frame(
-    //     req,
-    //     &frame,
-    //     pmgHub::config::webServerMaxBodySize
-    // );
+    // // 1. Récupérer la taille et le type de la frame
+    // esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
 
     // if (ret != ESP_OK) {
     //     LOG_NETWORK(
-    //         config::Log::WEBSOCKET,
-    //         "WS RECEIVE ERROR: fd=%d ret=%s",
+    //         pmg::core::Log::WEBSOCKET,
+    //         "WS header error: fd=%d ret=%s",
     //         fd,
     //         esp_err_to_name(ret)
     //     );
@@ -662,246 +584,55 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     //     return ret;
     // }
 
+    // // Vérifier la taille avant allocation/utilisation
+    // if (frame.len > pmgHub::config::webServerMaxBodySize) {
+    //     LOG_NETWORK(
+    //         pmg::core::Log::WEBSOCKET,
+    //         "WS frame too large: fd=%d len=%u max=%u",
+    //         fd,
+    //         static_cast<unsigned>(frame.len),
+    //         static_cast<unsigned>(pmgHub::config::webServerMaxBodySize)
+    //     );
+
+    //     return ESP_FAIL;
+    // }
+
+    // // +1 pour pouvoir terminer un payload texte par '\0'
+    // std::vector<uint8_t> payload(frame.len + 1);
+
+    // frame.payload = payload.data();
+
+    // // 2. Consommer réellement le payload
+    // if (frame.len > 0) {
+
+    //     ret = httpd_ws_recv_frame(req, &frame, frame.len);
+
+    //     if (ret != ESP_OK) {
+    //         LOG_NETWORK(
+    //             pmg::core::Log::WEBSOCKET,
+    //             "WS payload error: fd=%d ret=%s",
+    //             fd,
+    //             esp_err_to_name(ret)
+    //         );
+
+    //         return ret;
+    //     }
+    // }
+
+    // payload[frame.len] = '\0';
+
     // LOG_NETWORK(
-    //     config::Log::WEBSOCKET,
-    //     "WS FRAME: fd=%d type=%d len=%u",
+    //     pmg::core::Log::WEBSOCKET,
+    //     "WS received: fd=%d type=%d len=%u data=%s",
     //     fd,
     //     static_cast<int>(frame.type),
-    //     static_cast<unsigned>(frame.len)
+    //     static_cast<unsigned>(frame.len),
+    //     reinterpret_cast<char*>(payload.data())
     // );
-
-    // if (frame.type == HTTPD_WS_TYPE_TEXT) {
-    //     payload[frame.len] = '\0';
-
-    //     ws->dispatchMessage(std::string(
-    //         reinterpret_cast<const char*>(payload.data()),
-    //         frame.len
-    //     ));
-    // } else if (frame.type == HTTPD_WS_TYPE_CLOSE) {
-    //     LOG_NETWORK(
-    //         config::Log::WEBSOCKET,
-    //         "WS CLOSE received: fd=%d",
-    //         fd
-    //     );
-    // }
-
-    // return ESP_OK;
-
-//     int fd = httpd_req_to_sockfd(req);
-
-//     //Send message to WebSocket
-//     webSocket* ws = getWebSocket(fd);
-
-//     //If doesn't exist => Simulate Connection event
-//     if (ws == nullptr) return wsConnection(req, fd, isAdminRoute);
-
-//     LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket is validated");
-
-// httpd_ws_frame_t frame{};
-
-// esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
-
-// if (ret != ESP_OK) {
-//     return ret;
-// }
-
-// std::vector<uint8_t> payload(frame.len);
-
-// if (frame.len > 0) {
-//     frame.payload = payload.data();
-
-//     ret = httpd_ws_recv_frame(req, &frame, frame.len);
-
-// LOG_NETWORK(
-//     config::Log::WEBSOCKET,
-//     "WS HEADER: fd=%d ret=%s type=%d len=%u",
-//     fd,
-//     esp_err_to_name(ret),
-//     static_cast<int>(frame.type),
-//     static_cast<unsigned int>(frame.len)
-// );
-
-//     if (ret != ESP_OK) {
-//         return ret;
-//     }
-// }
-
-// LOG_NETWORK(
-//     config::Log::WEBSOCKET,
-//     "WS frame consumed: fd=%d type=%d len=%u",
-//     fd,
-//     static_cast<int>(frame.type),
-//     static_cast<unsigned int>(frame.len)
-// );
-
-
-//     httpd_ws_frame_t frame = {};
-//     esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);    
-
-//     if (frame.type != HTTPD_WS_TYPE_TEXT) {
-//         Serial.printf("Ignoring non-text WebSocket frame (type=%d)\n", frame.type);
-//         return ESP_OK;
-//     }
-
-//     if (frame.len == 0) return ESP_OK;
-
-//     if (frame.len > pmgHub::config::webServerMaxBodySize) {
-//         Serial.printf("WebSocket frame too large: %u bytes\n", static_cast<unsigned int>(frame.len));
-//         return ESP_FAIL;
-//     }
-
-//     uint8_t* payload = static_cast<uint8_t*>(malloc(frame.len + 1));
-//     if (payload == nullptr) returAutn ESP_ERR_NO_MEM;
-
-//     frame.payload = payload;
-//     ret = httpd_ws_recv_frame(req, &frame, frame.len);
-//     if (ret != ESP_OK) {
-//         free(payload);
-//         Serial.printf("httpd_ws_recv_frame payload error: %s\n", esp_err_to_name(ret));
-//         return ret;
-//     }
-
-//     payload[frame.len] = '\0';
-//     String message(reinterpret_cast<char*>(payload));
-//     free(payload);
-
-//     //Serial.printf("Message: %s\n", message.c_str());
-
-//     ws->dispatchMessage(message);
-//     return ESP_OK;
-
-//     // int fd = httpd_req_to_sockfd(req);
-
-//     // // Handshake WebSocket
-//     // if (req->method == HTTP_GET) {
-
-//     //     Serial.printf(
-//     //         "WebSocket connected: path=%s fd=%d\n",
-//     //         req->uri,
-//     //         fd
-//     //     );
-
-//     //     return ESP_OK;
-//     // }
-
-//     // httpd_ws_frame_t frame = {};
-//     // esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
-
-//     // if (ret != ESP_OK) {
-//     //     Serial.printf(
-//     //         "httpd_ws_recv_frame error: %s\n",
-//     //         esp_err_to_name(ret)
-//     //     );
-//     //     return ret;
-//     // }
-
-//     // if (frame.type != HTTPD_WS_TYPE_TEXT) {
-//     //     Serial.printf("Ignoring non-text WebSocket frame (type=%d)\n", frame.type);
-//     //     return ESP_OK;
-//     // }
-
-//     // if (frame.len == 0) return ESP_OK;
-
-//     // if (frame.len > pmgHub::config::webServerMaxBodySize) {
-//     //     Serial.printf("WebSocket frame too large: %u bytes\n", static_cast<unsigned int>(frame.len));
-//     //     return ESP_FAIL;
-//     // }
-
-//     // uint8_t* payload = static_cast<uint8_t*>(malloc(frame.len + 1));
-//     // if (payload == nullptr) return ESP_ERR_NO_MEM;
-
-//     // frame.payload = payload;
-//     // ret = httpd_ws_recv_frame(req, &frame, frame.len);
-//     // if (ret != ESP_OK) {
-//     //     free(payload);
-//     //     Serial.printf("httpd_ws_recv_frame payload error: %s\n", esp_err_to_name(ret));
-//     //     return ret;
-//     // }
-
-//     // payload[frame.len] = '\0';
-
-//     // JsonDocument doc;
-//     // DeserializationError error = deserializeJson(doc, reinterpret_cast<const char*>(payload), frame.len);
-//     // free(payload);
-
-//     // if (error || !doc.is<JsonObject>() || !doc["type"].is<const char*>()) {
-//     //     Serial.println("Invalid WebSocket JSON command");
-//     //     return ESP_OK;
-//     // }
-
-//     // const char* type = doc["type"].as<const char*>();
-//     // if (strcmp(type, "webadmin.init") == 0) {
-//     //     Serial.println("WebSocket command received: webadmin.init");
-
-//     //     uint8_t response[] = "{\"type\":\"hello\",\"data\":[]}";
-//     //     httpd_ws_frame_t responseFrame = {};
-//     //     responseFrame.type = HTTPD_WS_TYPE_TEXT;
-//     //     responseFrame.payload = response;
-//     //     responseFrame.len = sizeof(response) - 1;
-
-//     //     ret = httpd_ws_send_frame(req, &responseFrame);
-//     //     if (ret != ESP_OK) {
-//     //         Serial.printf("httpd_ws_send_frame error: %s\n", esp_err_to_name(ret));
-//     //     }
-
-//     //     Serial.printf("[webSocket] Sent response: ret=%s fd=%d len=%u", esp_err_to_name(ret), httpd_req_to_sockfd(req), static_cast<unsigned int>(responseFrame.len));
-
-//     //     return ret;
-//     // }
-
-//     // Serial.printf("Unknown WebSocket command: %s\n", type);
-
-//    return ESP_OK;
-
-};
-
-esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
-
-   LOG_NETWORK(
-        pmg::core::Log::WEBSOCKET,
-        "wsConnection %d",
-        fd
-    );
-
-    auto [it, inserted] =
-        _webSockets.try_emplace(fd, _server, fd);
-
-    if (!inserted) {
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    // LOG_NETWORK(config::Log::WEBSOCKET, "wsConnection %i (Size %zu, Max %lu)", fd, _webSockets.size(), pmgHub::config::maxWebSocket);
-
-    // if (_webSockets.size() >= pmgHub::config::maxWebSocket) return ESP_FAIL;
-    
-    // if (isAdminRoute) {
-
-    //     LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");
-    //     auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
-    //     webSocket& newSocket = it->second;               
-
-    //     token_t token = _webAuth.getSessionToken(req);
-    //     device& device = _services.getDevices().registerWebAdmin(token);
-    //     device.setMAC(WiFi.macAddress().c_str());
-    //     _services.getCSManager().add(newSocket, device);
-
-    // }
-    // else {
-
-    //     LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
-
-    //     //instanciate and add directly object on the map
-    //     auto [it, inserted] = _webSockets.try_emplace(fd, _server, fd);
-    //     webSocket& newSocket = it->second;        
-
-    //     device& device = _services.getDevices().registerDevice();
-    //     _services.getCSManager().add(newSocket, device);
-
-    // }
 
     return ESP_OK;
 
-}
+};
 
 void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 

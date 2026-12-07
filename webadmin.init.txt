@@ -1,0 +1,421 @@
+{
+  "type": "initialize",
+  "data": {
+    "init": true,
+    "sensors": [
+      {
+        "sensor": {
+          "id": "engine.airpressure",
+          "category": "ENGINE",
+          "name": "Air Pressure",
+          "type": "pressure",
+          "rate": 100
+        },
+        "unit": {
+          "type": "pressure",
+          "id": "bar",
+          "name": "Bar",
+          "decimals": 2,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "engine.coolant-temp",
+          "category": "ENGINE",
+          "name": "Coolant Temperature",
+          "type": "temperature",
+          "rate": 1000
+        },
+        "unit": {
+          "type": "temperature",
+          "id": "celsius",
+          "name": "°C",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "engine.wb-left",
+          "category": "ENGINE",
+          "name": "WB Left",
+          "type": "fuelmixture",
+          "rate": 100
+        },
+        "unit": {
+          "type": "fuelmixture",
+          "id": "lambda",
+          "name": "λ",
+          "decimals": 2,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "engine.wb-right",
+          "category": "ENGINE",
+          "name": "WB Right",
+          "type": "fuelmixture",
+          "rate": 100
+        },
+        "unit": {
+          "type": "fuelmixture",
+          "id": "lambda",
+          "name": "λ",
+          "decimals": 2,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "engine.oil-pressure",
+          "category": "ENGINE",
+          "name": "Oil Pressure",
+          "type": "pressure",
+          "rate": 300
+        },
+        "unit": {
+          "type": "pressure",
+          "id": "bar",
+          "name": "Bar",
+          "decimals": 2,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "fuel.pressure",
+          "category": "FUEL",
+          "name": "Fuel Pressure",
+          "type": "pressure",
+          "rate": 300
+        },
+        "unit": {
+          "type": "pressure",
+          "id": "bar",
+          "name": "Bar",
+          "decimals": 2,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "fuel.level",
+          "category": "FUEL",
+          "name": "Fuel Level",
+          "type": "percentage",
+          "rate": 1000
+        },
+        "unit": {
+          "type": "percentage",
+          "id": "pct",
+          "name": "%",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.oil-temp",
+          "category": "TRANSMISSION",
+          "name": "T. Oil Temperature",
+          "type": "temperature",
+          "rate": 300
+        },
+        "unit": {
+          "type": "temperature",
+          "id": "celsius",
+          "name": "°C",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.sol-a",
+          "category": "TRANSMISSION",
+          "name": "T. SolA",
+          "type": "bool",
+          "rate": 300
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.sol-b",
+          "category": "TRANSMISSION",
+          "name": "T. SolB",
+          "type": "bool",
+          "rate": 300
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.sol-lockconv",
+          "category": "TRANSMISSION",
+          "name": "T. SolLC",
+          "type": "bool",
+          "rate": 300
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.gearsel-na",
+          "category": "TRANSMISSION",
+          "name": "T. Selector NA",
+          "type": "bool",
+          "rate": 300
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.gearsel-1",
+          "category": "TRANSMISSION",
+          "name": "T. Selector 1",
+          "type": "bool",
+          "rate": 300
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.gearsel-2",
+          "category": "TRANSMISSION",
+          "name": "T. Selector 2",
+          "type": "bool",
+          "rate": 300
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.gearsel-d",
+          "category": "TRANSMISSION",
+          "name": "T. Selector D",
+          "type": "bool",
+          "rate": 300
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.gearsel-r",
+          "category": "TRANSMISSION",
+          "name": "T. Selector R",
+          "type": "bool",
+          "rate": 300
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "env.daynight",
+          "category": "ENV",
+          "name": "Day/Night",
+          "type": "bool",
+          "rate": 1000
+        },
+        "unit": {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.gearsel",
+          "category": "TRANSMISSION",
+          "name": "T. Gear",
+          "type": "virtual",
+          "rate": 300
+        },
+        "unit": {
+          "type": "virtual",
+          "id": "-",
+          "name": "",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "trans.selector",
+          "category": "TRANSMISSION",
+          "name": "T. Selector",
+          "type": "virtual",
+          "rate": 300
+        },
+        "unit": {
+          "type": "virtual",
+          "id": "-",
+          "name": "",
+          "decimals": 0,
+          "default": true
+        }
+      },
+      {
+        "sensor": {
+          "id": "fuel.level-low-warning",
+          "category": "FUEL",
+          "name": "Fuel Low Warning",
+          "type": "virtual",
+          "rate": 1000
+        },
+        "unit": {
+          "type": "virtual",
+          "id": "-",
+          "name": "",
+          "decimals": 0,
+          "default": true
+        }
+      }
+    ],
+    "devices": [
+      {
+        "uID": "777c5aee-40b5-42f3-b4ea-95a0c7e6ddc7",
+        "mac": "8a:14:a3:39:4d:2e",
+        "connected": false,
+        "name": null,
+        "type": "device"
+      },
+      {
+        "uID": "8cd15f3e-7643-4d5c-a2e0-343391486659",
+        "mac": "44:19:65:ef:5f:21",
+        "connected": true,
+        "name": null,
+        "type": "admin"
+      }
+    ],
+    "units": {
+      "pressure": [
+        {
+          "type": "pressure",
+          "id": "bar",
+          "name": "Bar",
+          "decimals": 2,
+          "default": true
+        },
+        {
+          "type": "pressure",
+          "id": "psi",
+          "name": "PSI",
+          "decimals": 2,
+          "default": false
+        }
+      ],
+      "temperature": [
+        {
+          "type": "temperature",
+          "id": "celsius",
+          "name": "°C",
+          "decimals": 0,
+          "default": true
+        },
+        {
+          "type": "temperature",
+          "id": "fahrenheit",
+          "name": "°F",
+          "decimals": 0,
+          "default": false
+        }
+      ],
+      "fuelmixture": [
+        {
+          "type": "fuelmixture",
+          "id": "lambda",
+          "name": "λ",
+          "decimals": 2,
+          "default": true
+        },
+        {
+          "type": "fuelmixture",
+          "id": "afr",
+          "name": "AFR",
+          "decimals": 2,
+          "default": false
+        }
+      ],
+      "percentage": [
+        {
+          "type": "percentage",
+          "id": "pct",
+          "name": "%",
+          "decimals": 0,
+          "default": true
+        }
+      ],
+      "bool": [
+        {
+          "type": "bool",
+          "id": "on",
+          "name": "SW",
+          "decimals": 0,
+          "default": true
+        }
+      ],
+      "virtual": [
+        {
+          "type": "virtual",
+          "id": "-",
+          "name": "",
+          "decimals": 0,
+          "default": true
+        }
+      ]
+    }
+  }
+}

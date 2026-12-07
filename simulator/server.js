@@ -9,6 +9,7 @@ const Services = require("./services");
 const SessionManager = require("./sessions");
 
 const WSClientSession = require("./ws_clientsession");
+const WSRxTx = require('./ws_webSocketRxTx');
 
 const {
     isValidPassword,
@@ -381,55 +382,55 @@ wss.on("connection", (ws, req) => {
 // Generate dummy data sensors (arduino loop)
 setInterval(() => {
 
-    // const sensors = services.getSensors();
-    // const devices = services.getDevices();
-    // const pairing = services.getPairing();
-    // const csMgr = services.getCSManager();
+    const sensors = services.getSensors();
+    const devices = services.getDevices();
+    const pairing = services.getPairing();
+    const csMgr = services.getCSManager();
 
-    // //Check connections
-    // csMgr.checkHeartbeat();
+    //Check connections
+    csMgr.checkHeartbeat();
 
-    // //Read sensors
-    // sensors.update();
+    //Read sensors
+    sensors.update();
     
-    // //Sent sensors values
-    // const sensorsValue = sensors.getValues();
+    //Sent sensors values
+    const sensorsValue = sensors.getValues();
 
-    // for(const device of devices.getDevicesAuthenticated()) {
-    //     const dtSensor = devices.sensorsValueToSend(device, sensorsValue, sensors);
-    //     if (dtSensor.size) csManager.sendToDevice(device.uID, JSON.stringify({ 'type': "sensors.value", data: Object.fromEntries(dtSensor) }));
-    // }
+    for(const device of devices.getDevicesAuthenticated()) {
+        const dtSensor = devices.sensorsValueToSend(device, sensorsValue, sensors);
+        if (dtSensor.size) csManager.sendToDevice(device.uID, WSRxTx.dType.Json, { 'type': "sensors.value", data: Object.fromEntries(dtSensor) });
+    }
 
-    // //Pairing
-    // if (pairing.windowIsOpened()) {
+    //Pairing
+    if (pairing.windowIsOpened()) {
 
-    //     pairingOpen = true;
-    //     const remainingTimeMs = pairing.getNextRemainingTimeMs();
-    //     if (remainingTimeMs) {
-    //         //console.log(remainingTimeMs);
-    //         csManager.broadcastToWebAdmin(JSON.stringify({ type: "pairing.remainingms", data: remainingTimeMs }));
-    //     }
+        pairingOpen = true;
+        const remainingTimeMs = pairing.getNextRemainingTimeMs();
+        if (remainingTimeMs) {
+            //console.log(remainingTimeMs);
+            csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "pairing.remainingms", data: remainingTimeMs });
+        }
 
-    // }
-    // else {
+    }
+    else {
 
-    //     if (pairingOpen) {
-    //         pairingOpen = false;
-    //         //remove all pairing devices
-    //         services.removeAllPairingDevices();
-    //         csManager.broadcastToWebAdmin(JSON.stringify({ type: "pairing.remainingms", data: 0 }));
-    //     }
+        if (pairingOpen) {
+            pairingOpen = false;
+            //remove all pairing devices
+            services.removeAllPairingDevices();
+            csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "pairing.remainingms", data: 0 });
+        }
 
-    //     //Remove zombies
-    //     const devicesDeleted = pairing.cleanPairingDevices();
-    //     if (devicesDeleted) {
-    //         for(const dUID in devicesDeleted) {
-    //             devices.unregisterByUID(dUID);
-    //             csManager.close(dUID);
-    //         }
-    //     }
+        //Remove zombies
+        const devicesDeleted = pairing.cleanPairingDevices();
+        if (devicesDeleted) {
+            for(const dUID in devicesDeleted) {
+                devices.unregisterByUID(dUID);
+                csManager.close(dUID);
+            }
+        }
 
-    // }
+    }
 
 }, 50);
 

@@ -12,20 +12,20 @@ void webServer::onWiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
 
     switch (event) {
         case ARDUINO_EVENT_WIFI_STA_CONNECTED:
-            LOG_NETWORK(config::Log::WIFI, "Connected to WiFi");
+            LOG_NETWORK(pmg::core::Log::WIFI, "Connected to WiFi");
             break;
 
         case ARDUINO_EVENT_WIFI_STA_GOT_IP:
             _firstConnection = false;
-            LOG_NETWORK(config::Log::WIFI, "IP: %s", WiFi.localIP().toString().c_str());
-            LOG_NETWORK(config::Log::WIFI, "MAC: %s", WiFi.macAddress().c_str());
-            LOG_APPLICATION(config::Log::STDOUTPUT, "Emergency Password: %s", _webCredentials.getEmergencyPassword().c_str());
+            LOG_NETWORK(pmg::core::Log::WIFI, "IP: %s", WiFi.localIP().toString().c_str());
+            LOG_NETWORK(pmg::core::Log::WIFI, "MAC: %s", WiFi.macAddress().c_str());
+            LOG_APPLICATION(pmg::core::Log::STDOUTPUT, "Emergency Password: %s", _webCredentials.getEmergencyPassword().c_str());
             //Start the http server
             startHttpServer();
             break;
 
         case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
-            LOG_NETWORK(config::Log::WIFI, "Disconnected from WiFi");
+            LOG_NETWORK(pmg::core::Log::WIFI, "Disconnected from WiFi");
             break;
 
         default:
@@ -209,7 +209,7 @@ void webServer::process() {
         _lastWifiCheckStatus = now;
         if (!_firstConnection) {
             if (WiFi.status() != WL_CONNECTED) {
-                LOG_NETWORK(config::Log::WIFI, "WIFI disconneted, try to reconnect");
+                LOG_NETWORK(pmg::core::Log::WIFI, "WIFI disconneted, try to reconnect");
                 WiFi.reconnect();
             }
         }
@@ -231,12 +231,12 @@ void webServer::startHttpServer() {
 
     static_assert(pmgHub::config::maxWebSocket <= CONFIG_LWIP_MAX_SOCKETS - 3, "maxWebSocket is too large for CONFIG_LWIP_MAX_SOCKETS");
 
-    LOG_NETWORK(config::Log::HTTP, "LWIP max sockets: %d", CONFIG_LWIP_MAX_SOCKETS);
-    LOG_NETWORK(config::Log::HTTP, "HTTP config: max_open_sockets=%u lru_purge=%d", static_cast<unsigned int>(config.max_open_sockets), config.lru_purge_enable);
+    LOG_NETWORK(pmg::core::Log::HTTP, "LWIP max sockets: %d", CONFIG_LWIP_MAX_SOCKETS);
+    LOG_NETWORK(pmg::core::Log::HTTP, "HTTP config: max_open_sockets=%u lru_purge=%d", static_cast<unsigned int>(config.max_open_sockets), config.lru_purge_enable);
 
     if (httpd_start(&_server, &config) != ESP_OK) {
         _server = nullptr;
-        LOG_NETWORK(config::Log::HTTP, "Unable to start HTTP server");
+        LOG_NETWORK(pmg::core::Log::HTTP, "Unable to start HTTP server");
         return;
     }
 
@@ -250,7 +250,7 @@ void webServer::startHttpServer() {
     };
 
     if (httpd_register_uri_handler(_server, &wsAdmin) != ESP_OK) {
-        LOG_NETWORK(config::Log::WEBSOCKET, "Unable to register WebSocket admin handler");
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "Unable to register WebSocket admin handler");
     }
 
     httpd_uri_t wsDevice = {
@@ -263,7 +263,7 @@ void webServer::startHttpServer() {
     };
 
     if (httpd_register_uri_handler(_server, &wsDevice) != ESP_OK) {
-        LOG_NETWORK(config::Log::WEBSOCKET, "Unable to register WebSocket device handler");
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "Unable to register WebSocket device handler");
     }
 
     httpd_uri_t httpGetUri = {
@@ -274,7 +274,7 @@ void webServer::startHttpServer() {
     };
 
     if (httpd_register_uri_handler(_server, &httpGetUri) != ESP_OK) {
-        LOG_NETWORK(config::Log::HTTP, "Unable to register HTTP handler (1)");
+        LOG_NETWORK(pmg::core::Log::HTTP, "Unable to register HTTP handler (1)");
     }
 
     httpd_uri_t httpPOSTUri = {
@@ -285,7 +285,7 @@ void webServer::startHttpServer() {
     };
 
     if (httpd_register_uri_handler(_server, &httpPOSTUri) != ESP_OK) {
-        LOG_NETWORK(config::Log::HTTP, "Unable to register HTTP handler (2)");
+        LOG_NETWORK(pmg::core::Log::HTTP, "Unable to register HTTP handler (2)");
     }
 
     // Create Websocket buffer manager
@@ -309,7 +309,7 @@ esp_err_t webServer::webHandler(httpd_req_t *req) {
 const int fd = httpd_req_to_sockfd(req);
 
 LOG_NETWORK(
-    config::Log::HTTP,
+    pmg::core::Log::HTTP,
     "HTTP ENTER: fd=%d method=%d uri=%s",
     fd,
     static_cast<int>(req->method),
@@ -324,7 +324,7 @@ LOG_NETWORK(
 
     // ---------- STATIC ASSETS ----------
 
-    LOG_NETWORK(config::Log::HTTP, "Request: %s", path.c_str());
+    LOG_NETWORK(pmg::core::Log::HTTP, "Request: %s", path.c_str());
 
     const std::string& webFile = path;
 
@@ -425,7 +425,7 @@ LOG_NETWORK(
                     return httpd_resp_sendstr(req, R"({"error":"INVALID_CREDENTIALS"})");
                 }
 
-                LOG_NETWORK(config::Log::HTTP, "Login successful");
+                LOG_NETWORK(pmg::core::Log::HTTP, "Login successful");
 
                 token_t token = _services.getSessions().create(sessionManager::sessionType::webAdmin);
                 std::string cookie = _webAuth.setSessionCookie(token, pmgHub::config::sessionTimeoutMs);
@@ -460,7 +460,7 @@ LOG_NETWORK(
 
             const int fd = httpd_req_to_sockfd(req);
 
-            LOG_NETWORK(config::Log::HTTP, "TICKET ENTER: fd=%d", fd);
+            LOG_NETWORK(pmg::core::Log::HTTP, "TICKET ENTER: fd=%d", fd);
 
             token_t ticket = _services.getSessions().generateWsTicket();
 
@@ -470,7 +470,7 @@ LOG_NETWORK(
                 httpd_resp_set_hdr(req, "Retry-After", "5");
                 esp_err_t ret = httpd_resp_sendstr(req, R"({"error":"Too many requests"})");
 
-                LOG_NETWORK(config::Log::HTTP, "TICKET RESPONSE: fd=%d status=429 ret=%s", fd, esp_err_to_name(ret));
+                LOG_NETWORK(pmg::core::Log::HTTP, "TICKET RESPONSE: fd=%d status=429 ret=%s", fd, esp_err_to_name(ret));
 
                 return ret;
             }
@@ -479,7 +479,7 @@ LOG_NETWORK(
             httpd_resp_set_type(req, "application/json");
             esp_err_t ret = httpd_resp_sendstr(req, response.c_str());
 
-            LOG_NETWORK(config::Log::HTTP, "TICKET RESPONSE: fd=%d status=200 ret=%s", fd, esp_err_to_name(ret));
+            LOG_NETWORK(pmg::core::Log::HTTP, "TICKET RESPONSE: fd=%d status=200 ret=%s", fd, esp_err_to_name(ret));
 
             return ret;
         }    
@@ -541,12 +541,12 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
         webSocket& newSocket = it->second;   
 
         if (!inserted) {
-            LOG_NETWORK(config::Log::WEBSOCKET, "WebSocket already exists: fd=%d", fd);
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "WebSocket already exists: fd=%d", fd);
             return ESP_ERR_INVALID_STATE;
         }
 
         if (isAdminRoute) {
-            LOG_NETWORK(config::Log::WEBSOCKET, "Hello Admin");            
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "Hello Admin");            
 
             token_t token = _webAuth.getSessionToken(req);
             device& device = _services.getDevices().registerWebAdmin(token);
@@ -555,7 +555,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
             
         }
         else {
-            LOG_NETWORK(config::Log::WEBSOCKET, "Hello Device");
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "Hello Device");
             
             device& device = _services.getDevices().registerDevice();
             _services.getCSManager().add(newSocket, device);
@@ -573,7 +573,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     if (ret != ESP_OK) {
         LOG_NETWORK(
-            config::Log::WEBSOCKET,
+            pmg::core::Log::WEBSOCKET,
             "WS header error: fd=%d ret=%s",
             fd,
             esp_err_to_name(ret)
@@ -585,7 +585,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     // Vérifier la taille avant allocation/utilisation
     if (frame.len > pmgHub::config::webServerMaxBodySize) {
         LOG_NETWORK(
-            config::Log::WEBSOCKET,
+            pmg::core::Log::WEBSOCKET,
             "WS frame too large: fd=%d len=%u max=%u",
             fd,
             static_cast<unsigned>(frame.len),
@@ -607,7 +607,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
         if (ret != ESP_OK) {
             LOG_NETWORK(
-                config::Log::WEBSOCKET,
+                pmg::core::Log::WEBSOCKET,
                 "WS payload error: fd=%d ret=%s",
                 fd,
                 esp_err_to_name(ret)
@@ -620,7 +620,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
     payload[frame.len] = '\0';
 
     LOG_NETWORK(
-        config::Log::WEBSOCKET,
+        pmg::core::Log::WEBSOCKET,
         "WS received: fd=%d type=%d len=%u data=%s",
         fd,
         static_cast<int>(frame.type),
@@ -858,7 +858,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
 
    LOG_NETWORK(
-        config::Log::WEBSOCKET,
+        pmg::core::Log::WEBSOCKET,
         "wsConnection %d",
         fd
     );
@@ -905,14 +905,14 @@ esp_err_t webServer::wsConnection(httpd_req_t *req, int fd, bool isAdminRoute) {
 
 void webServer::closeCallback(httpd_handle_t hd, int sockfd) {
 
-    LOG_NETWORK(config::Log::HTTP, "close callback: sockfd=%d", sockfd);
+    LOG_NETWORK(pmg::core::Log::HTTP, "close callback: sockfd=%d", sockfd);
 
     if (webServer::_instance != nullptr) {
 
         webSocket* ws = webServer::_instance->getWebSocket(sockfd);
         if (ws != nullptr) {
 
-            LOG_NETWORK(config::Log::WEBSOCKET, "close websocket callback: sockfd=%d", sockfd);
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "close websocket callback: sockfd=%d", sockfd);
             ws->dispatchClose(1006, "socket is closed");
             webServer::_instance->_webSockets.erase(sockfd);
 

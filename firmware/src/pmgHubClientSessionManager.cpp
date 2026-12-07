@@ -8,7 +8,7 @@ namespace pmgHub {
 
         auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv, _pingInterval);
 
-        LOG_NETWORK(config::Log::WEBSOCKET, "CSManager add socket: fd=%d device:%s", ws.getSocketFd(), dv.getUID().c_str());
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "CSManager add socket: fd=%d device:%s", ws.getSocketFd(), dv.getUID().c_str());
 
         ws.onMessage([this](int socketfd) {
             

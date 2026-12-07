@@ -12,7 +12,14 @@ async function request(url, options = {}) {
     return response;
 }
 
-export function sendWSCommand(socket, type, data = null) {
+export function sendWSTextCommand(socket, text = "") {
+    if (!socket) return false;
+    if (socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(text);
+    return true;
+}
+
+export function sendWSJsonCommand(socket, type, data = null) {
     if (!socket) return false;
     if (socket.readyState !== WebSocket.OPEN) return false;
     socket.send(JSON.stringify({ 'type': type, 'data': data }));

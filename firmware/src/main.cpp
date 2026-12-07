@@ -26,21 +26,21 @@ void setup()
 
     //Initialize log
     Log* cLog = pmg::core::Log::get();
-    cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::CONFIG);
-    cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::MEMORY);
-    cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::STARTUP);
-    cLog->enableSubCategory(pmg::core::Log::category::System, pmgHub::config::Log::STORAGE);
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmg::core::Log::CONFIG);
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmg::core::Log::MEMORY);
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmg::core::Log::STARTUP);
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmg::core::Log::STORAGE);
 
-    cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::HTTP);
-    cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::WEBSOCKET);
-    cLog->enableSubCategory(pmg::core::Log::category::Network, pmgHub::config::Log::WIFI);
+    cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::HTTP);
+    cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::WEBSOCKET);
+    cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::WIFI);
     
-    cLog->enableSubCategory(pmg::core::Log::category::Application, pmgHub::config::Log::STDOUTPUT);
+    cLog->enableSubCategory(pmg::core::Log::category::Application, pmg::core::Log::STDOUTPUT);
     //cLog->enableSubCategory(pmg::core::Log::category::Application, pmgHub::config::Log::SENSORVALUES);
 
     ////////////////////
 
-    LOG_SYSTEM(pmgHub::config::Log::STARTUP, "WebServer init");
+    LOG_SYSTEM(pmg::core::Log::STARTUP, "WebServer init");
     myWebServer.initialize();
 
     // Serial.println("pmgHub started");
@@ -48,9 +48,9 @@ void setup()
     // Serial.printf("PSRAM free: %lu", ESP.getFreePsram());
 
     #ifdef CONFIG_HTTPD_WS_SUPPORT
-        LOG_SYSTEM(pmgHub::config::Log::STARTUP, "WebSocket support enabled");
+        LOG_SYSTEM(pmg::core::Log::STARTUP, "WebSocket support enabled");
     #else 
-        LOG_SYSTEM(pmgHub::config::Log::STARTUP, "WebSocket support disabled");
+        LOG_SYSTEM(pmg::core::Log::STARTUP, "WebSocket support disabled");
     #endif
 
 }

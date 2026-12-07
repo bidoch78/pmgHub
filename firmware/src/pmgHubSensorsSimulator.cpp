@@ -42,7 +42,7 @@ namespace pmgHub {
 
     void sensorsSimulator::retrieveSensors(const std::vector<sensor*>& sensors) {
 
-        LOG_APPLICATION(pmgHub::config::Log::SENSORVALUES, "Read");
+        LOG_APPLICATION(pmg::core::Log::SENSORVALUES, "Read");
         for (sensor* sensor : sensors) {
 
             const sensorSimData* data = getSimData(sensor->getId());
@@ -70,7 +70,7 @@ namespace pmgHub {
             //Update sensor values
             sensor->setValue(voltage, units::convertFloatToUnitValue(value, sensor->getUnit()));
 
-            LOG_APPLICATION(pmgHub::config::Log::SENSORVALUES, "%s  - voltage: %f, value: %f, format: %s", sensor->getName().c_str(), voltage, value, sensor->getStringValue().c_str());
+            LOG_APPLICATION(pmg::core::Log::SENSORVALUES, "%s  - voltage: %f, value: %f, format: %s", sensor->getName().c_str(), voltage, value, sensor->getStringValue().c_str());
         
         }
 

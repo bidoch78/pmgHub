@@ -11,7 +11,7 @@ namespace pmgHub {
 
                 std::string jsonString; 
                 serializeJson(_ws.rx().getJson(), jsonString);
-                LOG_NETWORK(config::Log::WEBSOCKET, "JSON: %s", jsonString.c_str());
+                LOG_NETWORK(pmg::core::Log::WEBSOCKET, "JSON: %s", jsonString.c_str());
 
             }
 

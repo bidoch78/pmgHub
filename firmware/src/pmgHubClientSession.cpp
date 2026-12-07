@@ -8,6 +8,8 @@ namespace pmgHub {
 
         ws.onMessage([this](int socketfd) {
             
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "ICI");
+
             if (_ws.rx().getType() == pmg::core::webSocketRx::dType::Json) {
 
                 std::string jsonString; 

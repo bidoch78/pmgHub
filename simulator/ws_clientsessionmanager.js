@@ -6,6 +6,7 @@
  */
 const config = require("./config");
 const WebSocket = require('ws');
+const WSRxTx = require('./ws_webSocketRxTx');
 
 const DEBUG_HEARTBEAT = config.DEBUG_HEARTBEAT === false;
 
@@ -66,8 +67,36 @@ class WSClientSessionManager {
             this.remove(clientUID);
         };
 
-        cSocketData.onMessage = () => {
+        cSocketData.onMessage = (data, isbinary) => {
+            
             cSocketData.createAt = null;
+
+            const rxtx = cSocketData.client.getRxTx();
+
+            rxtx.readData(data, isbinary);
+            if (rxtx.getType() == WSRxTx.dType.Json) {
+
+                const message = rxtx.getJson();
+
+                if (!message.type) {
+                    cSocketData.client.getWebSocket().close(4101, "Invalid message type");
+                    return;
+                }
+
+                if (message.type == "ping") {
+                    rxtx.sendJson(cSocketData.client.getWebSocket(), { "type": "pong" });
+                }
+
+            }
+            else {
+
+                const message = rxtx.getText();
+                if (message == "ping") {
+                    rxtx.sendText(cSocketData.client.getWebSocket(), "pong");
+                }
+
+            }
+
         };
 
         const clientWebSocket = clientSession.getWebSocket();
@@ -191,22 +220,30 @@ class WSClientSessionManager {
 
     getById(clientUID) { return this._cSockets.get(clientUID); }
 
-    broadcastToWebAdmin(message) {
+    broadcastToWebAdmin(dtype, message) {
         
         for (const cSocketData of this._cSockets.values()) {
             const clientDevice = cSocketData.client.getDevice();
             if (clientDevice.isWebAdmin && cSocketData.client.isConnected()) {
-                cSocketData.client.getWebSocket().send(message);
+                switch(dtype) {
+                    case WSRxTx.dType.Text: cSocketData.client.getRxTx().sendText(cSocketData.client.getWebSocket(), message); break;
+                    case WSRxTx.dType.Json: cSocketData.client.getRxTx().sendJson(cSocketData.client.getWebSocket(), message); break;
+                    case WSRxTx.dType.Binary: cSocketData.client.getRxTx().sendBinary(cSocketData.client.getWebSocket(), message); break;
+                }
             }
         }
 
     }
 
-    sendToDevice(clientUID, message) {
+    sendToDevice(clientUID, dtype, message) {
 
         for (const cSocketData of this._cSockets.values()) {
             if (cSocketData.client.getId() == clientUID && cSocketData.client.isConnected()) {
-                cSocketData.client.getWebSocket().send(message);
+                switch(dtype) {
+                    case WSRxTx.dType.Text: cSocketData.client.getRxTx().sendText(cSocketData.client.getWebSocket(), message); break;
+                    case WSRxTx.dType.Json: cSocketData.client.getRxTx().sendJson(cSocketData.client.getWebSocket(), message); break;
+                    case WSRxTx.dType.Binary: cSocketData.client.getRxTx().sendBinary(cSocketData.client.getWebSocket(), message); break;
+                }
             }
         }
 

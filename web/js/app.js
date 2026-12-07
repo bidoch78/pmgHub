@@ -1,7 +1,8 @@
 import {
         getAuthStatus,
         logout,
-        sendWSCommand,
+        sendWSJsonCommand,
+        sendWSTextCommand,
         getWsTicket
 } from "./api.js";
 
@@ -29,7 +30,7 @@ function getCookie(name, defaultV = null) {
     return defaultV;
 }
 
-// function displaySensors(data, read = false) {
+function displaySensors(data, read = false) {
 
 //     if (!data || !Array.isArray(data)) return;
 
@@ -82,7 +83,7 @@ function getCookie(name, defaultV = null) {
 
 //     if (read) sendWSCommand(wsCom, "sensors.read", "start");
 
-// }
+}
 
 // function createSensorCategory(category) {
 
@@ -336,7 +337,7 @@ function getCookie(name, defaultV = null) {
 
 // }
 
-// function refreshPairingRequests(pairingRequests = []) {
+function refreshPairingRequests(pairingRequests = []) {
 
 //     pairingCount.textContent = `${pairingRequests.length} pending ${pairingRequests.length === 1 ? "request" : "requests"}`;
 
@@ -460,25 +461,25 @@ function getCookie(name, defaultV = null) {
 
 //     }
 
-// }
+}
 
-// function refreshPairingWindow(isopen = false, remaingMs = 60000) {
+function refreshPairingWindow(isopen = false, remaingMs = 60000) {
 
-//     if (!remaingMs) isopen = false; 
+    if (!remaingMs) isopen = false; 
 
-//     if (!isopen) {
-//         pairingWindowStatus.textContent = "Pairing mode is closed";
-//         pairingWindowStatus.classList.remove("pairing-window-open");
-//         pairingWindowButton.textContent = `Open pairing mode (${Math.ceil(remaingMs / 1000)} sec)`;
-//         return;
-//     }
+    if (!isopen) {
+        pairingWindowStatus.textContent = "Pairing mode is closed";
+        pairingWindowStatus.classList.remove("pairing-window-open");
+        pairingWindowButton.textContent = `Open pairing mode (${Math.ceil(remaingMs / 1000)} sec)`;
+        return;
+    }
 
-//     const secondsRemaining = Math.max(0, Math.ceil((remaingMs / 1000)));
-//     pairingWindowStatus.textContent = `Pairing mode open · ${secondsRemaining}s remaining`;
-//     pairingWindowStatus.classList.add("pairing-window-open");
-//     pairingWindowButton.textContent = "Close pairing mode";
+    const secondsRemaining = Math.max(0, Math.ceil((remaingMs / 1000)));
+    pairingWindowStatus.textContent = `Pairing mode open · ${secondsRemaining}s remaining`;
+    pairingWindowStatus.classList.add("pairing-window-open");
+    pairingWindowButton.textContent = "Close pairing mode";
 
-// }
+}
 
 // function updateUnitSensors(unit) {
 
@@ -495,7 +496,7 @@ function getCookie(name, defaultV = null) {
 
 // }
 
-// function createSensorsUnit(unitdata) {
+function createSensorsUnit(unitdata) {
 
 //     if (!unitdata) return;
 
@@ -562,59 +563,68 @@ function getCookie(name, defaultV = null) {
 
 //     sensorUnitsContainer.append(resetUserDataButton);
 
-// }
+}
 
-// async function initialize() {
+async function initialize() {
 
-//     const status = await getAuthStatus();
+    const status = await getAuthStatus();
 
-//     refreshPairingRequests();
-//     refreshPairingWindow();
+    refreshPairingRequests();
+    refreshPairingWindow();
 
-//     wsCom = await connectWebSocket(status => {
-//         connectionStatus.textContent = status;
-//         connectionStatus.classList.toggle("online", status === "Connected");
-//         connectionStatus.classList.toggle("offline", status !== "Connected");
-//     });
+    wsCom = await connectWebSocket(status => {
 
-// }
+        connectionStatus.textContent = status;
+        connectionStatus.classList.toggle("online", status === "Connected");
+        connectionStatus.classList.toggle("offline", status !== "Connected");
 
-// async function connectWebSocket(onStatus) {
+    });
+
+}
+
+async function connectWebSocket(onStatus) {
     
-//     const ticket = await getWsTicket();
+    const ticket = await getWsTicket();
 
-//     const protocol = location.protocol === "https:" ? "wss" : "ws";
-//     const socket = new WebSocket(`${protocol}://${location.host}/ws/admin`);
+    const protocol = location.protocol === "https:" ? "wss" : "ws";
+    const socket = new WebSocket(`${protocol}://${location.host}/ws/admin`);
 
-//     socket.addEventListener("open", () => {
-//         onStatus?.("Connected");
-//         console.log("WebSocket connection established");
-//         socket.send(JSON.stringify({ 'type': 'webadmin.init', 'data': ticket.ticket }));
-//     });
+    socket.addEventListener("open", () => {
+        onStatus?.("Connected");
+        console.log("WebSocket connection established");
+        //socket.send(JSON.stringify({ 'type': 'webadmin.init', 'data': ticket.ticket }));
+        sendWSJsonCommand(socket, 'webadmin.init', { ticket: ticket.ticket });
+    });
 
-//     socket.addEventListener("message", event => {
-        
-//         let message = null;
-        
-//         try {
-//             message = JSON.parse(event.data);
-//         } catch (error) {
-//             console.error("Invalid WebSocket message", error);
-//             return;
-//         }
+    socket.addEventListener("message", event => {
 
-//         let card = null;
-//         switch(message.type) {
+        if (event.data == "ping") {
+            sendWSTextCommand(socket, "pong");
+            return;
+        }
 
-//             case "initialize":
-//                 displaySensors(message.data.sensors, true);
-//                 refreshPairingRequests(message.data.pairingrequests);
-//                 createSensorsUnit(message.data.units);
-//                 break;
+        let message = null;
+        if (event.data.startsWith("J:")) message = event.data.substr(2);
 
-//             case "ping":
-//                 socket.send(JSON.stringify({ 'type': "pong" }))
-//                 break;
+        try {
+            message = JSON.parse(message);
+        } catch (error) {
+            console.error("Invalid WebSocket message", error);
+            return;
+        }
+
+        let card = null;
+        switch(message.type) {
+
+            case "initialize":
+                displaySensors(message.data.sensors, true);
+                refreshPairingRequests(message.data.pairingrequests);
+                createSensorsUnit(message.data.units);
+                break;
+
+            case "ping":
+                socket.send(JSON.stringify({ 'type': "pong" }))
+                break;
 
 //             case "sensors.list":
 //                 displaySensors(message.data, true);
@@ -651,34 +661,37 @@ function getCookie(name, defaultV = null) {
 //                 refreshDevices(message.data);
 //                 break;
 
-//         }
+        }
 
-//     });
+    });
 
-//     socket.addEventListener("close", (event) => {
-//         onStatus?.("Disconnected");
+    socket.addEventListener("close", (event) => {
 
-//         console.log(`WebSocket closed: code=${event.code}, reason=${event.reason}, wasClean=${event.wasClean}`);
+        onStatus?.("Disconnected");
 
-//         //Wait an try to reconnect
-//         setTimeout(async () => {
-//                 wsCom = await connectWebSocket(status => {
-//                     connectionStatus.textContent = status;
-//                     connectionStatus.classList.toggle("online", status === "Connected");
-//                     connectionStatus.classList.toggle("offline", status !== "Connected");
-//                 });             
-//         }, 2000);
+        console.log(`WebSocket closed: code=${event.code}, reason=${event.reason}, wasClean=${event.wasClean}`);
 
-//     });
+        //Wait an try to reconnect
+        setTimeout(async () => {
+                wsCom = await connectWebSocket(status => {
+                    connectionStatus.textContent = status;
+                    connectionStatus.classList.toggle("online", status === "Connected");
+                    connectionStatus.classList.toggle("offline", status !== "Connected");
+                });             
+        }, 2000);
 
-//     socket.addEventListener("error", (event) => {
-//         onStatus?.("Connection error");
-//         console.error("WebSocket error:", event);
-//     });
+    });
 
-//     return socket;
+    socket.addEventListener("error", (event) => {
 
-// }
+        onStatus?.("Connection error");
+        console.error("WebSocket error:", event);
+
+    });
+
+    return socket;
+
+}
 
 // pairingWindowButton.addEventListener("click", async () => {
 
@@ -694,12 +707,12 @@ function getCookie(name, defaultV = null) {
 
 // });
 
-// document.getElementById("logoutButton").addEventListener("click", async () => {
-//     try {
-//         await logout();
-//     } finally {
-//         window.location.href = "/login";
-//     }
-// });
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    try {
+        await logout();
+    } finally {
+        window.location.href = "/login";
+    }
+});
 
 initialize();

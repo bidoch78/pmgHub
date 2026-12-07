@@ -15,14 +15,14 @@ async function request(url, options = {}) {
 export function sendWSTextCommand(socket, text = "") {
     if (!socket) return false;
     if (socket.readyState !== WebSocket.OPEN) return false;
-    socket.send(text);
+    socket.send("S:" + text);
     return true;
 }
 
 export function sendWSJsonCommand(socket, type, data = null) {
     if (!socket) return false;
     if (socket.readyState !== WebSocket.OPEN) return false;
-    socket.send(JSON.stringify({ 'type': type, 'data': data }));
+    socket.send("J:" + JSON.stringify({ 'type': type, 'data': data }));
     return true;
 }
 

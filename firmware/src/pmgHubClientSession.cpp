@@ -7,8 +7,6 @@ namespace pmgHub {
     wsClientSession::wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv) {
 
         ws.onMessage([this](int socketfd) {
-            
-            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "ICI");
 
             if (_ws.rx().getType() == pmg::core::webSocketRx::dType::Json) {
 

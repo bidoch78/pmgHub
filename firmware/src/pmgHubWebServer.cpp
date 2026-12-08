@@ -1,6 +1,5 @@
 #include <pmgHubWebServer.hpp>
 #include <pmgUtils.hpp>
-#include <pmgWebSocketTx.hpp>
 #include <pmgHubConfigLog.h>
 #include <pmgLog.hpp>
 
@@ -287,12 +286,6 @@ void webServer::startHttpServer() {
     if (httpd_register_uri_handler(_server, &httpPOSTUri) != ESP_OK) {
         LOG_NETWORK(pmg::core::Log::HTTP, "Unable to register HTTP handler (2)");
     }
-
-    // Create Websocket buffer manager
-    // _webSocketTx = std::make_unique<pmg::core::webSocketTx>(_server);
-    // if (!_webSocketTx->isInitialized()) {
-    //     LOG_NETWORK(config::Log::WEBSOCKET, "Unable to initialise Websocket TX");
-    // }
 
 }
 

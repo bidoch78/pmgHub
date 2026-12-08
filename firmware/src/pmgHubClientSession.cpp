@@ -16,6 +16,17 @@ namespace pmgHub {
 
             }
 
+            JsonDocument doc;
+            doc["type"] = "device.test";
+
+            JsonArray data = doc["data"].to<JsonArray>();
+            doc["data"] = data;
+
+            data.add("Test");
+            data.add("Et");
+            data.add("Oui.....");
+
+            _ws.tx().sendJson(socketfd, doc, "J:");
 
             // cSocketData* socketData = getBySocketFD(socketfd);
             // if (socketData == nullptr) return;

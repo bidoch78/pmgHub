@@ -8,7 +8,8 @@ namespace pmgHub {
 
         auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv, _pingInterval);
 
-        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "CSManager add socket: fd=%d device:%s", ws.getSocketFd(), dv.getUID().c_str());
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - add socket: fd=%d device:%s", ws.getSocketFd(), dv.getUID().c_str());
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - NB SESSIONS: %zu", _cSockets.size());
 
         ws.onMessage([this](int socketfd) {
             
@@ -44,7 +45,7 @@ namespace pmgHub {
             if (socketData == nullptr) return;
 
             dUID_t clientUID = socketData->clientSession.getDevice().getUID();
-            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "SessionManager onClose (%s) - WebSocket %d", clientUID.c_str(), socketfd);
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager onClose (%s) - WebSocket %d", clientUID.c_str(), socketfd);
 
             _services->deviceCloseConnection(clientUID);
             remove(clientUID);
@@ -60,7 +61,7 @@ namespace pmgHub {
         wsClientSession* client = getById(clientUID);
         if (client == nullptr) return false;
 
-        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "SessionManager close (%s) - WebSocket %d", clientUID.c_str(), client->getWebSocket().getSocketFd());
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager close (%s) - WebSocket %d", clientUID.c_str(), client->getWebSocket().getSocketFd());
 
         if (client->isConnected()) client->getWebSocket().close(error, message);
 
@@ -77,8 +78,8 @@ namespace pmgHub {
 
         _cSockets.erase(clientUID);
         
-        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "SessionManager removed: %s", clientUID.c_str());
-        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "SessionManager -- NB SESSIONS: %zu", _cSockets.size());
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager removed: %s", clientUID.c_str());
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - NB SESSIONS: %zu", _cSockets.size());
 
         return true;
         

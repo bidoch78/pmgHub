@@ -557,68 +557,6 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
     ws->read(req, true);
 
-    // httpd_ws_frame_t frame{};
-
-    // // 1. Récupérer la taille et le type de la frame
-    // esp_err_t ret = httpd_ws_recv_frame(req, &frame, 0);
-
-    // if (ret != ESP_OK) {
-    //     LOG_NETWORK(
-    //         pmg::core::Log::WEBSOCKET,
-    //         "WS header error: fd=%d ret=%s",
-    //         fd,
-    //         esp_err_to_name(ret)
-    //     );
-
-    //     return ret;
-    // }
-
-    // // Vérifier la taille avant allocation/utilisation
-    // if (frame.len > pmgHub::config::webServerMaxBodySize) {
-    //     LOG_NETWORK(
-    //         pmg::core::Log::WEBSOCKET,
-    //         "WS frame too large: fd=%d len=%u max=%u",
-    //         fd,
-    //         static_cast<unsigned>(frame.len),
-    //         static_cast<unsigned>(pmgHub::config::webServerMaxBodySize)
-    //     );
-
-    //     return ESP_FAIL;
-    // }
-
-    // // +1 pour pouvoir terminer un payload texte par '\0'
-    // std::vector<uint8_t> payload(frame.len + 1);
-
-    // frame.payload = payload.data();
-
-    // // 2. Consommer réellement le payload
-    // if (frame.len > 0) {
-
-    //     ret = httpd_ws_recv_frame(req, &frame, frame.len);
-
-    //     if (ret != ESP_OK) {
-    //         LOG_NETWORK(
-    //             pmg::core::Log::WEBSOCKET,
-    //             "WS payload error: fd=%d ret=%s",
-    //             fd,
-    //             esp_err_to_name(ret)
-    //         );
-
-    //         return ret;
-    //     }
-    // }
-
-    // payload[frame.len] = '\0';
-
-    // LOG_NETWORK(
-    //     pmg::core::Log::WEBSOCKET,
-    //     "WS received: fd=%d type=%d len=%u data=%s",
-    //     fd,
-    //     static_cast<int>(frame.type),
-    //     static_cast<unsigned>(frame.len),
-    //     reinterpret_cast<char*>(payload.data())
-    // );
-
     return ESP_OK;
 
 };

@@ -30,6 +30,7 @@ void setup()
     cLog->enableSubCategory(pmg::core::Log::category::System, pmg::core::Log::MEMORY);
     cLog->enableSubCategory(pmg::core::Log::category::System, pmg::core::Log::STARTUP);
     cLog->enableSubCategory(pmg::core::Log::category::System, pmg::core::Log::STORAGE);
+    cLog->enableSubCategory(pmg::core::Log::category::System, pmg::core::Log::CONSTRnDESTR);
 
     cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::HTTP);
     cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::WEBSOCKET);

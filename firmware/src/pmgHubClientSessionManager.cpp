@@ -13,29 +13,18 @@ namespace pmgHub {
 
         ws.onMessage([this](int socketfd) {
             
-            // cSocketData* socketData = getBySocketFD(socketfd);
-            // if (socketData == nullptr) return;
+            cSocketData* socketData = getBySocketFD(socketfd);
+            if (socketData == nullptr) return;
+
+            socketData->createdAt = 0;
             
-            // String clientUID = socketData->clientSession.getDevice().getUID();
-
-            // JsonDocument doc;
-            // DeserializationError error = deserializeJson(doc, message.c_str(), message.length());
-            
-            // if (error || !doc.is<JsonObject>() || !doc["type"].is<const char*>()) return;
-
-            // const char* type = doc["type"].as<const char*>();
-            // if (doc["type"] == "pong" && socketData->awaitingPong) {
-
-            //     Serial.printf("Heartbeat receive pong from (%s)\n", clientUID.c_str());
-
-            //     socketData->lastPong = millis();
-            //     socketData->awaitingPong = false;
-            //     socketData->pongDeadline = 0;
-            //     socketData->nextPing = socketData->lastPong + _pingInterval;
-
-            // }
-            
-            // socketData->createdAt = 0;
+            // Here we update also the pong
+            // Just to avoid to send a ping
+            socketData->lastPing = pmg::util::time::millis();
+            socketData->lastPong = pmg::util::time::millis();
+            socketData->awaitingPong = false;
+            socketData->pongDeadline = 0;
+            socketData->nextPing = socketData->lastPong + _pingInterval;
 
         });
 
@@ -49,6 +38,23 @@ namespace pmgHub {
 
             _services->deviceCloseConnection(clientUID);
             remove(clientUID);
+
+        });
+
+        ws.onPong([this](int socketfd) {
+
+            cSocketData* socketData = getBySocketFD(socketfd);
+            if (socketData == nullptr) return;
+            
+            //If no ping has been sent
+            if (socketData->awaitingPong) return;
+
+            //Refresh data
+            socketData->lastPong = pmg::util::time::millis();
+            socketData->awaitingPong = false;
+            socketData->pongDeadline = 0;
+            socketData->nextPing = socketData->lastPong + _pingInterval;
+
 
         });
 
@@ -85,11 +91,60 @@ namespace pmgHub {
         
     }
 
-    // void wsClientSessionManager::checkHeartbeat() {
+    void wsClientSessionManager::checkHeartbeat() {
 
+        const uint32_t now = pmg::util::time::millis();
 
+        if (_lastHeartBeatCall && (_lastHeartBeatCall - now) < _checkInterval) return;
 
-    // }
+        std::vector<dUID_t> toRemove;
+
+        for (auto& [uid, socket] : _cSockets) {
+
+            webSocket& ws = socket.clientSession.getWebSocket();
+            
+            if (ws.getReadyState() == webSocketState::CLOSED) {
+                _services->deviceCloseConnection(uid);
+                toRemove.push_back(uid);
+                continue;
+            }
+
+            if (ws.getReadyState() == webSocketState::OPEN) continue;
+
+            // Check if there is an inactivity after open connexion
+            if (socket.createdAt && (now - socket.createdAt) > _authenticationTimeout) {
+                LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Authentication timeout %s", uid.c_str());
+                _services->deviceCloseConnection(uid);
+                toRemove.push_back(uid);
+                continue;                
+            }
+
+            // Waiting a Pong
+            if (socket.awaitingPong) {
+
+                if (now >= socket.pongDeadline) {
+                    LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Heartbeat timeout %s", uid.c_str());
+                    toRemove.push_back(uid);
+                    continue;
+                }
+
+            }
+
+            // wait
+            if (now < socket.nextPing) continue;
+
+            socket.awaitingPong = true;
+            socket.lastPing = now;
+            socket.pongDeadline = now + _pongTimeout;
+
+            // send ping
+            ws.ping();
+
+        }        
+        
+        for (const auto& uid : toRemove) remove(uid);
+
+    }
 
     wsClientSession* wsClientSessionManager::getById(const dUID_t& clientUID) {
 

@@ -20,41 +20,7 @@ namespace pmgHub {
 
             }
 
-            JsonDocument doc;
-            doc["type"] = "device.test";
-
-            JsonArray data = doc["data"].to<JsonArray>();
-            doc["data"] = data;
-
-            data.add("Test");
-            data.add("Et");
-            data.add("Oui.....");
-
-            _ws.tx().sendJson(socketfd, doc, "J:");
-
-            // cSocketData* socketData = getBySocketFD(socketfd);
-            // if (socketData == nullptr) return;
             
-            // String clientUID = socketData->clientSession.getDevice().getUID();
-
-            // JsonDocument doc;
-            // DeserializationError error = deserializeJson(doc, message.c_str(), message.length());
-            
-            // if (error || !doc.is<JsonObject>() || !doc["type"].is<const char*>()) return;
-
-            // const char* type = doc["type"].as<const char*>();
-            // if (doc["type"] == "pong" && socketData->awaitingPong) {
-
-            //     Serial.printf("Heartbeat receive pong from (%s)\n", clientUID.c_str());
-
-            //     socketData->lastPong = millis();
-            //     socketData->awaitingPong = false;
-            //     socketData->pongDeadline = 0;
-            //     socketData->nextPing = socketData->lastPong + _pingInterval;
-
-            // }
-            
-            // socketData->createdAt = 0;
 
         });
 

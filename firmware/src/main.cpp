@@ -61,6 +61,9 @@ void setup()
 void loop()
 {
 
+    //Check WebSockets connection
+    myCSManager.checkHeartbeat();
+
     //server routines
     myWebServer.process();
 

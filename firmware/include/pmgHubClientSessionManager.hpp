@@ -57,7 +57,7 @@ namespace pmgHub {
             bool close(const dUID_t& clientUID, uint32_t error = 4200, const std::string& message = "device.reject");
             bool remove(const dUID_t& clientUID);
             
-//             void checkHeartbeat();
+            void checkHeartbeat();
 
             wsClientSession* getById(const dUID_t& clientUID);
 

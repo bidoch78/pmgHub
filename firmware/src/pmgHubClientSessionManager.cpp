@@ -100,6 +100,7 @@ namespace pmgHub {
             if (ws.getReadyState() == webSocketState::CLOSED) {
                 _services->deviceCloseConnection(uid);
                 toRemove.push_back(uid);
+                ws.close();
                 continue;
             }
 

@@ -45,7 +45,7 @@ namespace pmgHub {
             if (socketData == nullptr) return;
             
             //If no ping has been sent
-            if (socketData->awaitingPong) return;
+            if (!socketData->awaitingPong) return;
 
             //Refresh data
             socketData->lastPong = pmg::util::time::millis();

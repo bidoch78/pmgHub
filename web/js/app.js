@@ -599,7 +599,7 @@ async function connectWebSocket(onStatus) {
 
     socket.addEventListener("message", event => {
 
-        if (event.data == "ping") {
+        if (event.data == "ping" || event.data == "S:ping") {
             sendWSTextCommand(socket, "pong");
             return;
         }

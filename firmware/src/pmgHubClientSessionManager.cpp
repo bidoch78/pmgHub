@@ -6,7 +6,7 @@ namespace pmgHub {
 
     wsClientSession& wsClientSessionManager::add(webSocket& ws, device& dv) {
 
-        auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv, _pingInterval);
+        auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv);
 
         LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - add socket: fd=%d device:%s", ws.getSocketFd(), dv.getUID().c_str());
         LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - NB SESSIONS: %zu", _cSockets.size());
@@ -21,8 +21,6 @@ namespace pmgHub {
             socketData->lastPing = pmg::util::time::millis();
             socketData->lastPong = pmg::util::time::millis();
             socketData->awaitingPong = false;
-            socketData->pongDeadline = 0;
-            socketData->nextPing = socketData->lastPong + _pingInterval;
 
         });
 
@@ -50,9 +48,6 @@ namespace pmgHub {
             //Refresh data
             socketData->lastPong = pmg::util::time::millis();
             socketData->awaitingPong = false;
-            socketData->pongDeadline = 0;
-            socketData->nextPing = socketData->lastPong + _pingInterval;
-
 
         });
 
@@ -124,17 +119,16 @@ namespace pmgHub {
                 if ((now - socket.lastPing) >= _pongTimeout) {
                     LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Heartbeat timeout %s", uid.c_str());
                     toRemove.push_back(uid);
-                    continue;
                 }
 
+                continue;
             }
 
-            // wait
-            if (now - socket.nextPing < 0) continue;
+            // Wait until the next ping interval has elapsed.
+            if ((now - socket.lastPong) < _pingInterval) continue;
 
             socket.awaitingPong = true;
             socket.lastPing = now;
-            socket.pongDeadline = now + _pongTimeout;
 
             // send ping
             ws.ping();

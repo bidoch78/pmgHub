@@ -27,15 +27,11 @@ namespace pmgHub {
                 uint32_t lastPing;
                 uint32_t lastPong;
                 bool awaitingPong;
-                uint32_t pongDeadline;
-                uint32_t nextPing;
                 uint32_t createdAt;
-                cSocketData(webSocket& ws, device& dv, uint32_t pingInterval): clientSession(ws, dv) {
+                cSocketData(webSocket& ws, device& dv): clientSession(ws, dv) {
                     uint32_t now = pmg::util::time::millis();
                     lastPing = 0;
                     lastPong = now;
-                    pongDeadline = 0;
-                    nextPing = now + pingInterval;
                     createdAt = now;
                     awaitingPong = false;
                 }

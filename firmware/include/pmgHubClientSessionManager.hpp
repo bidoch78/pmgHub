@@ -54,15 +54,15 @@ namespace pmgHub {
 
             wsClientSession& add(webSocket& ws, device& dv);
 
-//             bool close(const String& clientUID, uint32_t error = 0, const String& message = "");
-//             bool remove(const String& clientUID);
+            bool close(const dUID_t& clientUID, uint32_t error = 4200, const std::string& message = "device.reject");
+            bool remove(const dUID_t& clientUID);
             
 //             void checkHeartbeat();
 
-//             wsClientSession* getById(const String& clientUID);
+            wsClientSession* getById(const dUID_t& clientUID);
 
-//             void broadcastToWebAdmin(const String& message);
-//             void sendToDevice(const String& clientUID, const String& message);
+//             void broadcastToWebAdmin(const std::string& message);
+//             void sendToDevice(const dUID_t& clientUID, const std::string& message);
 
             uint32_t countSessions();
 

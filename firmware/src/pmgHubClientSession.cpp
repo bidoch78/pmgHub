@@ -69,6 +69,13 @@ namespace pmgHub {
     }
 
     device& wsClientSession::getDevice() { return _device; }
+    const device& wsClientSession::getDevice() const { return _device; }
+
     webSocket& wsClientSession::getWebSocket() { return _ws; }
+    const webSocket& wsClientSession::getWebSocket() const { return _ws; }
+
+    bool wsClientSession::isConnected() {
+        return _device.isConnected() && _ws.getReadyState() == webSocketState::OPEN;
+    }
 
 }

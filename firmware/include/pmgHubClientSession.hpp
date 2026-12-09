@@ -20,7 +20,12 @@ namespace pmgHub {
             ~wsClientSession() = default;
 
             device& getDevice();
+            const device& getDevice() const ;
+
             webSocket& getWebSocket();
+            const webSocket& getWebSocket() const;
+
+            bool isConnected();
 
     };
 

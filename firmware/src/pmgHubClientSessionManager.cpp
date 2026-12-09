@@ -1,6 +1,6 @@
 #include <pmgHubClientSessionManager.hpp>
 #include <pmgLog.hpp>
-#include <pmgHubConfigLog.h>
+#include <pmgHubServices.hpp>
 
 namespace pmgHub {
 
@@ -40,13 +40,14 @@ namespace pmgHub {
 
         ws.onClose([this](int socketfd, int32_t code, const std::string& message) {
 
-            // cSocketData* socketData = getBySocketFD(socketfd);
-            // if (socketData == nullptr) return;
+            cSocketData* socketData = getBySocketFD(socketfd);
+            if (socketData == nullptr) return;
 
-            // String clientUID = socketData->clientSession.getDevice().getUID();
+            dUID_t clientUID = socketData->clientSession.getDevice().getUID();
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "SessionManager onClose (%s) - WebSocket %d", clientUID.c_str(), socketfd);
 
-            // Serial.printf("WSS Close (%s)\n", clientUID.c_str());
-            // remove(clientUID);
+            _services->deviceCloseConnection(clientUID);
+            remove(clientUID);
 
         });
 
@@ -54,23 +55,34 @@ namespace pmgHub {
 
     }
 
-    // bool wsClientSessionManager::close(const String& clientUID, uint32_t error, const String& message) {
+    bool wsClientSessionManager::close(const dUID_t& clientUID, uint32_t error, const std::string& message) {
 
-    //     wsClientSession* clientSession = getById(clientUID);
-    //     if (clientSession == nullptr) return false;
+        wsClientSession* client = getById(clientUID);
+        if (client == nullptr) return false;
 
-    //     device& dv = clientSession->getDevice();
-    //     if (dv.isConnected()) clientSession->getWebSocket().close(error ? error : 4200, message != "" ? message : "device.reject");
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "SessionManager close (%s) - WebSocket %d", clientUID.c_str(), client->getWebSocket().getSocketFd());
 
-    //     return true;
+        if (client->isConnected()) client->getWebSocket().close(error, message);
+
+        return true;
         
-    // }
+    }
 
-    // bool wsClientSessionManager::remove(const String& clientUID) {
+    bool wsClientSessionManager::remove(const dUID_t& clientUID) {
 
-    //     return true;
+        wsClientSession* client = getById(clientUID);
+        if (client == nullptr) return false;
+
+        client->getDevice().setConnected(false);
+
+        _cSockets.erase(clientUID);
         
-    // }
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "SessionManager removed: %s", clientUID.c_str());
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "SessionManager -- NB SESSIONS: %zu", _cSockets.size());
+
+        return true;
+        
+    }
 
     // void wsClientSessionManager::checkHeartbeat() {
 
@@ -78,13 +90,13 @@ namespace pmgHub {
 
     // }
 
-    // wsClientSession* wsClientSessionManager::getById(const String& clientUID) {
+    wsClientSession* wsClientSessionManager::getById(const dUID_t& clientUID) {
 
-    //     auto it = _cSockets.find(clientUID);
-    //     if (it == _cSockets.end()) return nullptr;
-    //     return &it->second.clientSession;  
+        auto it = _cSockets.find(clientUID);
+        if (it == _cSockets.end()) return nullptr;
+        return &it->second.clientSession;  
 
-    // }
+    }
 
     // wsClientSessionManager::cSocketData* wsClientSessionManager::getBySocketFD(int socketfd) {
 

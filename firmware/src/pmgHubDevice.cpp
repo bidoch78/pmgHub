@@ -1,4 +1,5 @@
 #include <pmgHubDevice.hpp>
+#include <pmgUtils.hpp>
 
 namespace pmgHub {
 
@@ -15,7 +16,7 @@ namespace pmgHub {
 
     void device::setMAC(const std::string mac) { 
         _mac = mac;
-        std::transform(_mac.begin(), _mac.end(), _mac.begin(), [](unsigned char c) { return std::tolower(c); });
+        _mac = pmg::util::string::toLower(_mac);
     }
 
     const std::string& device::getMAC() const { return _mac; }

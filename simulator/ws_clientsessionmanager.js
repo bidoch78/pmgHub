@@ -71,31 +71,31 @@ class WSClientSessionManager {
             
             cSocketData.createAt = null;
 
-            const rxtx = cSocketData.client.getRxTx();
+            // const rxtx = cSocketData.client.getRxTx();
 
-            rxtx.readData(data, isbinary);
-            if (rxtx.getType() == WSRxTx.dType.Json) {
+            // rxtx.readData(data, isbinary);
+            // if (rxtx.getType() == WSRxTx.dType.Json) {
 
-                const message = rxtx.getJson();
+            //     const message = rxtx.getJson();
 
-                if (!message.type) {
-                    cSocketData.client.getWebSocket().close(4101, "Invalid message type");
-                    return;
-                }
+            //     if (!message.type) {
+            //         cSocketData.client.getWebSocket().close(4101, "Invalid message type");
+            //         return;
+            //     }
 
-                if (message.type == "ping") {
-                    rxtx.sendJson(cSocketData.client.getWebSocket(), { "type": "pong" });
-                }
+            //     if (message.type == "ping") {
+            //         rxtx.sendJson(cSocketData.client.getWebSocket(), { "type": "pong" });
+            //     }
 
-            }
-            else {
+            // }
+            // else {
 
-                const message = rxtx.getText();
-                if (message == "ping") {
-                    rxtx.sendText(cSocketData.client.getWebSocket(), "pong");
-                }
+            //     const message = rxtx.getText();
+            //     if (message == "ping") {
+            //         rxtx.sendText(cSocketData.client.getWebSocket(), "pong");
+            //     }
 
-            }
+            // }
 
         };
 

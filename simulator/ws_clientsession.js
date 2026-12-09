@@ -39,290 +39,290 @@ class WSClientSession {
 
     onMessage(rawMessage, isbinary) {
 
-        this._rxtx.readData(rawMessage, isbinary);
+        // this._rxtx.readData(rawMessage, isbinary);
 
-        console.log("WSS Message:" + this._rxtx.getType());
-        console.log(this._rxtx.getData());
+        // console.log("WSS Message:" + this._rxtx.getType());
+        // console.log(this._rxtx.getData());
 
-        let boolInvalidCommand = false;
-        const pairing = this._device.services.getPairing();
-        const csManager = this._device.services.getCSManager();
-        const devices = this._device.services.getDevices();
+        // let boolInvalidCommand = false;
+        // const pairing = this._device.services.getPairing();
+        // const csManager = this._device.services.getCSManager();
+        // const devices = this._device.services.getDevices();
 
-        if (this._rxtx.getType() == WSRxTx.dType.Json) {
+        // if (this._rxtx.getType() == WSRxTx.dType.Json) {
 
-            const message = this._rxtx.getJson();
+        //     const message = this._rxtx.getJson();
 
-            if (!message.type) {
-                this._ws.close(4101, "Invalid message type");
-                return;
-            }
+        //     if (!message.type) {
+        //         this._ws.close(4101, "Invalid message type");
+        //         return;
+        //     }
 
-            switch(message.type) {
+        //     switch(message.type) {
 
-                case "ping": break;
-                case "webadmin.init":
+        //         case "ping": break;
+        //         case "webadmin.init":
                     
-                    //Check if the ticket is validated (tweak esp32)
-                    if (!(message.data && message.data.ticket)) {
-                        this._ws.close(4104, "Ticket not found");
-                        return;   
-                    }
+        //             //Check if the ticket is validated (tweak esp32)
+        //             if (!(message.data && message.data.ticket)) {
+        //                 this._ws.close(4104, "Ticket not found");
+        //                 return;   
+        //             }
 
-                    if (!this._device.services.getSessions().validateWsTicket(message.data.ticket)) {
-                        this._ws.close(4103, "Invalid ticket");
-                        return;
-                    }
+        //             if (!this._device.services.getSessions().validateWsTicket(message.data.ticket)) {
+        //                 this._ws.close(4103, "Invalid ticket");
+        //                 return;
+        //             }
 
-                    if (this._device.isWebAdmin) {
+        //             if (this._device.isWebAdmin) {
                     
-                        const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
+        //                 const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
 
-                        //If some pairing device are waiting return them
-                        if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
+        //                 //If some pairing device are waiting return them
+        //                 if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
                         
-                        this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
-                        csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+        //                 this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
+        //                 csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
 
-                    }
-                    else {
-                        boolInvalidCommand = true;
-                    }
-                    break;
+        //             }
+        //             else {
+        //                 boolInvalidCommand = true;
+        //             }
+        //             break;
 
-                case "sensor.resetuservalues":
+        //         case "sensor.resetuservalues":
 
-                    if (this._device.isWebAdmin) {
-                        this._device.services.getSensors().resetUserData();
-                    }
-                    else {
-                        boolInvalidCommand = true;
-                    }
-                    break;
+        //             if (this._device.isWebAdmin) {
+        //                 this._device.services.getSensors().resetUserData();
+        //             }
+        //             else {
+        //                 boolInvalidCommand = true;
+        //             }
+        //             break;
 
-                case "sensor.setuservalue":
+        //         case "sensor.setuservalue":
 
-                        if (this._device.isWebAdmin) {
-                            if (message.data) {
-                                this._device.services.getSensors().addUserData(message.data.sensor, message.data.unit, message.data.value, message.data.voltage);
-                            }
-                        }
-                        else {
-                            boolInvalidCommand = true;
-                        }
-                        break;
+        //                 if (this._device.isWebAdmin) {
+        //                     if (message.data) {
+        //                         this._device.services.getSensors().addUserData(message.data.sensor, message.data.unit, message.data.value, message.data.voltage);
+        //                     }
+        //                 }
+        //                 else {
+        //                     boolInvalidCommand = true;
+        //                 }
+        //                 break;
 
-                    case "sensors.get":
+        //             case "sensors.get":
 
-                        const sensorsList = Array.isArray(message.data) ? message.data : [];
-                        this._rxtx.sendJson(this._ws, { type: "sensors.list", "data": this._device.services.getSensors().get(sensorsList, true) });
-                        break;
+        //                 const sensorsList = Array.isArray(message.data) ? message.data : [];
+        //                 this._rxtx.sendJson(this._ws, { type: "sensors.list", "data": this._device.services.getSensors().get(sensorsList, true) });
+        //                 break;
 
-                    case "sensors.setunit":
-                        this._device.updateUnitSensors(message.data);
-                        break;
+        //             case "sensors.setunit":
+        //                 this._device.updateUnitSensors(message.data);
+        //                 break;
 
-                    case "sensors.read":
+        //             case "sensors.read":
 
-                        if (this._device.isWebAdmin) {
-                            this._device.startListenSensors();
-                        }
-                        else {
-                            this._device.startListenSensors(Array.isArray(message.data) ? message.data : [], message.addSensorUnit);
-                        }
+        //                 if (this._device.isWebAdmin) {
+        //                     this._device.startListenSensors();
+        //                 }
+        //                 else {
+        //                     this._device.startListenSensors(Array.isArray(message.data) ? message.data : [], message.addSensorUnit);
+        //                 }
 
-                        break;
+        //                 break;
 
-                    case "device.identify":
+        //             case "device.identify":
 
-                        if (this._device.isWebAdmin) {
-                            if (message.data && message.data.uID) {
-                                const device = devices.getDeviceByuID(message.data.uID);
-                                if (device.persistent) {
-                                    csManager.sendToDevice(device.uID, WSRxTx.dType.Json, { type: "device.identify" });
-                                }
-                            }
-                        }
-                        else {
-                            boolInvalidCommand = true;
-                        }
+        //                 if (this._device.isWebAdmin) {
+        //                     if (message.data && message.data.uID) {
+        //                         const device = devices.getDeviceByuID(message.data.uID);
+        //                         if (device.persistent) {
+        //                             csManager.sendToDevice(device.uID, WSRxTx.dType.Json, { type: "device.identify" });
+        //                         }
+        //                     }
+        //                 }
+        //                 else {
+        //                     boolInvalidCommand = true;
+        //                 }
 
-                        break;
+        //                 break;
 
-                    case "device.setname":
+        //             case "device.setname":
 
-                        if (this._device.isWebAdmin) {
-                            if (message.data && message.data.uID && message.data.name !== null) {
-                                const device = devices.getDeviceByuID(message.data.uID);
-                                if (device.persistent) {
-                                    device.name = message.data.name;
-                                    devices.save();
-                                    csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-                                }
-                            }
-                        }
-                        else {
-                            boolInvalidCommand = true;
-                        }
+        //                 if (this._device.isWebAdmin) {
+        //                     if (message.data && message.data.uID && message.data.name !== null) {
+        //                         const device = devices.getDeviceByuID(message.data.uID);
+        //                         if (device.persistent) {
+        //                             device.name = message.data.name;
+        //                             devices.save();
+        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+        //                         }
+        //                     }
+        //                 }
+        //                 else {
+        //                     boolInvalidCommand = true;
+        //                 }
 
-                        break;
+        //                 break;
 
-                    case "pairing.reject":
-                    case "device.reject":
+        //             case "pairing.reject":
+        //             case "device.reject":
 
-                        if (this._device.isWebAdmin) {
-                            if (message.data && message.data.uID) {
-                                console.log("reject device: " + message.data.uID);
-                                const deviceRejected = devices.getDeviceByuID(message.data.uID);
-                                devices.setPersistent(deviceRejected, false);
-                                if (!csManager.close(deviceRejected.uID)) {
-                                    //if return false, device is not connected so clean here
-                                    devices.unregister(deviceRejected);
-                                    csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-                                }
-                            }
-                        }
-                        else {
-                            boolInvalidCommand = true;
-                        }
+        //                 if (this._device.isWebAdmin) {
+        //                     if (message.data && message.data.uID) {
+        //                         console.log("reject device: " + message.data.uID);
+        //                         const deviceRejected = devices.getDeviceByuID(message.data.uID);
+        //                         devices.setPersistent(deviceRejected, false);
+        //                         if (!csManager.close(deviceRejected.uID)) {
+        //                             //if return false, device is not connected so clean here
+        //                             devices.unregister(deviceRejected);
+        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+        //                         }
+        //                     }
+        //                 }
+        //                 else {
+        //                     boolInvalidCommand = true;
+        //                 }
 
-                        break;
+        //                 break;
 
-                    case "pairing.window":
+        //             case "pairing.window":
 
-                        if (this._device.isWebAdmin) {
+        //                 if (this._device.isWebAdmin) {
                             
-                            if (!pairing.windowIsOpened() && message.data == "start") {
-                                console.log("Start Pairing");
-                                pairing.openWindow();
-                            }
-                            else if (pairing.windowIsOpened() && message.data == "stop") {
-                                console.log("Stop Pairing");
-                                pairing.closeWindow();
-                                //remove all pairing devices
-                                this._device.services.removeAllPairingDevices();
-                            }
+        //                     if (!pairing.windowIsOpened() && message.data == "start") {
+        //                         console.log("Start Pairing");
+        //                         pairing.openWindow();
+        //                     }
+        //                     else if (pairing.windowIsOpened() && message.data == "stop") {
+        //                         console.log("Stop Pairing");
+        //                         pairing.closeWindow();
+        //                         //remove all pairing devices
+        //                         this._device.services.removeAllPairingDevices();
+        //                     }
 
-                        }
-                        else {
-                            boolInvalidCommand = true;
-                        }
-                        break;
+        //                 }
+        //                 else {
+        //                     boolInvalidCommand = true;
+        //                 }
+        //                 break;
             
-                    case "pairing.code":
+        //             case "pairing.code":
                         
-                        if (this._device.isWebAdmin) {
-                            if (message.data && message.data.uID) {
+        //                 if (this._device.isWebAdmin) {
+        //                     if (message.data && message.data.uID) {
                                 
-                                const check = pairing.checkPairingCode(message.data.uID, message.data.code);
-                                if (check.validate) {
+        //                         const check = pairing.checkPairingCode(message.data.uID, message.data.code);
+        //                         if (check.validate) {
 
-                                    //Device paired!!!
-                                    console.log("Device accepted");
+        //                             //Device paired!!!
+        //                             console.log("Device accepted");
 
-                                    const devicePaired = devices.getDeviceByuID(message.data.uID);
+        //                             const devicePaired = devices.getDeviceByuID(message.data.uID);
 
-                                    pairing.removePairindDevice(devicePaired);
-                                    devicePaired.updateToken();
-                                    devices.setPersistent(devicePaired, true);
+        //                             pairing.removePairindDevice(devicePaired);
+        //                             devicePaired.updateToken();
+        //                             devices.setPersistent(devicePaired, true);
 
-                                    const devicePairedWS = csManager.getById(devicePaired.uID);
-                                    devicePairedWS.client.getRxTx().sendJson(devicePairedWS.client.getWebSocket(), { type: "sensors.list", "data": this._device.services.getSensors().get(sensorsList, true) });
+        //                             const devicePairedWS = csManager.getById(devicePaired.uID);
+        //                             devicePairedWS.client.getRxTx().sendJson(devicePairedWS.client.getWebSocket(), { type: "sensors.list", "data": this._device.services.getSensors().get(sensorsList, true) });
 
-                                    //Remove all previous MAC (if there is a token update)
-                                    devices.cleanMACDevices(devicePaired);
+        //                             //Remove all previous MAC (if there is a token update)
+        //                             devices.cleanMACDevices(devicePaired);
 
-                                    //Update pairing list on webAdmin
-                                    csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "pairing.requests", "data": pairing.getPairingDevices(true) });
-                                    csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+        //                             //Update pairing list on webAdmin
+        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "pairing.requests", "data": pairing.getPairingDevices(true) });
+        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
 
-                                }
-                                else {
-                                    if (check.remainingAttempts) {
-                                        this._rxtx.sendJson(this._ws, { type: "pairing.wrongcode", "data": { 'uID': message.data.uID , 'remainingAttempts': check.remainingAttempts } });
-                                    }
-                                    else {
-                                        //Reject
-                                        csManager.close(message.data.uID);
-                                    }
-                                }
+        //                         }
+        //                         else {
+        //                             if (check.remainingAttempts) {
+        //                                 this._rxtx.sendJson(this._ws, { type: "pairing.wrongcode", "data": { 'uID': message.data.uID , 'remainingAttempts': check.remainingAttempts } });
+        //                             }
+        //                             else {
+        //                                 //Reject
+        //                                 csManager.close(message.data.uID);
+        //                             }
+        //                         }
 
-                            }
-                        }
-                        else {
-                            boolInvalidCommand = true;
-                        }
-                        break;
+        //                     }
+        //                 }
+        //                 else {
+        //                     boolInvalidCommand = true;
+        //                 }
+        //                 break;
 
-                    case "device.connect":
+        //             case "device.connect":
 
-                        // Standard
-                        if (message.data && message.data.mac && message.data.nonce && message.data.signature) {
+        //                 // Standard
+        //                 if (message.data && message.data.mac && message.data.nonce && message.data.signature) {
 
-                            console.log("Device connection - init");
-                            const device = devices.getPersistentDeviceByMAC(message.data.mac);
+        //                     console.log("Device connection - init");
+        //                     const device = devices.getPersistentDeviceByMAC(message.data.mac);
 
-                            if (device) {
-                                console.log(`Device ${message.data.mac} found`);
-                                //calculate signature
-                                const expected = crypto.createHmac("sha256", Buffer.from(device.token, "hex")).update(message.data.nonce, "utf8").digest("hex");
-                                console.log(`${device.token} - ${message.data.nonce}`);
-                                if (expected == message.data.signature) {
-                                    console.log(`Device connection - Signature validated`);
-                                    console.log(`Device ${message.data.mac} accepted`);
-                                    //Update the connection device with device
-                                    devices.swapDevice(device, this._device);
-                                    this._device.nonce = message.data.nonce; //keep the new nonce
-                                    this._rxtx.sendJson(this._ws, { type: "device.authenticated", "data": devices.connectDevice(this._device, false) });
-                                    csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-                                    break;
-                                }  
-                                else {
-                                    console.log(`Device connection - Signature error`);
-                                }
-                            }
-                            else {
-                                console.log(`Device connection - ${message.data.mac} not found`);
-                            }
+        //                     if (device) {
+        //                         console.log(`Device ${message.data.mac} found`);
+        //                         //calculate signature
+        //                         const expected = crypto.createHmac("sha256", Buffer.from(device.token, "hex")).update(message.data.nonce, "utf8").digest("hex");
+        //                         console.log(`${device.token} - ${message.data.nonce}`);
+        //                         if (expected == message.data.signature) {
+        //                             console.log(`Device connection - Signature validated`);
+        //                             console.log(`Device ${message.data.mac} accepted`);
+        //                             //Update the connection device with device
+        //                             devices.swapDevice(device, this._device);
+        //                             this._device.nonce = message.data.nonce; //keep the new nonce
+        //                             this._rxtx.sendJson(this._ws, { type: "device.authenticated", "data": devices.connectDevice(this._device, false) });
+        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+        //                             break;
+        //                         }  
+        //                         else {
+        //                             console.log(`Device connection - Signature error`);
+        //                         }
+        //                     }
+        //                     else {
+        //                         console.log(`Device connection - ${message.data.mac} not found`);
+        //                     }
 
-                        }
+        //                 }
 
-                        //////////////////////////////////////////////////
-                        // Pairing
+        //                 //////////////////////////////////////////////////
+        //                 // Pairing
 
-                        const checkPairing = pairing.checkDevicePairingConnect(message.data);    
-                        if (checkPairing !== true) {
-                            this._rxtx.sendJson(this._ws, { type: "pairing.rejected", "data": checkPairing });
-                            this._ws.close(4103, "Pairing not available");
-                            return;
-                        }
+        //                 const checkPairing = pairing.checkDevicePairingConnect(message.data);    
+        //                 if (checkPairing !== true) {
+        //                     this._rxtx.sendJson(this._ws, { type: "pairing.rejected", "data": checkPairing });
+        //                     this._ws.close(4103, "Pairing not available");
+        //                     return;
+        //                 }
                         
-                        console.log("PAIRING - Request accepted");
+        //                 console.log("PAIRING - Request accepted");
                         
-                        this._device.mac = message.data.mac.toLowerCase();
+        //                 this._device.mac = message.data.mac.toLowerCase();
 
-                        //save the pairing request
-                        pairing.addPairingDevice(this._device, message.data);
+        //                 //save the pairing request
+        //                 pairing.addPairingDevice(this._device, message.data);
 
-                        // Return to all WebAdmin the list of pairing devices
-                        csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "pairing.requests", "data": pairing.getPairingDevices(true) });
+        //                 // Return to all WebAdmin the list of pairing devices
+        //                 csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "pairing.requests", "data": pairing.getPairingDevices(true) });
 
-                        this._rxtx.sendJson(this._ws, { type: "pairing.pending", "data": null });
+        //                 this._rxtx.sendJson(this._ws, { type: "pairing.pending", "data": null });
 
-                        break;
+        //                 break;
 
-                default:
-                    boolInvalidCommand = true;
-            }
+        //         default:
+        //             boolInvalidCommand = true;
+        //     }
         
-        }
-        else if (this._rxtx.getType() == WSRxTx.dType.Text) {
+        // }
+        // else if (this._rxtx.getType() == WSRxTx.dType.Text) {
 
 
 
-        }
+        // }
         
-        if (boolInvalidCommand) this._ws.close(4102, "Invalid Command");
+        // if (boolInvalidCommand) this._ws.close(4102, "Invalid Command");
 
     }
 

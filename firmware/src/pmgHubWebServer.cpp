@@ -74,11 +74,7 @@ const char* webServer::getContentType(const std::string& path) {
     if (extensionStart == std::string::npos) return "application/octet-stream";
 
     std::string extension = path.substr(extensionStart + 1);
-
-    std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) {
-            return static_cast<char>(std::tolower(c));
-        }
-    );
+    extension = pmg::util::string::toLower(extension);
 
     if (extension == "html") return "text/html";
     if (extension == "css") return "text/css";

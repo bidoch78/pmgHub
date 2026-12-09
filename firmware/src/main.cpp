@@ -33,6 +33,8 @@ void setup()
 
     cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::HTTP);
     cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::WEBSOCKET);
+    cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::WEBSOCKET_MSG);
+    cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::WEBSOCKET_PING);
     cLog->enableSubCategory(pmg::core::Log::category::Network, pmg::core::Log::WIFI);
     
     cLog->enableSubCategory(pmg::core::Log::category::Application, pmg::core::Log::STDOUTPUT);

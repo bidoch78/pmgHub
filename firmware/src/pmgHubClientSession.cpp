@@ -4,7 +4,7 @@
 
 namespace pmgHub {
 
-    wsClientSession::wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv), _isAuth(true) {
+    wsClientSession::wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv), _isAuth(false) {
 
         ws.onMessage([this](int socketfd) {
 

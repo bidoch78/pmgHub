@@ -3,12 +3,14 @@
 #include <pmgHubServicesBase.hpp>
 #include <pmgHubClientSession.hpp>
 #include <pmgUtils.hpp>
+#include <pmgLockGuard.hpp>
 // #include <map>
 // #include <Arduino.h>
 // #include <pmgHubDevice.h>
 // #include <pmgHubWebSocket.h>
 
 #include <cstdint>
+#include <freertos/semphr.h>
 
 namespace pmgHub {
 
@@ -21,6 +23,7 @@ namespace pmgHub {
             uint32_t _checkInterval = 0;
             uint32_t _authenticationTimeout = 0;
             uint32_t _lastHeartBeatCall = 0;
+            SemaphoreHandle_t _mutex = nullptr;
 
             struct cSocketData {
                 wsClientSession clientSession;
@@ -39,14 +42,14 @@ namespace pmgHub {
 
             std::map<dUID_t, cSocketData> _cSockets;
 
-            cSocketData* getBySocketFD(int socketfd);
+            cSocketData* getBySocketFDLocked(int socketfd);
+            bool removeLocked(const dUID_t& clientUID);
 
         public:
 
-            wsClientSessionManager(uint32_t pingInterval, uint32_t pongTimeout, uint32_t checkInterval, uint32_t authenticationTimeout):
-                    _pingInterval(pingInterval), _pongTimeout(pongTimeout), _checkInterval(checkInterval), _authenticationTimeout(authenticationTimeout) {}
+            wsClientSessionManager(uint32_t pingInterval, uint32_t pongTimeout, uint32_t checkInterval, uint32_t authenticationTimeout);
             
-            ~wsClientSessionManager() = default;
+            ~wsClientSessionManager();
 
             wsClientSession& add(webSocket& ws, device& dv);
 

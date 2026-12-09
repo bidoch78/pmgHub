@@ -1,19 +1,51 @@
 #include <pmgHubClientSessionManager.hpp>
 #include <pmgLog.hpp>
 #include <pmgHubServices.hpp>
+#include <cstdlib>
 
 namespace pmgHub {
 
+    wsClientSessionManager::wsClientSessionManager(uint32_t pingInterval, uint32_t pongTimeout, uint32_t checkInterval, uint32_t authenticationTimeout):
+            _pingInterval(pingInterval), _pongTimeout(pongTimeout), _checkInterval(checkInterval), _authenticationTimeout(authenticationTimeout),
+            _mutex(xSemaphoreCreateMutex()) {
+        if (_mutex == nullptr) {
+            LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to create client session manager mutex");
+        }
+    }
+
+    wsClientSessionManager::~wsClientSessionManager() {
+        if (_mutex != nullptr) vSemaphoreDelete(_mutex);
+    }
+
     wsClientSession& wsClientSessionManager::add(webSocket& ws, device& dv) {
 
-        auto [it, inserted] = _cSockets.try_emplace(dv.getUID(), ws, dv);
+        std::size_t sessionCount = 0;
+        wsClientSession* session = nullptr;
+
+        {
+            const LockGuard lock(_mutex);
+            if (!lock.locked()) {
+                LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+                std::abort();
+            }
+
+            auto result = _cSockets.try_emplace(dv.getUID(), ws, dv);
+            session = &result.first->second.clientSession;
+            sessionCount = _cSockets.size();
+        }
 
         LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - add socket: fd=%d device:%s", ws.getSocketFd(), dv.getUID().c_str());
-        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - NB SESSIONS: %zu", _cSockets.size());
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - NB SESSIONS: %zu", sessionCount);
 
         ws.onMessage([this](int socketfd) {
-            
-            cSocketData* socketData = getBySocketFD(socketfd);
+
+            const LockGuard lock(_mutex);
+            if (!lock.locked()) {
+                LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+                return;
+            }
+
+            cSocketData* socketData = getBySocketFDLocked(socketfd);
             if (socketData == nullptr) return;
             
             // Here we update also the pong
@@ -26,20 +58,35 @@ namespace pmgHub {
 
         ws.onClose([this](int socketfd, int32_t code, const std::string& message) {
 
-            cSocketData* socketData = getBySocketFD(socketfd);
-            if (socketData == nullptr) return;
+            dUID_t clientUID;
+            {
+                const LockGuard lock(_mutex);
+                if (!lock.locked()) {
+                    LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+                    return;
+                }
 
-            dUID_t clientUID = socketData->clientSession.getDevice().getUID();
-            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager onClose (%s) - WebSocket %d", clientUID.c_str(), socketfd);
+                cSocketData* socketData = getBySocketFDLocked(socketfd);
+                if (socketData == nullptr) return;
+
+                clientUID = socketData->clientSession.getDevice().getUID();
+                LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager onClose (%s) - WebSocket %d", clientUID.c_str(), socketfd);
+                removeLocked(clientUID);
+            }
 
             _services->deviceCloseConnection(clientUID);
-            remove(clientUID);
 
         });
 
         ws.onPong([this](int socketfd) {
 
-            cSocketData* socketData = getBySocketFD(socketfd);
+            const LockGuard lock(_mutex);
+            if (!lock.locked()) {
+                LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+                return;
+            }
+
+            cSocketData* socketData = getBySocketFDLocked(socketfd);
             if (socketData == nullptr) return;
             
             //If no ping has been sent
@@ -51,18 +98,25 @@ namespace pmgHub {
 
         });
 
-        return it->second.clientSession;
+        return *session;
 
     }
 
     bool wsClientSessionManager::close(const dUID_t& clientUID, uint32_t error, const std::string& message) {
 
-        wsClientSession* client = getById(clientUID);
-        if (client == nullptr) return false;
+        const LockGuard lock(_mutex);
+        if (!lock.locked()) {
+            LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+            return false;
+        }
 
-        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager close (%s) - WebSocket %d", clientUID.c_str(), client->getWebSocket().getSocketFd());
+        auto it = _cSockets.find(clientUID);
+        if (it == _cSockets.end()) return false;
 
-        if (client->isConnected()) client->getWebSocket().close(error, message);
+        wsClientSession& client = it->second.clientSession;
+        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager close (%s) - WebSocket %d", clientUID.c_str(), client.getWebSocket().getSocketFd());
+
+        if (client.isConnected()) client.getWebSocket().close(error, message);
 
         return true;
         
@@ -70,81 +124,106 @@ namespace pmgHub {
 
     bool wsClientSessionManager::remove(const dUID_t& clientUID) {
 
-        wsClientSession* client = getById(clientUID);
-        if (client == nullptr) return false;
+        const LockGuard lock(_mutex);
+        if (!lock.locked()) {
+            LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+            return false;
+        }
 
-        client->getDevice().setConnected(false);
-
-        _cSockets.erase(clientUID);
+        return removeLocked(clientUID);
         
+    }
+
+    bool wsClientSessionManager::removeLocked(const dUID_t& clientUID) {
+        auto it = _cSockets.find(clientUID);
+        if (it == _cSockets.end()) return false;
+
+        it->second.clientSession.getDevice().setConnected(false);
+        _cSockets.erase(it);
+
         LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager removed: %s", clientUID.c_str());
         LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - NB SESSIONS: %zu", _cSockets.size());
 
         return true;
-        
     }
 
     void wsClientSessionManager::checkHeartbeat() {
 
         const uint32_t now = pmg::util::time::millis();
 
-        if (_lastHeartBeatCall && (now - _lastHeartBeatCall) < _checkInterval) return;
-        _lastHeartBeatCall = now;
-
         std::vector<dUID_t> toRemove;
+        std::vector<dUID_t> toNotify;
 
-        for (auto& [uid, socket] : _cSockets) {
-            
-            webSocket& ws = socket.clientSession.getWebSocket();
-            
-            if (ws.getReadyState() == webSocketState::CLOSED) {
-                _services->deviceCloseConnection(uid);
-                toRemove.push_back(uid);
-                continue;
+        {
+            const LockGuard lock(_mutex);
+            if (!lock.locked()) {
+                LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+                return;
             }
 
-            if (ws.getReadyState() != webSocketState::OPEN) continue;
+            if (_lastHeartBeatCall && (now - _lastHeartBeatCall) < _checkInterval) return;
+            _lastHeartBeatCall = now;
 
-            // Check if client is authenticated
-            if (!socket.clientSession.isAuthenticated() && socket.createdAt && (now - socket.createdAt) > _authenticationTimeout) {
-                LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Authentication timeout %s", uid.c_str());
-                _services->deviceCloseConnection(uid);
-                toRemove.push_back(uid);
-                ws.close();
-                continue;                
-            }
+            for (auto& [uid, socket] : _cSockets) {
+            
+                webSocket& ws = socket.clientSession.getWebSocket();
+            
+                if (ws.getReadyState() == webSocketState::CLOSED) {
+                    toNotify.push_back(uid);
+                    toRemove.push_back(uid);
+                    continue;
+                }
 
-            // Waiting a Pong
-            if (socket.awaitingPong) {
+                if (ws.getReadyState() != webSocketState::OPEN) continue;
 
-                if ((now - socket.lastPing) >= _pongTimeout) {
-                    LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Heartbeat timeout %s", uid.c_str());
+                // Check if client is authenticated
+                if (!socket.clientSession.isAuthenticated() && socket.createdAt && (now - socket.createdAt) > _authenticationTimeout) {
+                    LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Authentication timeout %s", uid.c_str());
+                    toNotify.push_back(uid);
+                    toRemove.push_back(uid);
+                    ws.close();
+                    continue;                
+                }
+
+                // Waiting a Pong
+                if (socket.awaitingPong) {
+
+                    if ((now - socket.lastPing) >= _pongTimeout) {
+                        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Heartbeat timeout %s", uid.c_str());
+                        toRemove.push_back(uid);
+                        ws.close();
+                    }
+
+                    continue;
+                }
+
+                // Wait until the next ping interval has elapsed.
+                if ((now - socket.lastPong) < _pingInterval) continue;
+
+                socket.awaitingPong = true;
+                socket.lastPing = now;
+
+                // send ping
+                if (ws.ping() == ESP_FAIL) {
                     toRemove.push_back(uid);
                     ws.close();
                 }
-
-                continue;
-            }
-
-            // Wait until the next ping interval has elapsed.
-            if ((now - socket.lastPong) < _pingInterval) continue;
-
-            socket.awaitingPong = true;
-            socket.lastPing = now;
-
-            // send ping
-            if (ws.ping() == ESP_FAIL) {
-                toRemove.push_back(uid);
-                ws.close();
             }
 
         }        
-        
+
+        for (const auto& uid : toNotify) _services->deviceCloseConnection(uid);
         for (const auto& uid : toRemove) remove(uid);
 
     }
 
     wsClientSession* wsClientSessionManager::getById(const dUID_t& clientUID) {
+
+        const LockGuard lock(_mutex);
+        if (!lock.locked()) {
+            LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+            return nullptr;
+        }
 
         auto it = _cSockets.find(clientUID);
         if (it == _cSockets.end()) return nullptr;
@@ -152,7 +231,7 @@ namespace pmgHub {
 
     }
 
-    wsClientSessionManager::cSocketData* wsClientSessionManager::getBySocketFD(int socketfd) {
+    wsClientSessionManager::cSocketData* wsClientSessionManager::getBySocketFDLocked(int socketfd) {
 
         for (auto& [uid, data] : _cSockets) {
             if (data.clientSession.getWebSocket().getSocketFd() == socketfd) return &data;
@@ -184,6 +263,13 @@ namespace pmgHub {
 
     // }
 
-    uint32_t wsClientSessionManager::countSessions() { return _cSockets.size(); }
+    uint32_t wsClientSessionManager::countSessions() {
+        const LockGuard lock(_mutex);
+        if (!lock.locked()) {
+            LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+            return 0;
+        }
+        return _cSockets.size();
+    }
 
 }

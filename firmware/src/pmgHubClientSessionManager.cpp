@@ -98,15 +98,15 @@ namespace pmgHub {
 
     }
 
-    // wsClientSessionManager::cSocketData* wsClientSessionManager::getBySocketFD(int socketfd) {
+    wsClientSessionManager::cSocketData* wsClientSessionManager::getBySocketFD(int socketfd) {
 
-    //     for (auto& [uid, data] : _cSockets) {
-    //         if (data.clientSession.getWebSocket().getSocketFd() == socketfd) return &data;
-    //     }
+        for (auto& [uid, data] : _cSockets) {
+            if (data.clientSession.getWebSocket().getSocketFd() == socketfd) return &data;
+        }
 
-    //     return nullptr;    
+        return nullptr;    
 
-    // }
+    }
 
     // void wsClientSessionManager::broadcastToWebAdmin(const String& message) {
 

@@ -93,7 +93,8 @@ namespace pmgHub {
 
         const uint32_t now = pmg::util::time::millis();
 
-        if (_lastHeartBeatCall && (_lastHeartBeatCall - now) < _checkInterval) return;
+        if (_lastHeartBeatCall && (now - _lastHeartBeatCall) < _checkInterval) return;
+        _lastHeartBeatCall = now;
 
         std::vector<dUID_t> toRemove;
 
@@ -120,7 +121,7 @@ namespace pmgHub {
             // Waiting a Pong
             if (socket.awaitingPong) {
 
-                if (now >= socket.pongDeadline) {
+                if ((now - socket.pongDeadline) >= 0) {
                     LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Heartbeat timeout %s", uid.c_str());
                     toRemove.push_back(uid);
                     continue;
@@ -129,7 +130,7 @@ namespace pmgHub {
             }
 
             // wait
-            if (now < socket.nextPing) continue;
+            if (now - socket.nextPing < 0) continue;
 
             socket.awaitingPong = true;
             socket.lastPing = now;

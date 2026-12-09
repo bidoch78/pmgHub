@@ -121,7 +121,7 @@ namespace pmgHub {
             // Waiting a Pong
             if (socket.awaitingPong) {
 
-                if ((now - socket.pongDeadline) >= 0) {
+                if ((now - socket.lastPing) >= _pongTimeout) {
                     LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Heartbeat timeout %s", uid.c_str());
                     toRemove.push_back(uid);
                     continue;

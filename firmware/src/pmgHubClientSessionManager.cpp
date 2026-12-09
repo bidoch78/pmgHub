@@ -110,6 +110,7 @@ namespace pmgHub {
                 LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Authentication timeout %s", uid.c_str());
                 _services->deviceCloseConnection(uid);
                 toRemove.push_back(uid);
+                ws.close();
                 continue;                
             }
 
@@ -119,6 +120,7 @@ namespace pmgHub {
                 if ((now - socket.lastPing) >= _pongTimeout) {
                     LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Heartbeat timeout %s", uid.c_str());
                     toRemove.push_back(uid);
+                    ws.close();
                 }
 
                 continue;
@@ -131,7 +133,10 @@ namespace pmgHub {
             socket.lastPing = now;
 
             // send ping
-            ws.ping();
+            if (ws.ping() == ESP_FAIL) {
+                toRemove.push_back(uid);
+                ws.close();
+            }
 
         }        
         

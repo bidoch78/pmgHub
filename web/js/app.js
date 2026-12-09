@@ -593,7 +593,7 @@ async function connectWebSocket(onStatus) {
         onStatus?.("Connected");
         console.log("WebSocket connection established");
         //socket.send(JSON.stringify({ 'type': 'webadmin.init', 'data': ticket.ticket }));
-        //sendWSTextCommand(socket, "ping");
+        sendWSTextCommand(socket, "ping");
         //sendWSJsonCommand(socket, 'webadmin.init', { ticket: ticket.ticket });
     });
 

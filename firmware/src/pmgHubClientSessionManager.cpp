@@ -16,15 +16,15 @@ namespace pmgHub {
             cSocketData* socketData = getBySocketFD(socketfd);
             if (socketData == nullptr) return;
 
-            socketData->createdAt = 0;
+            // socketData->createdAt = 0;
             
-            // Here we update also the pong
-            // Just to avoid to send a ping
-            socketData->lastPing = pmg::util::time::millis();
-            socketData->lastPong = pmg::util::time::millis();
-            socketData->awaitingPong = false;
-            socketData->pongDeadline = 0;
-            socketData->nextPing = socketData->lastPong + _pingInterval;
+            // // Here we update also the pong
+            // // Just to avoid to send a ping
+            // socketData->lastPing = pmg::util::time::millis();
+            // socketData->lastPong = pmg::util::time::millis();
+            // socketData->awaitingPong = false;
+            // socketData->pongDeadline = 0;
+            // socketData->nextPing = socketData->lastPong + _pingInterval;
 
         });
 

@@ -4,6 +4,10 @@
 
 namespace pmgHub {
 
+    wsClientSession::~wsClientSession() {
+        LOG_SYSTEM(Log::CONSTRnDESTR, "Destructor(wsClientSession) %s", _device.getUID().c_str());
+    }
+
     wsClientSession::wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv) {
 
         ws.onMessage([this](int socketfd) {

@@ -100,7 +100,7 @@ namespace pmgHub {
         std::vector<dUID_t> toRemove;
 
         for (auto& [uid, socket] : _cSockets) {
-
+            
             webSocket& ws = socket.clientSession.getWebSocket();
             
             if (ws.getReadyState() == webSocketState::CLOSED) {
@@ -109,10 +109,10 @@ namespace pmgHub {
                 continue;
             }
 
-            if (ws.getReadyState() == webSocketState::OPEN) continue;
+            if (ws.getReadyState() != webSocketState::OPEN) continue;
 
-            // Check if there is an inactivity after open connexion
-            if (socket.createdAt && (now - socket.createdAt) > _authenticationTimeout) {
+            // Check if client is authenticated
+            if (!socket.clientSession.isAuthenticated() && socket.createdAt && (now - socket.createdAt) > _authenticationTimeout) {
                 LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Authentication timeout %s", uid.c_str());
                 _services->deviceCloseConnection(uid);
                 toRemove.push_back(uid);

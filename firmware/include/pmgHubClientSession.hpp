@@ -14,6 +14,8 @@ namespace pmgHub {
             webSocket& _ws;
             device& _device;
             
+            bool _isAuth;
+            
         public:
 
             wsClientSession(webSocket& ws, device& dv);
@@ -25,6 +27,7 @@ namespace pmgHub {
             webSocket& getWebSocket();
             const webSocket& getWebSocket() const;
 
+            bool isAuthenticated();
             bool isConnected();
 
     };

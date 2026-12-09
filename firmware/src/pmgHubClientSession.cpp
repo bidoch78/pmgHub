@@ -4,11 +4,7 @@
 
 namespace pmgHub {
 
-    wsClientSession::~wsClientSession() {
-        LOG_SYSTEM(Log::CONSTRnDESTR, "Destructor(wsClientSession) %s", _device.getUID().c_str());
-    }
-
-    wsClientSession::wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv) {
+    wsClientSession::wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv), _isAuth(false) {
 
         ws.onMessage([this](int socketfd) {
 
@@ -19,9 +15,7 @@ namespace pmgHub {
                 LOG_NETWORK(pmg::core::Log::WEBSOCKET, "JSON: %s", jsonString.c_str());
 
             }
-
-            
-
+          
         });
 
         ws.onClose([this](int socketfd, int32_t code, const std::string& message) {
@@ -38,6 +32,10 @@ namespace pmgHub {
 
     }
 
+    wsClientSession::~wsClientSession() {
+        LOG_SYSTEM(Log::CONSTRnDESTR, "Destructor(wsClientSession) %s", _device.getUID().c_str());
+    }
+
     device& wsClientSession::getDevice() { return _device; }
     const device& wsClientSession::getDevice() const { return _device; }
 
@@ -47,5 +45,7 @@ namespace pmgHub {
     bool wsClientSession::isConnected() {
         return _device.isConnected() && _ws.getReadyState() == webSocketState::OPEN;
     }
+
+    bool wsClientSession::isAuthenticated() { return _isAuth; }
 
 }

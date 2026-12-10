@@ -9,28 +9,26 @@ namespace pmgHub {
         /**** ENGINE ******/
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_AIRPRESSURE), sensor(toSensorId(sensorID::ENGINE_AIRPRESSURE), sensorNames::ENGINE_AIRPRESSURE, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::BAR)),  static_cast<uint32_t>(sensorRate::HIGH_RATE)));
+                            _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_COOLANTTEMP), sensor(toSensorId(sensorID::ENGINE_COOLANTTEMP), sensorNames::ENGINE_COOLANTTEMP, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::CELSIUS)),  static_cast<uint32_t>(sensorRate::LOW_RATE)));
+                            _units.getUnit(toUnitId(unitID::CELSIUS)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_WB_LEFT), sensor(toSensorId(sensorID::ENGINE_WB_LEFT), sensorNames::ENGINE_WB_LEFT, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::LAMBDA)),  static_cast<uint32_t>(sensorRate::HIGH_RATE)));
+                            _units.getUnit(toUnitId(unitID::LAMBDA)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_WB_RIGHT), sensor(toSensorId(sensorID::ENGINE_WB_RIGHT), sensorNames::ENGINE_WB_RIGHT, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::LAMBDA)),  static_cast<uint32_t>(sensorRate::HIGH_RATE)));
+                            _units.getUnit(toUnitId(unitID::LAMBDA)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_OIL_PRESSURE), sensor(toSensorId(sensorID::ENGINE_OIL_PRESSURE), sensorNames::ENGINE_OIL_PRESSURE, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::BAR)),  static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
+                            _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     /**** FUEL ******/
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::FUEL_PRESSURE),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::FUEL_PRESSURE), "Fuel Pressure", "FUEL", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::BAR)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        /**** FUEL ******/
+        _sensors.emplace(toSensorId(sensorID::FUEL_PRESSURE), sensor(toSensorId(sensorID::FUEL_PRESSURE), sensorNames::FUEL_PRESSURE, categoryNames::FUEL, 
+                    _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::FUEL_LEVEL),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::FUEL_LEVEL), "Fuel Level", "FUEL", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::PCT)), static_cast<uint32_t>(sensor::sensorRate::LOW_RATE)));
+        _sensors.emplace(toSensorId(sensorID::FUEL_LEVEL), sensor(toSensorId(sensorID::FUEL_LEVEL), sensorNames::FUEL_LEVEL, categoryNames::FUEL, 
+                    _units.getUnit(toUnitId(unitID::PERCENTAGE)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
 
     //     /**** TRANSMISSION *****/    
     //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_OIL_TEMP),
@@ -69,17 +67,17 @@ namespace pmgHub {
     //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_R), "T. Selector R", "TRANSMISSION", 
     //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
             
-    //     /**** ENV ****/
+        /**** ENV ****/
+        _sensors.emplace(toSensorId(sensorID::ENV_DAYNIGHT), sensor(toSensorId(sensorID::ENV_DAYNIGHT), sensorNames::ENV_DAYNIGHT, categoryNames::ENV, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
     
     //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::ENV_DAYNIGHT),
     //         sensor(sensor::toSensorId(sensor::defaultSensorId::ENV_DAYNIGHT), "Day/Night", "ENV",
     //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::LOW_RATE)));
 
-    //     /**** VIRTUAL SENSORS ****/
-
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::FUEL_LEVEL_LOW),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::FUEL_LEVEL_LOW), "Fuel Low Warning", "FUEL",
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::VIRTUAL)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));    
+        /**** VIRTUAL SENSORS ****/
+        _sensors.emplace(toSensorId(sensorID::FUEL_LEVEL_LOW), sensor(toSensorId(sensorID::FUEL_LEVEL_LOW), sensorNames::FUEL_LEVEL_LOW, categoryNames::FUEL, 
+            _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
 
     //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL),
     //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL), "T. Gear", "TRANSMISSION",

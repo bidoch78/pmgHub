@@ -34,6 +34,7 @@ namespace pmgHub {
         inline constexpr const char* ENGINE          = "ENGINE";
         inline constexpr const char* FUEL            = "FUEL";
         inline constexpr const char* TRANSMISSION    = "TRANSMISSION";
+        inline constexpr const char* ENV             = "ENVIRONMENT";
     }
 
     class sensors {

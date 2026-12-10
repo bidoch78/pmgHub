@@ -177,12 +177,14 @@ namespace pmgHub {
                 if (ws.getReadyState() != webSocketState::OPEN) continue;
 
                 // Check if client is authenticated
-                if (!socket.clientSession.isAuthenticated() && socket.createdAt && (now - socket.createdAt) > _authenticationTimeout) {
-                    LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Authentication timeout %s", uid.c_str());
-                    toNotify.push_back(uid);
-                    toRemove.push_back(uid);
-                    ws.close();
-                    continue;                
+                if (!socket.clientSession.isAuthenticated()) {
+                    if ((now - socket.createdAt) > _authenticationTimeout) {
+                        LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Authentication timeout %s", uid.c_str());
+                        toNotify.push_back(uid);
+                        toRemove.push_back(uid);
+                        ws.close();
+                        continue;
+                    }                
                 }
 
                 // Waiting a Pong

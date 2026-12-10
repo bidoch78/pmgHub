@@ -9,7 +9,7 @@ namespace pmgHub {
 
         ws.onMessage([this](int socketfd) {
 
-            processReturn err { procError::InvalidCommand };
+            processReturn err { procError::None };
 
             if (_ws.rx().getType() == pmg::core::webSocketRx::dType::Json) {
 
@@ -31,7 +31,10 @@ namespace pmgHub {
                         if (err.error == procError::None) return;
                     }
 
-                    
+
+
+
+                    err = { procError::InvalidCommand };
 
                 }
 
@@ -66,20 +69,22 @@ namespace pmgHub {
     wsClientSession::processReturn wsClientSession::deviceConnect(const JsonDocument& doc) {
 
         JsonObjectConst data = doc["data"].as<JsonObjectConst>();
-        if (!data.isNull()) return { procError::InvalidData };
+        if (data.isNull()) return { procError::InvalidData };
 
         bool admin = data["admin"] | false;
         token_t ticket = data["ticket"] | "";
 
         if (admin) {
 
-            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "connect admin with ticket %s", ticket);
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "connect admin with ticket %s", ticket.c_str());
 
             // Ticket is not defined
             if (ticket == "") return { procError::MissingTicket };
 
             //Check if the ticket is validated
             if (!_device.getServices()->getSessions().validateWsTicket(ticket)) return { procError::InvalidTicket };
+
+            _isAuth = true; // Flag the session as authenticated
 
             JsonDocument sendMsg;
             sendMsg["type"] = "initialize";
@@ -90,6 +95,12 @@ namespace pmgHub {
             _ws.sendJson(sendMsg);
 
             return { procError::None };
+
+        }
+        else {
+
+
+
         }
 
         return { procError::InvalidCommand };

@@ -1,6 +1,7 @@
 #include <pmgHubClientSession.hpp>
 #include <pmgHubConfigLog.h>
 #include <pmgLog.hpp>
+#include <pmgHubServices.hpp>
 
 namespace pmgHub {
 
@@ -8,27 +9,38 @@ namespace pmgHub {
 
         ws.onMessage([this](int socketfd) {
 
+            processReturn err { procError::InvalidCommand };
+
             if (_ws.rx().getType() == pmg::core::webSocketRx::dType::Json) {
+
+                const JsonDocument& doc = _ws.rx().getJson();
 
                 std::string jsonString; 
                 serializeJson(_ws.rx().getJson(), jsonString);
                 LOG_NETWORK(pmg::core::Log::WEBSOCKET, "JSON: %s", jsonString.c_str());
 
+                std::string type = doc["type"] | "";
+
+                if (type == "") err = { procError::InvalidData };
+
+                if (err.error == procError::None) {
+
+                    //device Connection
+                    if (type == "device.connect") {
+                        err = deviceConnect(doc);
+                        if (err.error == procError::None) return;
+                    }
+
+                    
+
+                }
+
             }
+
+            // Close websocket
+            if (err.error != procError::None) _ws.close(static_cast<uint16_t>(err.error), err.message);
           
         });
-
-        ws.onClose([this](int socketfd, int32_t code, const std::string& message) {
-
-            // cSocketData* socketData = getBySocketFD(socketfd);
-            // if (socketData == nullptr) return;
-
-            // String clientUID = socketData->clientSession.getDevice().getUID();
-
-            // Serial.printf("WSS Close (%s)\n", clientUID.c_str());
-            // remove(clientUID);
-
-        });        
 
     }
 
@@ -47,5 +59,41 @@ namespace pmgHub {
     }
 
     bool wsClientSession::isAuthenticated() { return _isAuth; }
+
+    //////////////////////////////////////////
+    // MESSAGES
+
+    wsClientSession::processReturn wsClientSession::deviceConnect(const JsonDocument& doc) {
+
+        JsonObjectConst data = doc["data"].as<JsonObjectConst>();
+        if (!data.isNull()) return { procError::InvalidData };
+
+        bool admin = data["admin"] | false;
+        token_t ticket = data["ticket"] | "";
+
+        if (admin) {
+
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "connect admin with ticket %s", ticket);
+
+            // Ticket is not defined
+            if (ticket == "") return { procError::MissingTicket };
+
+            //Check if the ticket is validated
+            if (!_device.getServices()->getSessions().validateWsTicket(ticket)) return { procError::InvalidTicket };
+
+            JsonDocument sendMsg;
+            sendMsg["type"] = "initialize";
+
+            JsonObject sendData;
+            sendMsg["data"] = sendData;
+
+            _ws.sendJson(sendMsg);
+
+            return { procError::None };
+        }
+
+        return { procError::InvalidCommand };
+
+    }
 
 }

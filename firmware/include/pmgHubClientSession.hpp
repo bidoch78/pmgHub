@@ -11,11 +11,41 @@ namespace pmgHub {
 
         private:
 
+            enum class procError : uint16_t {
+                None = 0,
+                InternalError = 4000,
+                InvalidData = 4101,
+                MissingTicket = 4104,
+                InvalidTicket = 4105,
+                PairingNotAvailaible = 4103,
+                InvalidCommand = 4102
+            };
+
+            struct processReturn {
+                procError error;
+                const char* message;
+                processReturn(procError code) : error(code), message(getErrorMessage(code)) {}
+            };
+
+            static constexpr const char* getErrorMessage(procError error) {
+                switch (error) {
+                    case procError::None:                   return "Success";
+                    case procError::InvalidData:            return "Invalid data";
+                    case procError::MissingTicket:          return "Missing ticket";
+                    case procError::InvalidTicket:          return "Invalid ticket";
+                    case procError::PairingNotAvailaible:   return "Unauthorized";
+                    case procError::InternalError:          return "Internal error";
+                    default:                                return "Unknown error";
+                }
+            };
+
             webSocket& _ws;
             device& _device;
             
             bool _isAuth;
             
+            processReturn deviceConnect(const JsonDocument& doc);
+
         public:
 
             wsClientSession(webSocket& ws, device& dv);

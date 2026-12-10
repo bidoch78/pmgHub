@@ -16,6 +16,7 @@ namespace pmgHub {
             ~servicesBase() = default;
 
             void setServices(services& srv) { _services = &srv; };
+            services* getServices() { return _services; }
 
     };
 

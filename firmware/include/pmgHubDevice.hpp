@@ -40,6 +40,11 @@ namespace pmgHub {
             void setWebAdmin(bool admin);
             void setConnected(bool conn);
 
+            ////////
+            ////////
+
+            void sensorsToJson(JsonArray& sensorArray, const std::vector<uint32_t>& sensorIds = {}, bool withAllUnits = false);
+
     };
 
 }

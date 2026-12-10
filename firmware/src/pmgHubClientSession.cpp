@@ -31,6 +31,13 @@ namespace pmgHub {
                         if (err.error == procError::None) return;
                     }
 
+        //    const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
+
+        //                 //If some pairing device are waiting return them
+        //                 if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
+                        
+        //                 this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
+        //                 csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
 
 
 
@@ -91,6 +98,10 @@ namespace pmgHub {
 
             JsonObject sendData;
             sendMsg["data"] = sendData;
+
+            JsonArray sendSensors;
+            _device.sensorsToJson(sendSensors);
+            sendData["sensors"] = sendSensors;
 
             _ws.sendJson(sendMsg);
 

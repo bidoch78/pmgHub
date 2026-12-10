@@ -1,8 +1,5 @@
-// #include <Arduino.h>
 #include <pmgHubSensors.hpp>
 #include <pmgUtils.hpp>
-// #include <pmgHubSensor.h>
-// #include <vector>
 
 namespace pmgHub {
 

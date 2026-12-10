@@ -60,13 +60,30 @@ namespace pmgHub {
             void update();
             virtual void retrieveSensors(const std::vector<sensor*>& sensors) = 0;
             
+            /////////////////////////////
+            /////////////////////////////
+
             template<typename T>
             T getSensorValue(sensorId sId, T defaultValue) const {
                 const sensor* s = find(sId);
                 if (s == nullptr) return defaultValue;
                 return units::getValue<T>(s->getValue(), defaultValue);
             }
+            
+            template<typename Func> 
+            void forEach(Func&& func, const std::vector<sensorId>& sensorIds = {}) const {
 
+                if (sensorIds.empty()) {
+                    for (const auto& [id, s] : _sensors) func(id, s);
+                }
+                else {
+                    for (const auto& id : sensorIds) {
+                        auto it = _sensors.find(id);
+                        if (it != _sensors.end()) func(it->first, it->second);
+                    }
+                }
+
+            }
+    
     };
-
 }

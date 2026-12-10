@@ -2,6 +2,7 @@
 
 #include <pmgHubServicesBase.hpp>
 #include <pmgHubCryptoManager.hpp>
+#include <ArduinoJson.h>
 
 namespace pmgHub {
 

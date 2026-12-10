@@ -41,12 +41,16 @@ function displaySensors(data, read = false) {
 
         const sensor = sensordata.sensor;
 
-        if (!sensor || typeof sensor.id !== "string" || !sensor.id) continue;
+        //if (!sensor || typeof sensor.id !== "string" || !sensor.id) continue;
+        if (!sensor) continue;
 
         receivedIds.add(sensor.id);
-        const category = typeof sensor.category === "string" && sensor.category.trim()
-            ? sensor.category.trim().toUpperCase()
-            : "UNCATEGORIZED";
+
+        // const category = typeof sensor.category === "string" && sensor.category.trim()
+        //     ? sensor.category.trim().toUpperCase()
+        //     : "UNCATEGORIZED";
+
+        const category = sensor.category;
         activeCategories.add(category);
 
         let group = sensorCategoryGroups.get(category);
@@ -625,40 +629,40 @@ async function connectWebSocket(onStatus) {
                 socket.send(JSON.stringify({ 'type': "pong" }))
                 break;
 
-            case "sensors.list":
-                displaySensors(message.data, true);
-                break;
+            // case "sensors.list":
+            //     displaySensors(message.data, true);
+            //     break;
             
-            case "sensors.value":
-                updateSensorsValue(message.data);
-                break;
+            // case "sensors.value":
+            //     updateSensorsValue(message.data);
+            //     break;
 
-            case "pairing.requests":
-                refreshPairingRequests(message.data);
-                break;
+            // case "pairing.requests":
+            //     refreshPairingRequests(message.data);
+            //     break;
 
-            case "pairing.remainingms":
-                refreshPairingWindow(true, message.data);
-                break;
+            // case "pairing.remainingms":
+            //     refreshPairingWindow(true, message.data);
+            //     break;
 
-            case "pairing.wrongcode":
+            // case "pairing.wrongcode":
                 
-                card = pairingList.querySelector(`.pairing-card[data-uid='${message.data.uID}']`);
-                if (!card) return;
+            //     card = pairingList.querySelector(`.pairing-card[data-uid='${message.data.uID}']`);
+            //     if (!card) return;
 
-                const target = card.querySelector(`.pairing-code-error`);
-                if (target) target.textContent = `Wrong pairing code. You have ${message.data.remainingAttempts} attempt(s) remaining.`;
+            //     const target = card.querySelector(`.pairing-code-error`);
+            //     if (target) target.textContent = `Wrong pairing code. You have ${message.data.remainingAttempts} attempt(s) remaining.`;
 
-                const button = card.querySelectorAll('button').forEach(button => {
-                    button.disabled = false;
-                });
+            //     const button = card.querySelectorAll('button').forEach(button => {
+            //         button.disabled = false;
+            //     });
 
-                break;
+            //     break;
 
-            case "devices.list":
+            // case "devices.list":
 
-                refreshDevices(message.data);
-                break;
+            //     refreshDevices(message.data);
+            //     break;
 
         }
 

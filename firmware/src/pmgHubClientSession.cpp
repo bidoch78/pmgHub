@@ -30,16 +30,11 @@ namespace pmgHub {
                         err = deviceConnect(doc);
                         if (err.error == procError::None) return;
                     }
-
-        //    const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
-
-        //                 //If some pairing device are waiting return them
-        //                 if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
-                        
-        //                 this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
-        //                 csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-
-
+                    else if (type == "sensors.read") {
+                        err = sensorsRead();
+                        if (err.error == procError::None) return;
+                    }
+                    else
 
                     err = { procError::InvalidCommand };
 
@@ -96,12 +91,9 @@ namespace pmgHub {
             JsonDocument sendMsg;
             sendMsg["type"] = "initialize";
 
-            JsonObject sendData;
-            sendMsg["data"] = sendData;
-
-            JsonArray sendSensors;
+            JsonObject sendData = sendMsg["data"].to<JsonObject>();
+            JsonArray sendSensors = sendData["sensors"].to<JsonArray>();
             _device.sensorsToJson(sendSensors);
-            sendData["sensors"] = sendSensors;
 
             _ws.sendJson(sendMsg);
 
@@ -112,9 +104,25 @@ namespace pmgHub {
 
 
 
+        //    const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
+
+        //                 //If some pairing device are waiting return them
+        //                 if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
+                        
+        //                 this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
+        //                 csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+
+
         }
 
         return { procError::InvalidCommand };
+
+    }
+
+    wsClientSession::processReturn wsClientSession::sensorsRead() {
+
+
+        return { procError::None };
 
     }
 

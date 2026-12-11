@@ -79,22 +79,22 @@ class Sensors {
 
         switch(type) {
             case "bool":
-                units = [{ type: type, id: 'on', 'name': 'SW', decimals: 0, 'default': defaultUnit == "on" }];
+                units = [{ type: type, typename: type, id: 'on', 'name': 'SW', decimals: 0, 'default': defaultUnit == "on" }];
                 break;
             case "pressure": 
-                units = [{ type: type, id: 'bar', 'name': 'Bar', decimals: 2, 'default': defaultUnit == "bar" }, { type: type, id: 'psi', 'name': 'PSI', decimals: 2, 'default': defaultUnit == "psi" }];
+                units = [{ type: type, typename: type, id: 'bar', 'name': 'Bar', decimals: 2, 'default': defaultUnit == "bar" }, { type: type, typename: type, id: 'psi', 'name': 'PSI', decimals: 2, 'default': defaultUnit == "psi" }];
                 break;
             case "temperature":
-                units = [{ type: type, id: 'celsius', 'name': '°C', decimals: 0, 'default': defaultUnit == "celsius" }, { type: type, id: 'fahrenheit', 'name': '°F', decimals: 0, 'default': defaultUnit == "fahrenheit" }];                
+                units = [{ type: type, typename: type, id: 'celsius', 'name': '°C', decimals: 0, 'default': defaultUnit == "celsius" }, { type: type, typename: type, id: 'fahrenheit', 'name': '°F', decimals: 0, 'default': defaultUnit == "fahrenheit" }];                
                 break;
             case "percentage":
-                units = [{ type: type, id: 'pct', 'name': '%', decimals: 0, 'default': defaultUnit == "pct" }];
+                units = [{ type: type, typename: type, id: 'pct', 'name': '%', decimals: 0, 'default': defaultUnit == "pct" }];
                 break;
             case "fuelmixture":
-                units = [{ type: type, id: 'lambda', 'name': 'λ', decimals: 2, 'default': defaultUnit == "lambda" }, { type: type, id: 'afr', 'name': 'AFR', decimals: 2, 'default': defaultUnit == "afr" }];
+                units = [{ type: type, typename: type, id: 'lambda', 'name': 'λ', decimals: 2, 'default': defaultUnit == "lambda" }, { type: type, typename: type, id: 'afr', 'name': 'AFR', decimals: 2, 'default': defaultUnit == "afr" }];
                 break;
             default:
-                units = [{ type: type, id: '-', 'name': '', decimals: 0, 'default': defaultUnit == "-" }];
+                units = [{ type: type, typename: type, id: '-', 'name': '', decimals: 0, 'default': defaultUnit == "-" }];
                 
         }
 

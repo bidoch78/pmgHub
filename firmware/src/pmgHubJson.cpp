@@ -7,6 +7,7 @@ namespace pmgHub::json {
     void unitToJson(JsonObject obj, const units::unitData& unit, bool isdefault) {
 
         obj["type"] = unit.type;
+        obj["typename"] = unit.typeName;
         obj["id"] = unit.id;
         obj["name"] = unit.unitName;
         obj["decimal"] = unit.decimals;

@@ -514,7 +514,7 @@ function createSensorsUnit(unitdata) {
 
             const labelUnit = document.createElement("label");
             labelUnit.htmlFor = `unit-${unitType}`; 
-            labelUnit.textContent = unitType;
+            labelUnit.textContent = unitdata[unitType][0].typename;
 
             const selectUnit = document.createElement("select");
             selectUnit.className = "select-sensor-unit";

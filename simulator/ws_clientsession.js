@@ -126,6 +126,27 @@ class WSClientSession {
 
     }
 
+    sensorsRead(jsonMessage) {
+
+        //Check if the ticket is validated (tweak esp32)
+        const start = (jsonMessage.data && jsonMessage.data == "stop") ? false: true;
+
+        if (!start) {
+            this._device.stopListenSensors();
+            return new WSClientSession.processReturn(WSClientSession.procError.None);
+        }
+
+        if (this._device.isWebAdmin) {
+            this._device.startListenAllSensors();
+        }
+        else {
+            this._device.startListenSensors(Array.isArray(message.data) ? message.data : [], message.addSensorUnit);
+        }
+        
+        return new WSClientSession.processReturn(WSClientSession.procError.None);
+
+    }
+
     onMessage(rawMessage, isbinary) {
 
         this._rxtx.readData(rawMessage, isbinary);
@@ -144,11 +165,15 @@ class WSClientSession {
             if (!message.type) err = new WSClientSession.processReturn(WSClientSession.procError.InvalidData);
 
             if (err.error == WSClientSession.procError.None) {
-  
+            
                 switch(message.type) {
 
                     case "device.connect":
                         err = this.deviceConnect(message);
+                        break;
+
+                    case "sensors.read":
+                        err = this.sensorsRead(message);
                         break;
 
                 }
@@ -188,17 +213,7 @@ class WSClientSession {
         //                 this._device.updateUnitSensors(message.data);
         //                 break;
 
-        //             case "sensors.read":
-
-        //                 if (this._device.isWebAdmin) {
-        //                     this._device.startListenSensors();
-        //                 }
-        //                 else {
-        //                     this._device.startListenSensors(Array.isArray(message.data) ? message.data : [], message.addSensorUnit);
-        //                 }
-
-        //                 break;
-
+       
         //             case "device.identify":
 
         //                 if (this._device.isWebAdmin) {
@@ -385,7 +400,7 @@ class WSClientSession {
         // else if (this._rxtx.getType() == WSRxTx.dType.Text) {
 
         }
-        
+
         if (err.error != WSClientSession.procError.None) this._ws.close(err.error, err.message);
 
     }

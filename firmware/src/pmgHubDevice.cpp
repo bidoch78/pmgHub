@@ -35,4 +35,27 @@ namespace pmgHub {
     bool device::isPersistent() const  { return _persistent; }
     void device::setPersistent(bool p) { _persistent = p; }
 
+    void device::startListenAllSensors() {
+
+        _sensors.clear();
+
+        _services->getSensors().forEach([&](sensorId id, const sensor s) {
+            _sensors.try_emplace(id, std::monostate{}, s.getUnit().id);
+        });
+
+        _listenSensors = true;
+
+    }
+
+    // void device::startListenSensors(const std::vector<sensorId>& sensors) {
+
+
+
+    // }
+
+    void device::stopListenSensors() {
+        _listenSensors = false;
+        _sensors.clear();
+    }
+
 }

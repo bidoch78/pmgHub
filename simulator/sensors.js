@@ -54,14 +54,14 @@ class Sensors {
             item._data = { 'lastread': null, 'count': 0  }
         }
 
-        this.addUserData("trans.sol-a", "", null, 12);
+        this.addUserData("trans.sol-a", "", null, 0);
         this.addUserData("trans.sol-b", "", null, 0);
-        this.addUserData("trans.sol-lockconv", "", null, 12);
+        this.addUserData("trans.sol-lockconv", "", null, 0);
         this.addUserData("trans.gearsel-na", "", null, 0);
         this.addUserData("trans.gearsel-1", "", null, 0);
         this.addUserData("trans.gearsel-2", "", null, 0);
-        this.addUserData("trans.gearsel-d", "", null, 1);
-        this.addUserData("trans.gearsel-r", "", null, 0);
+        this.addUserData("trans.gearsel-d", "", null, 0);
+        this.addUserData("trans.gearsel-r", "", null, 12);
 
     }
 
@@ -295,6 +295,8 @@ class Sensors {
         let sensorsData = null;
         for (const item of virtuals) {
 
+            console.log(item.info.id);
+
             let sensorsToRead = null;
 
             switch(item.info.id) {
@@ -336,7 +338,7 @@ class Sensors {
                         const rev = sensorsData.has('trans.gearsel-r') && sensorsData.get('trans.gearsel-r').value;
                         if (rev) {
                             item.read.value = 1;
-                            return;
+                            break;
                         }
                         
                         const sola = sensorsData.has('trans.sol-a') && sensorsData.get('trans.sol-a').value;

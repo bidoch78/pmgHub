@@ -201,12 +201,9 @@ function updateSensorsValue(data) {
         let card = sensorCards.get(sensorId);
         if (card) {
 
-            let sensorValue = sensorData.value;
-            if (sensorData.uConv) {
-                const unitId = card.element.dataset.unitId;
-                if (sensorData.uConv[unitId]) sensorValue = sensorData.uConv[unitId];
-            }
-
+            const unitId = card.element.dataset.unitId;
+            let sensorValue = sensorData.value[unitId] ?? null;
+     
             setText(card.element, ".sensor-value", (sensorValue !== null ? sensorValue : "-" ));
             setText(card.element, ".sensor-rate", sensorData.srate + " reads/s");
             setText(card.element, ".sensor-voltage", (sensorData.voltage !== null ? sensorData.voltage : "-") + "V");
@@ -633,9 +630,9 @@ async function connectWebSocket(onStatus) {
             //     displaySensors(message.data, true);
             //     break;
             
-            // case "sensors.value":
-            //     updateSensorsValue(message.data);
-            //     break;
+            case "sensors.value":
+                updateSensorsValue(message.data);
+                break;
 
             // case "pairing.requests":
             //     refreshPairingRequests(message.data);

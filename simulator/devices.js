@@ -8,6 +8,13 @@ const macPattern = /^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/i;
 
 class Devices {
 
+    static deviceSensorData = class {
+        constructor(val, uId) {
+            this.lastValue = val;
+            this.unitToSent = Array.isArray(uId) ? [...uId] : [uId];
+        }
+    }
+
     constructor(services, storePath = process.env.PMGHUB_DEVICE_STORE_PATH || path.resolve(__dirname, "../data/paired-devices.json")) {
 
         this._services = services;
@@ -39,55 +46,67 @@ class Devices {
             name: null,
             mac: Devices.generateMacAddress(),
             sensors: null,
-            typeUnits: null,
+            //typeUnits: null,
             nonce: null,
-            startListenSensors(listOfSensors = null, addSensorUnit = null) {
+            startListenAllSensors() {
 
-                const sensors = this.sensorsUsed();
-                const sensorsData = new Map();
-                
-                if (!listOfSensors) {
-                    for (const item of sensors) sensorsData.set(item.sensor.id, { 'lastValue': null, 'addUnits': null } );
-                }
-                else {
-                    for (const sensorId of listOfSensors) sensorsData.set(sensorId, { 'lastValue': null, 'addUnits': null } );
+                const sList = this.sensorsUsed();
+                this.sensors = new Map();
+                for(const sensorId in sList) {
+                    const item = sList[sensorId];
+                    this.sensors.set(item.sensor.id, new Devices.deviceSensorData(null, item.unit.id));
                 }
 
-                this.sensors = sensorsData;
-                if (addSensorUnit) this.updateUnitSensors(addSensorUnit);
                 this.listenSensors = true;
 
             },
+            // startListenSensors(listOfSensors = null, addSensorUnit = null) {
+
+            //     const sensors = this.sensorsUsed();
+            //     const sensorsData = new Map();
+                
+            //     if (!listOfSensors) {
+            //         for (const item of sensors) sensorsData.set(item.sensor.id, { 'lastValue': null, 'addUnits': null } );
+            //     }
+            //     else {
+            //         for (const sensorId of listOfSensors) sensorsData.set(sensorId, { 'lastValue': null, 'addUnits': null } );
+            //     }
+
+            //     this.sensors = sensorsData;
+            //     if (addSensorUnit) this.updateUnitSensors(addSensorUnit);
+            //     this.listenSensors = true;
+
+            // },
             stopListenSensors() {
                 this.sensors = null;
                 this.listenSensors = false;
-                this.typeUnits = null;
+            //     this.typeUnits = null;
             },
-            updateUnitSensors(data) {
+            // updateUnitSensors(data) {
                 
-                const typeUnits = new Map();
+            //     const typeUnits = new Map();
 
-                for(const sensorId in data) {
+            //     for(const sensorId in data) {
 
-                    if (sensorId.startsWith("type.")) {
-                        typeUnits.set(sensorId.slice(5), data[sensorId]);
-                    }
-                    else {
-                        const sData = this.sensors.get(sensorId);
-                        if (sData) sData.addUnits = data[sensorId];
-                    }
+            //         if (sensorId.startsWith("type.")) {
+            //             typeUnits.set(sensorId.slice(5), data[sensorId]);
+            //         }
+            //         else {
+            //             const sData = this.sensors.get(sensorId);
+            //             if (sData) sData.addUnits = data[sensorId];
+            //         }
 
-                }          
+            //     }          
                 
-                if (typeUnits.size) {
-                    if (!this.typeUnits) this.typeUnits = new Map();
-                    for(const [ type, unit ] of typeUnits) {
-                        this.typeUnits.set(type, unit);
-                    }
-                }
+            //     if (typeUnits.size) {
+            //         if (!this.typeUnits) this.typeUnits = new Map();
+            //         for(const [ type, unit ] of typeUnits) {
+            //             this.typeUnits.set(type, unit);
+            //         }
+            //     }
 
 
-            },
+            // },
             sensorsUsed() {
                 return this.services.getSensors().get();
             },
@@ -219,40 +238,51 @@ class Devices {
         const sensorsToSend = new Map();
 
         if (!device.sensors) return sensorsToSend;
-            
+       
         for (const [id, data] of sensorValues) {
 
             if (!device.sensors.has(id)) continue;
 
             const sensorData = device.sensors.get(id);
+
             if (!sensorData.lastValue || sensorData.lastValue != data.value) {
+
+                const sensor = sensors.find(id);
+              
                 sensorData.lastValue = data.value;
-                
-                const dataToSend = (sensorData.addUnits) ? structuredClone(data) : data;
+                const dataToSend = { 'voltage': data.voltage, 'srate': data.srate, 'value': {} };
 
-                if (sensorData.addUnits || device.typeUnits) {
-
-                    const sensorObj = sensors.find(id);
-                    let sensorAddUnits = sensorData.addUnits ?? [];
-
-                    //Check if global 
-                    if (device.typeUnits && sensorObj) {
-                        const globalConv = device.typeUnits.get(sensorObj.info.type);
-                        if (globalConv && !sensorAddUnits.includes(globalConv)) sensorAddUnits.push(globalConv);
-                    }
-
-                    if (sensorAddUnits.length) {
-
-                        dataToSend["uConv"] = {};
-                        for(const unit of sensorAddUnits) {
-                            dataToSend.uConv[unit] = sensors.convertSensor(id, dataToSend.value, unit);
-                        }
-
-                    }
-
+                for (const unitId of sensorData.unitToSent) {
+                   dataToSend.value[unitId] = sensors.transformUnit(data.value, sensor.unit.id , unitId);
                 }
 
                 sensorsToSend.set(id, dataToSend);
+
+        //         const dataToSend = (sensorData.addUnits) ? structuredClone(data) : data;
+
+        //         if (sensorData.addUnits || device.typeUnits) {
+
+        //             const sensorObj = sensors.find(id);
+        //             let sensorAddUnits = sensorData.addUnits ?? [];
+
+        //             //Check if global 
+        //             if (device.typeUnits && sensorObj) {
+        //                 const globalConv = device.typeUnits.get(sensorObj.info.type);
+        //                 if (globalConv && !sensorAddUnits.includes(globalConv)) sensorAddUnits.push(globalConv);
+        //             }
+
+        //             if (sensorAddUnits.length) {
+
+        //                 dataToSend["uConv"] = {};
+        //                 for(const unit of sensorAddUnits) {
+        //                     dataToSend.uConv[unit] = sensors.convertSensor(id, dataToSend.value, unit);
+        //                 }
+
+        //             }
+
+        //         }
+
+        //         sensorsToSend.set(id, dataToSend);
             }
 
         }

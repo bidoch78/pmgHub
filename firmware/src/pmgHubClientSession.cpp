@@ -32,7 +32,7 @@ namespace pmgHub {
                         if (err.error == procError::None) return;
                     }
                     else if (type == "sensors.read") {
-                        err = sensorsRead();
+                        err = sensorsRead(doc);
                         if (err.error == procError::None) return;
                     }
                     else
@@ -119,8 +119,14 @@ namespace pmgHub {
 
     }
 
-    wsClientSession::processReturn wsClientSession::sensorsRead() {
+    wsClientSession::processReturn wsClientSession::sensorsRead(const JsonDocument& doc) {
 
+        if (_device.isWebAdmin()) {
+            _device.startListenAllSensors();
+        }
+        else {
+
+        }
 
         return { procError::None };
 

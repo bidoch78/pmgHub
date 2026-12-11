@@ -45,7 +45,7 @@ namespace pmgHub {
             bool _isAuth;
             
             processReturn deviceConnect(const JsonDocument& doc);
-            processReturn sensorsRead();
+            processReturn sensorsRead(const JsonDocument& doc);
 
         public:
 

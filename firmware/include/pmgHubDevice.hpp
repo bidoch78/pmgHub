@@ -34,12 +34,14 @@ namespace pmgHub {
 
             const dUID_t& getUID() const;
             const std::string& getMAC() const; 
-            bool isWebAdmin();
-            bool isConnected();
+            bool isWebAdmin() const ;
+            bool isConnected() const ;
+            bool isPersistent() const ;
 
             void setMAC(const std::string mac);
             void setWebAdmin(bool admin);
             void setConnected(bool conn);
+            void setPersistent(bool p);
 
     };
 

@@ -5,6 +5,8 @@
 namespace pmgHub {
 
     class sensors;
+    class devices;
+
     struct unitData;
 
     namespace json {
@@ -12,7 +14,8 @@ namespace pmgHub {
         void unitToJson(JsonObject obj, const unitData& unit, bool isdefault = false);
         void allUnitsByTypeToJson(JsonObject obj, const sensors& sensors);
 
-        void sensorsToJson(JsonArray obj, const sensors& sensors, const std::vector<uint32_t>& sensorIds = {}, bool withAllUnits = false);
+        void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds = {}, bool withAllUnits = false);
+        void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices);
 
     }
 

@@ -13,7 +13,7 @@ namespace pmgHub {
         _uid = CryptoManager::generateUID();
     }
 
-    const dUID_t& device::getUID() const { return _uid; };
+    const dUID_t& device::getUID() const { return _uid; }
 
     void device::setMAC(const std::string mac) { 
         _mac = mac;
@@ -22,10 +22,13 @@ namespace pmgHub {
 
     const std::string& device::getMAC() const { return _mac; }
 
-    bool device::isWebAdmin() { return _isWebAdmin; }
+    bool device::isWebAdmin() const  { return _isWebAdmin; }
     void device::setWebAdmin(bool admin) { _isWebAdmin = admin; }
 
-    bool device::isConnected() { return _connected; };
+    bool device::isConnected() const  { return _connected; }
     void device::setConnected(bool conn) { _connected = conn; }
+
+    bool device::isPersistent() const  { return _persistent; }
+    void device::setPersistent(bool p) { _persistent = p; }
 
 }

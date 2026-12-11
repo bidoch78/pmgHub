@@ -107,7 +107,7 @@ class WSClientSession {
 
         if (this._device.isWebAdmin && jsonMessage.data.admin === true) {
                         
-            const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'units': this._device.services.getSensors().getAllUnits() };
+            const initData = { 'sensors': this._device.services.getSensors().get(), 'units': this._device.services.getSensors().getAllUnits() };
 
             //If some pairing device are waiting return them
             if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);

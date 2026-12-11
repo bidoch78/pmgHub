@@ -1,6 +1,7 @@
 #include <pmgHubJson.hpp>
 #include <pmgHubSensors.hpp>
 #include <pmgUnits.hpp>
+#include <pmgHubDevices.hpp>
 
 namespace pmgHub::json {
 
@@ -50,6 +51,21 @@ namespace pmgHub::json {
             }
 
         });        
+
+    }
+
+    void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices) {
+
+        devices.forEachRegisteredDevices([&](dUID_t id, const device& d) {
+
+            JsonObject JDevice = deviceArray.add<JsonObject>();
+            JDevice["connected"] = d.isConnected();
+            JDevice["mac"] = d.getMAC();
+            JDevice["name"] = nullptr;
+            JDevice["type"] = d.isWebAdmin() ? "admin": "device";
+            JDevice["uID"] = d.getUID();
+
+        });
 
     }
 

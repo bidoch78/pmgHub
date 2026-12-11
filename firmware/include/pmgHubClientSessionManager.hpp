@@ -60,8 +60,8 @@ namespace pmgHub {
 
             wsClientSession* getById(const dUID_t& clientUID);
 
-//             void broadcastToWebAdmin(const std::string& message);
-//             void sendToDevice(const dUID_t& clientUID, const std::string& message);
+            void broadcastToWebAdmin(const JsonDocument& message);
+            void sendToDevice(const dUID_t& clientUID, const JsonDocument& message);
 
             uint32_t countSessions();
 

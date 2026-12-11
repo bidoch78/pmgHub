@@ -10,7 +10,7 @@ namespace pmgHub {
 
         private:
 
-            std::map<token_t, device> _devices;
+            std::map<dUID_t, device> _devices;
             
         public:
 
@@ -19,6 +19,16 @@ namespace pmgHub {
 
             device& registerWebAdmin(const token_t token);
             device& registerDevice();
+
+            template<typename Func> 
+            void forEachRegisteredDevices(Func&& func) const {
+
+                for (const auto& [id, dev] : _devices) { 
+                    if (!(dev.isWebAdmin() || dev.isPersistent())) continue;
+                    func(id, dev);
+                }
+
+            }
 
     };
     

@@ -243,27 +243,23 @@ namespace pmgHub {
 
     }
 
-    // void wsClientSessionManager::broadcastToWebAdmin(const String& message) {
+    void wsClientSessionManager::broadcastToWebAdmin(const JsonDocument& message) {
 
-    //     for (auto& [uid, data] : _cSockets) {
-    //         device& dv = data.clientSession.getDevice();
-    //         if (dv.isWebAdmin() && dv.isConnected()) {
-    //             data.clientSession.getWebSocket().send(message);
-    //         }
-    //     }
+        for (auto& [uid, data] : _cSockets) {
+            device& dv = data.clientSession.getDevice();
+            if (dv.isWebAdmin() && dv.isConnected()) data.clientSession.getWebSocket().sendJson(message);
+        }
 
-    // }
+    }
 
-    // void wsClientSessionManager::sendToDevice(const String& clientUID, const String& message) {
+    void wsClientSessionManager::sendToDevice(const dUID_t& clientUID, const JsonDocument& message) {
 
-    //     for (auto& [uid, data] : _cSockets) {
-    //         device& dv = data.clientSession.getDevice();
-    //         if (dv.getUID() == clientUID && dv.isConnected()) {
-    //             data.clientSession.getWebSocket().send(message);
-    //         }
-    //     }    
+        for (auto& [uid, data] : _cSockets) {
+            device& dv = data.clientSession.getDevice();
+            if (dv.getUID() == clientUID && dv.isConnected()) data.clientSession.getWebSocket().sendJson(message);
+        }
 
-    // }
+    }
 
     uint32_t wsClientSessionManager::countSessions() {
         const LockGuard lock(_mutex);

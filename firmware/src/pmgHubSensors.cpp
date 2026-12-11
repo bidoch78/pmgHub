@@ -142,17 +142,15 @@ namespace pmgHub {
         // Virtual sensors
         for (sensor* const s : virtuals) {
             
-    //         switch(s->getId()) {
+            switch(s->getId()) {
     //             case sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL):
     //                 generateTransGearSel(s);
     //                 break;
     //             case sensor::toSensorId(sensor::defaultSensorId::TRANS_SELECTOR):
     //                 generateTransSelector(s);
     //                 break;
-    //             case sensor::toSensorId(sensor::defaultSensorId::FUEL_LEVEL_LOW):
-    //                 generateFuelLowLevel(s);
-    //                 break;
-    //         }
+                case toSensorId(sensorID::FUEL_LEVEL_LOW): generateFuelLowLevel(s); break;
+            }
 
         }
 
@@ -237,11 +235,13 @@ namespace pmgHub {
 
     // };
 
-    // void sensors::generateFuelLowLevel(sensor* const s) {
+    void sensors::generateFuelLowLevel(sensor* const s) {
 
-    //     const sensor* fuelLevel = find(sensor::toSensorId(sensor::defaultSensorId::FUEL_LEVEL));
+        const sensor* fuelLevel = find(toSensorId(sensorID::FUEL_LEVEL));
 
-    //     if (fuelLevel != nullptr) {
+        if (fuelLevel != nullptr) {
+
+            
 
     //         const units::sensorValue& fuelLevelValue = fuelLevel->getValue();
     //         if (units::hasValue(fuelLevelValue)) {
@@ -249,11 +249,11 @@ namespace pmgHub {
     //             return;
     //         }
 
-    //     }
+        }
 
     //     s->setValue(0, std::monostate()); 
 
-    // };
+    };
 
     // String sensorValueToString(const units::sensorValue& value) {
 

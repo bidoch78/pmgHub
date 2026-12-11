@@ -96,16 +96,16 @@ namespace pmgHub {
 
             json::sensorsToJson(sendData["sensors"].to<JsonArray>(), _device.getServices()->getSensors());
             json::allUnitsByTypeToJson(sendData["units"].to<JsonObject>(), _device.getServices()->getSensors());
+            _ws.sendJson(sendMsg);
+            
+            sendMsg.clear();
+            sendMsg["type"] = "devices.list";
+            json::deviceRegisteredToJson(sendMsg["data"].to<JsonArray>(), _device.getServices()->getDevices());
 
-        //    const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
+            _device.getServices()->getCSManager().broadcastToWebAdmin(sendMsg);
 
         //                 //If some pairing device are waiting return them
         //                 if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
-                        
-        //                 this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
-        //                 csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-
-            _ws.sendJson(sendMsg);
 
             return { procError::None };
 

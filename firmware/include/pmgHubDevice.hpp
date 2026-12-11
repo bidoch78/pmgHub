@@ -18,7 +18,7 @@ namespace pmgHub {
             struct deviceSensorData {
                 pmg::core::unitValue lastValue;
                 std::vector<pmg::core::unitId> unitToSent;
-                deviceSensorData(pmg::core::unitValue& val, pmg::core::unitId uId): lastValue(val) {
+                deviceSensorData(const pmg::core::unitValue& val, pmg::core::unitId uId): lastValue(val) {
                     unitToSent.emplace_back(uId);
                 }
             };

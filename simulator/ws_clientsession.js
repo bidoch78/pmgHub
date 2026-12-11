@@ -96,7 +96,33 @@ class WSClientSession {
 
     deviceConnect(jsonMessage) {
 
+        //Check if the ticket is validated (tweak esp32)
+        if (!(jsonMessage.data && jsonMessage.data.ticket)) return new WSClientSession.processReturn(WSClientSession.procError.MissingTicket);
 
+        if (!this._device.services.getSessions().validateWsTicket(jsonMessage.data.ticket)) return new WSClientSession.processReturn(WSClientSession.procError.InvalidTicket);
+
+        const pairing = this._device.services.getPairing();
+        const csManager = this._device.services.getCSManager();
+        const devices = this._device.services.getDevices();
+
+        if (this._device.isWebAdmin && jsonMessage.data.admin === true) {
+                        
+            const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'units': this._device.services.getSensors().getAllUnits() };
+
+            //If some pairing device are waiting return them
+            if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
+                            
+            this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
+            csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+
+            return new WSClientSession.processReturn(WSClientSession.procError.None);
+
+        }
+        else {
+        
+        }
+        
+        return new WSClientSession.processReturn(WSClientSession.procError.InvalidCommand);
 
     }
 
@@ -106,71 +132,30 @@ class WSClientSession {
         
         if (this.checkPingPong()) return;
 
-        let err = new processReturn(procError.None);
+        let err = new WSClientSession.processReturn(WSClientSession.procError.None);
 
         console.log("WSS Message:" + this._rxtx.getType());
         console.log(this._rxtx.getData());
 
-        let boolInvalidCommand = false;
-        // const pairing = this._device.services.getPairing();
-        // const csManager = this._device.services.getCSManager();
-        // const devices = this._device.services.getDevices();
-
         if (this._rxtx.getType() == WSRxTx.dType.Json) {
 
-            let jsonDoc = { 'json': {} };
+            let message = this._rxtx.getJson();
 
-            if (!message.type) err = new processReturn(procError.InvalidData);
+            if (!message.type) err = new WSClientSession.processReturn(WSClientSession.procError.InvalidData);
 
-            if (err.code == procError.None) {
+            if (err.error == WSClientSession.procError.None) {
+  
+                switch(message.type) {
 
-            let jsonDoc = { 'json': {} };
+                    case "device.connect":
+                        err = this.deviceConnect(message);
+                        break;
 
-            switch(message.type) {
-
-                case "device.connect":
-                    
-
-
-                    break;
-
+                }
 
             }
 
-        }
-
-        //     switch(message.type) {
-
-        //         case "ping": break;
-        //         case "webadmin.init":
-                    
-        //             //Check if the ticket is validated (tweak esp32)
-        //             if (!(message.data && message.data.ticket)) {
-        //                 this._ws.close(4104, "Ticket not found");
-        //                 return;   
-        //             }
-
-        //             if (!this._device.services.getSessions().validateWsTicket(message.data.ticket)) {
-        //                 this._ws.close(4103, "Invalid ticket");
-        //                 return;
-        //             }
-
-        //             if (this._device.isWebAdmin) {
-                    
-        //                 const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
-
-        //                 //If some pairing device are waiting return them
-        //                 if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
-                        
-        //                 this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
-        //                 csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-
-        //             }
-        //             else {
-        //                 boolInvalidCommand = true;
-        //             }
-        //             break;
-
+      
         //         case "sensor.resetuservalues":
 
         //             if (this._device.isWebAdmin) {
@@ -401,7 +386,7 @@ class WSClientSession {
 
         }
         
-        if (err.code != processReturn.None) this._ws.close(err.code, err.message);
+        if (err.error != WSClientSession.procError.None) this._ws.close(err.error, err.message);
 
     }
 

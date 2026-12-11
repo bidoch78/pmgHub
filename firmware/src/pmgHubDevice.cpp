@@ -28,37 +28,4 @@ namespace pmgHub {
     bool device::isConnected() { return _connected; };
     void device::setConnected(bool conn) { _connected = conn; }
 
-    /////////////////////
-    /////////////////////
-
-    void device::sensorsToJson(JsonArray& sensorArray, const std::vector<uint32_t>& sensorIds, bool withAllUnits) {
-
-        _services->getSensors().forEach([&](sensorId id, const sensor& s) {
-            
-            JsonObject JSensorData = sensorArray.add<JsonObject>();
-            
-            const units::unitData sensorUnit = s.getUnit();
-
-            JsonObject JSensor = JSensorData["sensor"].to<JsonObject>();
-            JSensor["id"] = s.getId();
-            JSensor["category"] = s.getCategory();
-            JSensor["name"] = s.getName();
-            JSensor["type"] = sensorUnit.type;
-            JSensor["rate"] = s.getSampleRate();
-        
-            if (!withAllUnits) {
-
-                JsonObject JUnit = JSensorData["unit"].to<JsonObject>();
-                JUnit["type"] = sensorUnit.type;
-                JUnit["id"] = sensorUnit.id;
-                JUnit["name"] = sensorUnit.unitName;
-                JUnit["decimal"] = sensorUnit.decimals;
-                JUnit["default"] = true; // the unit assigned to sensor is default one
-
-            }
-
-        });
-
-    }
-
 }

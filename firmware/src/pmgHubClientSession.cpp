@@ -2,6 +2,7 @@
 #include <pmgHubConfigLog.h>
 #include <pmgLog.hpp>
 #include <pmgHubServices.hpp>
+#include <pmgHubJson.hpp>
 
 namespace pmgHub {
 
@@ -76,7 +77,7 @@ namespace pmgHub {
         bool admin = data["admin"] | false;
         token_t ticket = data["ticket"] | "";
 
-        if (admin) {
+        if (_device.isWebAdmin() && admin) {
 
             LOG_NETWORK(pmg::core::Log::WEBSOCKET, "connect admin with ticket %s", ticket.c_str());
 
@@ -92,19 +93,9 @@ namespace pmgHub {
             sendMsg["type"] = "initialize";
 
             JsonObject sendData = sendMsg["data"].to<JsonObject>();
-            JsonArray sendSensors = sendData["sensors"].to<JsonArray>();
-            _device.sensorsToJson(sendSensors);
 
-            JsonArray sendUnits = sendData["units"].to<JsonArray>();
-
-            _ws.sendJson(sendMsg);
-
-            return { procError::None };
-
-        }
-        else {
-
-
+            json::sensorsToJson(sendData["sensors"].to<JsonArray>(), _device.getServices()->getSensors());
+            json::allUnitsByTypeToJson(sendData["units"].to<JsonObject>(), _device.getServices()->getSensors());
 
         //    const initData = { 'init': true, 'sensors': this._device.services.getSensors().get(), 'devices': devices.getDevices(true), 'units': this._device.services.getSensors().getAllUnits() };
 
@@ -113,6 +104,13 @@ namespace pmgHub {
                         
         //                 this._rxtx.sendJson(this._ws, { type: "initialize", data: initData });
         //                 csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+
+            _ws.sendJson(sendMsg);
+
+            return { procError::None };
+
+        }
+        else {
 
 
         }

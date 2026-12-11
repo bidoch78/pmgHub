@@ -89,6 +89,8 @@ namespace pmgHub {
 
     }
 
+    const units& sensors::getUnits() const { return _units; }    
+
     sensor* sensors::find(sensorId sid) {
         auto it = _sensors.find(sid);
         if (it == _sensors.end()) return nullptr;

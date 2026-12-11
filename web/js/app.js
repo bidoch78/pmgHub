@@ -659,10 +659,9 @@ async function connectWebSocket(onStatus) {
 
             //     break;
 
-            // case "devices.list":
-
-            //     refreshDevices(message.data);
-            //     break;
+            case "devices.list":
+                refreshDevices(message.data);
+                break;
 
         }
 

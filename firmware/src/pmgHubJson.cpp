@@ -1,0 +1,55 @@
+#include <pmgHubJson.hpp>
+#include <pmgHubSensors.hpp>
+#include <pmgUnits.hpp>
+
+namespace pmgHub::json {
+
+    void unitToJson(JsonObject obj, const units::unitData& unit, bool isdefault) {
+
+        obj["type"] = unit.type;
+        obj["id"] = unit.id;
+        obj["name"] = unit.unitName;
+        obj["decimal"] = unit.decimals;
+        obj["default"] = isdefault;
+                
+    }
+
+    void allUnitsByTypeToJson(JsonObject obj, const sensors& sensors) {
+
+        sensors.getUnits().forEach([&](unitId id, const units::unitData& unitD) {
+
+            std::string typeStr = std::to_string(unitD.type);
+            JsonArray array = obj[typeStr].is<JsonArray>() ? obj[typeStr].as<JsonArray>() : obj[typeStr].to<JsonArray>();
+
+            unitToJson(array.add<JsonObject>(), unitD, false);
+
+        });
+
+    }
+
+    void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds, bool withAllUnits) {
+
+        sensors.forEach([&](sensorId id, const sensor& s) {
+            
+            JsonObject JSensorData = sensorArray.add<JsonObject>();
+            
+            const units::unitData sensorUnit = s.getUnit();
+
+            JsonObject JSensor = JSensorData["sensor"].to<JsonObject>();
+            JSensor["id"] = s.getId();
+            JSensor["category"] = s.getCategory();
+            JSensor["name"] = s.getName();
+            JSensor["type"] = sensorUnit.type;
+            JSensor["rate"] = s.getSampleRate();
+        
+            if (!withAllUnits) {
+
+                unitToJson(JSensorData["unit"].to<JsonObject>(), sensorUnit, true);
+
+            }
+
+        });        
+
+    }
+
+}

@@ -61,6 +61,11 @@ namespace pmgHub {
             void update();
             virtual void retrieveSensors(const std::vector<sensor*>& sensors) = 0;
             
+            const units& getUnits() const;
+
+            //void unitToJson(JsonObject& obj, units::unitData& udata, bool isdefault = false);
+            //void unitsToJson(JsonArray& sensorArray, const std::vector<uint32_t>& sensorIds = {}, bool withAllUnits = false);
+
             /////////////////////////////
             /////////////////////////////
 

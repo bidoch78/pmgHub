@@ -164,78 +164,78 @@ namespace pmgHub {
 
     void sensors::generateTransGearSel(sensor* const s) {
 
-    //     int32_t gear = -1;
+        int32_t gear = -1;
 
-    //     const bool na = getSensorValue<bool>(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_NA), false);
-    //     const bool rv = getSensorValue<bool>(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_R), false);
+        const bool na = getSensorValue<bool>(toSensorId(sensorID::TRANS_GEARSEL_NA), false);
+        const bool rv = getSensorValue<bool>(toSensorId(sensorID::TRANS_GEARSEL_R), false);
 
-    //     if (na) {
-    //         gear = 0;
-    //     }
-    //     else if (rv) {
-    //         gear = 1;
-    //     }
-    //     else {
+        if (na) {
+            gear = 0;
+        }
+        else if (rv) {
+            gear = 1;
+        }
+        else {
 
-    //         const bool solA = getSensorValue<bool>(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_A), false);
-    //         const bool solB = getSensorValue<bool>(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_B), false);
+            const bool solA = getSensorValue<bool>(toSensorId(sensorID::TRANS_SOL_A), false);
+            const bool solB = getSensorValue<bool>(toSensorId(sensorID::TRANS_SOL_B), false);
 
-    //         if (solA && solB) {
-    //             gear = 1;
-    //         }
-    //         else if (!solA && solB) {
-    //             gear = 2;
-    //         }
-    //         else if (!solA && !solB) {
-    //             gear = 3;
-    //         }
-    //         else if (solA && !solB) {
+            if (solA && solB) {
+                gear = 1;
+            }
+            else if (!solA && solB) {
+                gear = 2;
+            }
+            else if (!solA && !solB) {
+                gear = 3;
+            }
+            else if (solA && !solB) {
                 
-    //             const bool solLC = getSensorValue<bool>(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_LC), false);
-    //             gear = solLC ? 5 : 4;
+                const bool solLC = getSensorValue<bool>(toSensorId(sensorID::TRANS_SOL_LC), false);
+                gear = solLC ? 5 : 4;
             
-    //         }
+            }
 
-    //     }
+        }
 
-    //     s->setValue(0, gear);
+        s->setValue(0, gear);
 
     };
 
     void sensors::generateTransSelector(sensor* const s) {
 
-    //     String selectorPos = "-";
+        std::string selectorPos = "-";
 
-    //     static constexpr sensor::defaultSensorId sensorsToRead[] = {
-    //         sensor::defaultSensorId::TRANS_GEARSEL_NA,
-    //         sensor::defaultSensorId::TRANS_GEARSEL_D,
-    //         sensor::defaultSensorId::TRANS_GEARSEL_R,
-    //         sensor::defaultSensorId::TRANS_GEARSEL_1,
-    //         sensor::defaultSensorId::TRANS_GEARSEL_2
-    //     };
+        static constexpr sensorId sensorsToRead[] = {
+            toSensorId(sensorID::TRANS_GEARSEL_NA),
+            toSensorId(sensorID::TRANS_GEARSEL_D),
+            toSensorId(sensorID::TRANS_GEARSEL_R),
+            toSensorId(sensorID::TRANS_GEARSEL_1),
+            toSensorId(sensorID::TRANS_GEARSEL_2)
+        };
             
-    //     for (const auto& sensorName : sensorsToRead) {
+        for (const auto& sID : sensorsToRead) {
 
-    //         const sensor* gearSensor = find(sensor::toSensorId(sensorName));
-    //         if (gearSensor == nullptr) continue;
+            const sensor* gearSensor = find(sID);
+            if (gearSensor == nullptr) continue;
 
-    //         const units::sensorValue& sValue = gearSensor->getValue();
-    //         if (!units::hasValue(sValue)) continue;
+            const unitValue& gearValue = gearSensor->getValue();
+            if (!units::hasValue(gearValue)) continue;
 
-    //         if (units::getValue<bool>(sValue, false) == true) {
-    //             switch(sensorName) {
-    //                 case sensor::defaultSensorId::TRANS_GEARSEL_NA: selectorPos = "NA"; break;
-    //                 case sensor::defaultSensorId::TRANS_GEARSEL_D: selectorPos = "D"; break;
-    //                 case sensor::defaultSensorId::TRANS_GEARSEL_R: selectorPos = "R"; break;
-    //                 case sensor::defaultSensorId::TRANS_GEARSEL_1: selectorPos = "1"; break;
-    //                 case sensor::defaultSensorId::TRANS_GEARSEL_2: selectorPos = "2"; break;
-    //             }
-    //             break;
-    //         }
+            if (units::getValue<bool>(gearValue, false) == true) {
+                switch(sID) {
+                    case toSensorId(sensorID::TRANS_GEARSEL_NA): selectorPos = "NA"; break;
+                    case toSensorId(sensorID::TRANS_GEARSEL_D): selectorPos = "D"; break;
+                    case toSensorId(sensorID::TRANS_GEARSEL_R): selectorPos = "R"; break;
+                    case toSensorId(sensorID::TRANS_GEARSEL_1): selectorPos = "1"; break;
+                    case toSensorId(sensorID::TRANS_GEARSEL_2): selectorPos = "2"; break;
+                }
+                break;
+            }
 
-    //     }
+        }
 
-    //     s->setValue(0, selectorPos);
+        s->setValue(0, selectorPos);
 
     };
 

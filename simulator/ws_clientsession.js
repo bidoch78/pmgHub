@@ -11,6 +11,35 @@ const WSRxTx = require('./ws_webSocketRxTx');
 
 class WSClientSession {
 
+    static procError = Object.freeze({
+        None:                   0,
+        InternalError:          4000,
+        InvalidData:            4101,
+        MissingTicket:          4104,
+        InvalidTicket:          4105,
+        PairingNotAvailaible:   4103,
+        InvalidCommand:         4102
+    });
+
+    static getErrorMessage(error) {
+        switch (error) {
+            case this.procError.None:                 return "Success";
+            case this.procError.InvalidData:          return "Invalid data";
+            case this.procError.MissingTicket:        return "Missing ticket";
+            case this.procError.InvalidTicket:        return "Invalid ticket";
+            case this.procError.PairingNotAvailaible: return "Unauthorized";
+            case this.procError.InternalError:        return "Internal error";
+            default:                                  return "Unknown error";
+        }
+    };
+
+    static processReturn = class {
+        constructor(code) {
+            this.error = code;
+            this.message = WSClientSession.getErrorMessage(code);
+        }
+    };    
+
     constructor(device, ws) {
 
         this._ws = ws;
@@ -37,26 +66,78 @@ class WSClientSession {
         return this._device.connected && (this._ws && this._ws.readyState === WebSocket.OPEN);
     }
 
+    checkPingPong() {
+
+        if (this._rxtx.getType() == WSRxTx.dType.Json) {
+
+            const message = this._rxtx.getJson();
+            if (message.type == "ping") {
+                this._rxtx.sendJson(this._ws, { type: "pong" });
+                return true;
+            }
+
+        }
+        else if (this._rxtx.getType() == WSRxTx.dType.Text) {
+
+            if (message == "ping") {
+                this._rxtx.sendTxt(this._ws, "pong");
+                return true;
+            }
+            else if (message == "S:ping") {
+                this._rxtx.sendTxt(this._ws, "S:pong");
+                return true;
+            }
+
+        }
+
+        return false;
+
+    }
+
+    deviceConnect(jsonMessage) {
+
+
+
+    }
+
     onMessage(rawMessage, isbinary) {
 
-        // this._rxtx.readData(rawMessage, isbinary);
+        this._rxtx.readData(rawMessage, isbinary);
+        
+        if (this.checkPingPong()) return;
 
-        // console.log("WSS Message:" + this._rxtx.getType());
-        // console.log(this._rxtx.getData());
+        let err = new processReturn(procError.None);
 
-        // let boolInvalidCommand = false;
+        console.log("WSS Message:" + this._rxtx.getType());
+        console.log(this._rxtx.getData());
+
+        let boolInvalidCommand = false;
         // const pairing = this._device.services.getPairing();
         // const csManager = this._device.services.getCSManager();
         // const devices = this._device.services.getDevices();
 
-        // if (this._rxtx.getType() == WSRxTx.dType.Json) {
+        if (this._rxtx.getType() == WSRxTx.dType.Json) {
 
-        //     const message = this._rxtx.getJson();
+            let jsonDoc = { 'json': {} };
 
-        //     if (!message.type) {
-        //         this._ws.close(4101, "Invalid message type");
-        //         return;
-        //     }
+            if (!message.type) err = new processReturn(procError.InvalidData);
+
+            if (err.code == procError.None) {
+
+            let jsonDoc = { 'json': {} };
+
+            switch(message.type) {
+
+                case "device.connect":
+                    
+
+
+                    break;
+
+
+            }
+
+        }
 
         //     switch(message.type) {
 
@@ -318,11 +399,9 @@ class WSClientSession {
         // }
         // else if (this._rxtx.getType() == WSRxTx.dType.Text) {
 
-
-
-        // }
+        }
         
-        // if (boolInvalidCommand) this._ws.close(4102, "Invalid Command");
+        if (err.code != processReturn.None) this._ws.close(err.code, err.message);
 
     }
 

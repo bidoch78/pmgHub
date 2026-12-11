@@ -119,6 +119,7 @@ bool webServer::isWebFile(const std::string& uri) {
 void webServer::initialize() {
 
     //WIFI
+    WiFi.setSleep(false);
     WiFi.onEvent([this](WiFiEvent_t event, WiFiEventInfo_t info) { this->onWiFiEvent(event, info); });
     WiFi.mode(pmgHub::config::WIFI_MODE);
 

@@ -95,6 +95,8 @@ namespace pmgHub {
             JsonArray sendSensors = sendData["sensors"].to<JsonArray>();
             _device.sensorsToJson(sendSensors);
 
+            JsonArray sendUnits = sendData["units"].to<JsonArray>();
+
             _ws.sendJson(sendMsg);
 
             return { procError::None };

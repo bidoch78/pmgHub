@@ -1,4 +1,6 @@
 #include <pmgHubSensors.hpp>
+#include <pmgSensor.hpp>
+#include <pmgUnits.hpp>
 #include <pmgUtils.hpp>
 
 namespace pmgHub {
@@ -143,22 +145,24 @@ namespace pmgHub {
         for (sensor* const s : virtuals) {
             
             switch(s->getId()) {
-    //             case sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL):
-    //                 generateTransGearSel(s);
-    //                 break;
-    //             case sensor::toSensorId(sensor::defaultSensorId::TRANS_SELECTOR):
-    //                 generateTransSelector(s);
-    //                 break;
-                case toSensorId(sensorID::FUEL_LEVEL_LOW): generateFuelLowLevel(s); break;
+                case toSensorId(sensorID::TRANS_GEARSEL):
+                    generateTransGearSel(s);
+                    break;
+                case toSensorId(sensorID::TRANS_SELECTOR):
+                    generateTransSelector(s);
+                    break;
+                case toSensorId(sensorID::FUEL_LEVEL_LOW): 
+                    generateFuelLowLevel(s); 
+                    break;
             }
 
         }
 
         if (updateSrate) _lastUpdate = now;
 
-    };
+    }
 
-    // void sensors::generateTransGearSel(sensor* const s) {
+    void sensors::generateTransGearSel(sensor* const s) {
 
     //     int32_t gear = -1;
 
@@ -196,9 +200,9 @@ namespace pmgHub {
 
     //     s->setValue(0, gear);
 
-    // };
+    };
 
-    // void sensors::generateTransSelector(sensor* const s) {
+    void sensors::generateTransSelector(sensor* const s) {
 
     //     String selectorPos = "-";
 
@@ -233,45 +237,25 @@ namespace pmgHub {
 
     //     s->setValue(0, selectorPos);
 
-    // };
+    };
 
     void sensors::generateFuelLowLevel(sensor* const s) {
 
-        const sensor* fuelLevel = find(toSensorId(sensorID::FUEL_LEVEL));
+        const sensor* fuelLevelSensor = find(toSensorId(sensorID::FUEL_LEVEL));
 
-        if (fuelLevel != nullptr) {
+        if (fuelLevelSensor != nullptr) {
 
+            const unitValue& fuelLevel = fuelLevelSensor->getValue();
             
+            bool lowLevel = false;
+            if (units::hasValue(fuelLevel)) {
+                lowLevel = units::getValue<int32_t>(fuelLevel, 100) <= 10;
+            }
 
-    //         const units::sensorValue& fuelLevelValue = fuelLevel->getValue();
-    //         if (units::hasValue(fuelLevelValue)) {
-    //             s->setValue(0, units::getValue<int32_t>(fuelLevelValue, 100) <= 10);
-    //             return;
-    //         }
+            s->setValue(0, lowLevel); 
 
         }
 
-    //     s->setValue(0, std::monostate()); 
-
-    };
-
-    // String sensorValueToString(const units::sensorValue& value) {
-
-    //     return std::visit([](const auto& v) -> String {
-            
-    //         using T = std::decay_t<decltype(v)>;
-
-    //         if constexpr (std::is_same_v<T, std::monostate>)
-    //             return "";
-
-    //         else if constexpr (std::is_same_v<T, bool>)
-    //             return v ? "true" : "false";
-
-    //         else
-    //             return String(v);
-
-    //     }, value);
-
-    // };
+    }
 
 }

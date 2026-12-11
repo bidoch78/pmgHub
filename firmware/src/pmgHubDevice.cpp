@@ -13,6 +13,10 @@ namespace pmgHub {
         _uid = CryptoManager::generateUID();
     }
 
+    device::~device() {
+        LOG_SYSTEM(Log::CONSTRnDESTR, "Destructor(device) %s", _uid.c_str());        
+    }
+
     const dUID_t& device::getUID() const { return _uid; }
 
     void device::setMAC(const std::string mac) { 

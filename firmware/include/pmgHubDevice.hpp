@@ -30,7 +30,7 @@ namespace pmgHub {
             device();
             device(token_t token);
 
-            ~device() = default;
+            ~device();
 
             const dUID_t& getUID() const;
             const std::string& getMAC() const; 

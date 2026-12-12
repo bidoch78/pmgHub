@@ -79,7 +79,7 @@ namespace pmgHub::json {
             obj["voltage"] = sValue.voltage;
             obj["rate"] = sValue.rate;
 
-            JsonObject objValue = obj["values"].to<JsonObject>();
+            JsonObject objValue = obj["value"].to<JsonObject>();
             for(const auto& [unitId, unitValue] : sValue.values ) {
                 
                 std::visit([&](const auto& value) {

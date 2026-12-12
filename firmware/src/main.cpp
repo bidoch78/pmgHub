@@ -70,4 +70,7 @@ void loop()
     //read sensors
     mySensors.update();
 
+    //Sent sensor values
+    myCSManager.sendSensorValues();
+
 }

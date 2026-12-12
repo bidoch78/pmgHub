@@ -1,5 +1,6 @@
 #include <pmgHubDevices.hpp>
 #include <pmgHubDevice.hpp>
+#include <pmgUtils.hpp>
 
 namespace pmgHub {
 

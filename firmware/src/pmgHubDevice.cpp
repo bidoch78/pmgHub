@@ -1,6 +1,7 @@
 #include <pmgHubDevice.hpp>
 #include <pmgUtils.hpp>
 #include <pmgHubServices.hpp>
+#include <pmgUnits.hpp>
 
 namespace pmgHub {
 
@@ -56,6 +57,29 @@ namespace pmgHub {
     void device::stopListenSensors() {
         _listenSensors = false;
         _sensors.clear();
+    }
+
+    std::vector<pmg::core::sensor::sensorData> device::sensorsValueToSend() {
+
+        std::vector<pmg::core::sensor::sensorData> toSend;
+
+        const sensors& Sensors = _services->getSensors();
+        const units& Units = _services->getSensors().getUnits();
+
+        for(auto& [sId, dSensor] : _sensors ) {
+
+            const sensor* Sensor = Sensors.find(sId);
+            if (Sensor == nullptr) continue;
+
+            const unitValue& value = Sensor->getValue();
+            if (units::hasValue(dSensor.lastValue) && (dSensor.lastValue == value)) continue;
+
+            toSend.emplace_back(Sensor->getSensorData(Units, dSensor.unitToSent));
+
+        }
+
+        return toSend;
+
     }
 
 }

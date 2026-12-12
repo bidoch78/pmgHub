@@ -41,11 +41,14 @@ namespace pmgHub {
             };
 
             std::map<dUID_t, cSocketData> _cSockets;
-
+            uint32_t _lastExecSendSensorValuesMs = 0;
+            
             cSocketData* getBySocketFDLocked(int socketfd);
             bool removeLocked(const dUID_t& clientUID);
 
         public:
+
+            inline static uint32_t execSendSensorValuesMs = 50;
 
             wsClientSessionManager(uint32_t pingInterval, uint32_t pongTimeout, uint32_t checkInterval, uint32_t authenticationTimeout);
             
@@ -58,10 +61,12 @@ namespace pmgHub {
             
             void checkHeartbeat();
 
-            wsClientSession* getById(const dUID_t& clientUID);
+            wsClientSession* find(const dUID_t& clientUID);
+            wsClientSession* find(const device& dev);
 
             void broadcastToWebAdmin(const JsonDocument& message);
             void sendToDevice(const dUID_t& clientUID, const JsonDocument& message);
+            void sendSensorValues();
 
             uint32_t countSessions();
 

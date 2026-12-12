@@ -58,6 +58,8 @@ namespace pmgHub {
             //void startListenSensors(const std::vector<sensorId>& sensors);
             void stopListenSensors();
 
+            std::vector<pmg::core::sensor::sensorData> sensorsValueToSend();
+
     };
 
 }

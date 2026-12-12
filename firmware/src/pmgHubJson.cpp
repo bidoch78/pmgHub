@@ -2,6 +2,8 @@
 #include <pmgHubSensors.hpp>
 #include <pmgUnits.hpp>
 #include <pmgHubDevices.hpp>
+#include <variant>
+#include <type_traits>
 
 namespace pmgHub::json {
 
@@ -66,6 +68,32 @@ namespace pmgHub::json {
             JDevice["uID"] = d.getUID();
 
         });
+
+    }
+
+    void sensorsDataToJson(JsonObject data, const std::vector<pmg::core::sensor::sensorData>& sdata) {
+
+        for(auto& sValue : sdata ) {
+
+            JsonObject obj = data[std::to_string(sValue.id)].to<JsonObject>();
+            obj["voltage"] = sValue.voltage;
+            obj["rate"] = sValue.rate;
+
+            JsonObject objValue = obj["values"].to<JsonObject>();
+            for(const auto& [unitId, unitValue] : sValue.values ) {
+                
+                std::visit([&](const auto& value) {
+                    using T = std::decay_t<decltype(value)>;
+                    if constexpr (std::is_same_v<T, std::monostate>) {
+                        objValue[std::to_string(unitId)] = nullptr;
+                    } else {
+                        objValue[std::to_string(unitId)] = value;
+                    }
+                }, unitValue);
+
+            }
+
+        }
 
     }
 

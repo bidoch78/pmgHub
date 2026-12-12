@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ArduinoJson.h>
+#include <pmgSensor.hpp>
 
 namespace pmgHub {
 
@@ -16,6 +17,8 @@ namespace pmgHub {
 
         void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds = {}, bool withAllUnits = false);
         void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices);
+
+        void sensorsDataToJson(JsonObject data, const std::vector<pmg::core::sensor::sensorData>& sdata);
 
     }
 

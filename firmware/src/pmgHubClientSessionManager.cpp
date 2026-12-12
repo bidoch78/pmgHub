@@ -1,6 +1,7 @@
 #include <pmgHubClientSessionManager.hpp>
 #include <pmgLog.hpp>
 #include <pmgHubServices.hpp>
+#include <pmgHubJson.hpp>
 #include <cstdlib>
 
 namespace pmgHub {
@@ -219,7 +220,7 @@ namespace pmgHub {
 
     }
 
-    wsClientSession* wsClientSessionManager::getById(const dUID_t& clientUID) {
+    wsClientSession* wsClientSessionManager::find(const dUID_t& clientUID) {
 
         const LockGuard lock(_mutex);
         if (!lock.locked()) {
@@ -228,6 +229,20 @@ namespace pmgHub {
         }
 
         auto it = _cSockets.find(clientUID);
+        if (it == _cSockets.end()) return nullptr;
+        return &it->second.clientSession;  
+
+    }
+
+    wsClientSession* wsClientSessionManager::find(const device& dev) {
+
+        const LockGuard lock(_mutex);
+        if (!lock.locked()) {
+            LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+            return nullptr;
+        }
+
+        auto it = _cSockets.find(dev.getUID());
         if (it == _cSockets.end()) return nullptr;
         return &it->second.clientSession;  
 
@@ -242,6 +257,18 @@ namespace pmgHub {
         return nullptr;    
 
     }
+
+    uint32_t wsClientSessionManager::countSessions() {
+        const LockGuard lock(_mutex);
+        if (!lock.locked()) {
+            LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
+            return 0;
+        }
+        return _cSockets.size();
+    }
+
+    //////////////////////////
+    //////////////////////////
 
     void wsClientSessionManager::broadcastToWebAdmin(const JsonDocument& message) {
 
@@ -261,13 +288,35 @@ namespace pmgHub {
 
     }
 
-    uint32_t wsClientSessionManager::countSessions() {
-        const LockGuard lock(_mutex);
-        if (!lock.locked()) {
-            LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
-            return 0;
+    void wsClientSessionManager::sendSensorValues() {
+
+        //Avoid to call with high frequency
+        uint32_t now = pmg::util::time::millis();
+        if (now - _lastExecSendSensorValuesMs < wsClientSessionManager::execSendSensorValuesMs) return;
+        _lastExecSendSensorValuesMs = now;
+
+        JsonDocument sendMsg;
+        sendMsg["type"] = "sensors.value";
+        JsonObject sendData = sendMsg["data"].to<JsonObject>();
+
+        for (auto& [uid, data] : _cSockets) {
+            
+            device& dv = data.clientSession.getDevice();
+            if (!(dv.isConnected() && data.clientSession.isAuthenticated())) return;
+        
+            const std::vector<pmg::core::sensor::sensorData>& valuesToSend = dv.sensorsValueToSend();
+            if (valuesToSend.empty()) continue;
+
+            webSocket& ws = data.clientSession.getWebSocket();
+            if (!ws.isConnected()) return;
+
+            //Send data
+            sendData.clear();
+            pmgHub::json::sensorsDataToJson(sendData, valuesToSend);
+            ws.sendJson(sendMsg);
+
         }
-        return _cSockets.size();
+
     }
 
 }

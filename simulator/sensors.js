@@ -102,7 +102,7 @@ class Sensors {
 
     }
 
-    getAllUnits() {
+    getAllUnits(adddatatype = false) {
 
         const allUnits = {};
 
@@ -111,7 +111,14 @@ class Sensors {
             if (!allUnits[info.type]) allUnits[info.type] = this.getUnits(info.type, (item.unit ? item.unit.id : null) );
         }
 
-        return allUnits;
+        const returnList = [];
+        for(const key in allUnits) {
+            const retData = { 'type': key, 'units': allUnits[key] };
+            if (adddatatype) retData["_t"] = "u";
+            returnList.push(retData);
+        }
+
+        return returnList;
 
     }
 
@@ -172,10 +179,10 @@ class Sensors {
         for (const item of this._sensors) {
             if (!ids || ids.includes(item.info.id)) {
                 if (withAllUnits) {
-                    retSensors.push({ sensor: item.info, units: this.getUnits(item.info.type, item.unit ? item.unit.id : null) } );
+                    retSensors.push({ _t: "s", sensor: item.info, units: this.getUnits(item.info.type, item.unit ? item.unit.id : null) } );
                 }
                 else {
-                    retSensors.push({ sensor: item.info, unit: item.unit } );
+                    retSensors.push({ _t: "s", sensor: item.info, unit: item.unit } );
                 }
             }
         }
@@ -294,8 +301,6 @@ class Sensors {
         // Virtual sensors
         let sensorsData = null;
         for (const item of virtuals) {
-
-            console.log(item.info.id);
 
             let sensorsToRead = null;
 

@@ -30,62 +30,85 @@ function getCookie(name, defaultV = null) {
     return defaultV;
 }
 
-function displaySensors(data, read = false) {
+//////////////////////////////////////////////////////
+//
+// SENSORS & UNITS - START
 
-    if (!data || !Array.isArray(data)) return;
+function initSensorsUnits(data) {
 
-    const receivedIds = new Set();
-    const activeCategories = new Set();
+    if (!data) return;
 
-    for (const sensordata of data) {
+    if (data.start === true) {
 
-        const sensor = sensordata.sensor;
+        sensorCards.clear();
+        sensorCategoryGroups.clear();
+        sensorGroups.innerHTML = "";
+        sensorUnitsContainer.innerHTML = "";
 
-        //if (!sensor || typeof sensor.id !== "string" || !sensor.id) continue;
-        if (!sensor) continue;
+    }
 
-        receivedIds.add(sensor.id);
+    if (!data.items) return;
 
-        // const category = typeof sensor.category === "string" && sensor.category.trim()
-        //     ? sensor.category.trim().toUpperCase()
-        //     : "UNCATEGORIZED";
+    for(const item of data.items) {
 
-        const category = sensor.category;
-        activeCategories.add(category);
-
-        let group = sensorCategoryGroups.get(category);
-        if (!group) {
-            group = createSensorCategory(category);
-            sensorCategoryGroups.set(category, group);
-            sensorGroups.append(group.element);
+        if(item["_t"] == "s") {
+            addSensor(item);
         }
-
-        let card = sensorCards.get(sensor.id.toString());
-        if (!card) {
-            card = createSensorCard(sensor.id);
-            sensorCards.set(sensor.id.toString(), card);
-        }
-        updateSensorCard(card, sensor, sensordata.unit);
-
-        if (card.element.parentElement !== group.grid) {
-            group.grid.append(card.element);
+        else if (item["_t"] == "u") {
+            addUnit(item);
         }
 
     }
 
-    for (const [category, group] of sensorCategoryGroups) {
-        group.element.hidden = !activeCategories.has(category) || group.grid.childElementCount === 0;
+    if (data.end === true) {
+
+        //Add reset button (userdata)
+        const resetUserDataButton = document.createElement("button");
+        resetUserDataButton.textContent = "Reset User Data";
+        resetUserDataButton.id = "resetUserData";
+        resetUserDataButton.addEventListener("click", async () => {
+            sendWSJsonCommand(wsCom, "sensor.resetuservalues", {});
+        });
+
+        sensorUnitsContainer.append(resetUserDataButton);
+
+        sensorGroups.querySelector(".empty-state")?.remove();
+        if (!sensorCards.size) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "empty-state";
+            emptyState.textContent = "No sensors are configured on this hub.";
+            sensorGroups.append(emptyState);
+        }
+
+        if (sensorCards.size) sendWSJsonCommand(wsCom, "sensors.read", "start");
+
     }
 
-    sensorGroups.querySelector(".empty-state")?.remove();
-    if (receivedIds.size === 0 && !sensorGroups.querySelector(".empty-state")) {
-        const emptyState = document.createElement("p");
-        emptyState.className = "empty-state";
-        emptyState.textContent = "No sensors are configured on this hub.";
-        sensorGroups.append(emptyState);
+}
+
+function addSensor(item) {
+
+    const sensor = item.sensor;
+    if (!sensor) return;
+
+    const category = sensor.category;
+
+    let group = sensorCategoryGroups.get(category);
+
+    if (!group) {
+        group = createSensorCategory(category);
+        sensorCategoryGroups.set(category, group);
+        sensorGroups.append(group.element);
     }
 
-    if (read) sendWSJsonCommand(wsCom, "sensors.read", "start");
+    let card = sensorCards.get(sensor.id.toString());
+    if (!card) {
+        card = createSensorCard(sensor.id);
+        sensorCards.set(sensor.id.toString(), card);
+    }
+    updateSensorCard(card, sensor, item.unit);    
+
+    if (card.element.parentElement !== group.grid) group.grid.append(card.element);
 
 }
 
@@ -104,6 +127,39 @@ function createSensorCategory(category) {
     section.append(heading, grid);
 
     return { element: section, grid };
+
+}
+
+function updateSensorCard(card, sensor, unit) {
+
+    const { element } = card;
+    const setText = (selector, text) => {
+        const target = element.querySelector(selector);
+        if (target.textContent !== text) target.textContent = text;
+    };
+
+    //Update unit
+    card.element.dataset.unitType = unit.type;
+    card.element.dataset.unitId = unit.id;
+
+    setText(".sensor-name", typeof sensor.name === "string" && sensor.name ? sensor.name : sensor.id);
+    setText(".sensor-id", sensor.id);
+
+    setText(".sensor-value", "--");
+    setText(".sensor-unit", typeof unit.name === "string" ? unit.name : "");
+    setText(".sensor-voltage", "--V");
+
+//     const hasError = sensor.error === true;
+//     const hasAlarm = sensor.alarm === true;
+//     element.classList.toggle("has-error", hasError);
+//     element.classList.toggle("has-alarm", hasAlarm);
+//     element.querySelector(".sensor-error").hidden = !hasError;
+//     element.querySelector(".sensor-alarm").hidden = !hasAlarm;
+
+    element.classList.toggle("has-error", false);
+    element.classList.toggle("has-alarm", false);
+    element.querySelector(".sensor-error").hidden = true;
+    element.querySelector(".sensor-alarm").hidden = true;
 
 }
 
@@ -154,39 +210,6 @@ function createSensorCard(id) {
     return { element };
 }
 
-function updateSensorCard(card, sensor, unit) {
-
-    const { element } = card;
-    const setText = (selector, text) => {
-        const target = element.querySelector(selector);
-        if (target.textContent !== text) target.textContent = text;
-    };
-
-    //Update unit
-    card.element.dataset.unitType = unit.type;
-    card.element.dataset.unitId = unit.id;
-
-    setText(".sensor-name", typeof sensor.name === "string" && sensor.name ? sensor.name : sensor.id);
-    setText(".sensor-id", sensor.id);
-
-    setText(".sensor-value", "--");
-    setText(".sensor-unit", typeof unit.name === "string" ? unit.name : "");
-    setText(".sensor-voltage", "--V");
-
-//     const hasError = sensor.error === true;
-//     const hasAlarm = sensor.alarm === true;
-//     element.classList.toggle("has-error", hasError);
-//     element.classList.toggle("has-alarm", hasAlarm);
-//     element.querySelector(".sensor-error").hidden = !hasError;
-//     element.querySelector(".sensor-alarm").hidden = !hasAlarm;
-
-    element.classList.toggle("has-error", false);
-    element.classList.toggle("has-alarm", false);
-    element.querySelector(".sensor-error").hidden = true;
-    element.querySelector(".sensor-alarm").hidden = true;
-
-}
-
 function updateSensorsValue(data) {
     
     if (!data || typeof data !== "object") return;
@@ -213,6 +236,66 @@ function updateSensorsValue(data) {
     }
     
 }
+
+/////
+
+function addUnit(item) {
+
+    const units = item["units"];
+    const unitType = item["type"];
+
+    if (units.length < 2) return;
+
+    const labelUnit = document.createElement("label");
+    labelUnit.htmlFor = `unit-${unitType}`; 
+    labelUnit.textContent = units[0].typename;
+
+    const selectUnit = document.createElement("select");
+    selectUnit.className = "select-sensor-unit";
+    selectUnit.id = `unit-${unitType}`;
+            
+    for(const unit of units) {
+
+        const optionUnit = document.createElement("option");
+        optionUnit.value = unit.id;
+        optionUnit.textContent = unit.name;
+        selectUnit.append(optionUnit);
+
+    }
+
+    selectUnit.addEventListener("change", async () => {
+
+        const data = {};
+        data[`type.${unitType}`] = selectUnit.value;
+
+        sendWSJsonCommand(wsCom, "sensors.setunit", data);
+
+        // update all current sensors card
+        // for(const unit of units) {
+        //     if (unit.id == selectUnit.value) {
+        //         updateUnitSensors(unit);
+        //         break;
+        //     }
+        // }
+
+    });
+
+    const unitContainer = document.createElement("div");
+    unitContainer.id = `container-${unitType}`; 
+
+    unitContainer.append(labelUnit, selectUnit);
+
+    sensorUnitsContainer.append(unitContainer);
+        
+}
+
+// SENSORS & UNITS - END
+//
+//////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////
+//
+// DEVICES - START
 
 function refreshDevices(devices) {
 
@@ -482,6 +565,10 @@ function refreshPairingWindow(isopen = false, remaingMs = 60000) {
 
 }
 
+// DEVICES - END
+//
+//////////////////////////////////////////////////////
+
 function updateUnitSensors(unit) {
 
     const cards = sensorGroups.querySelectorAll(`[data-unit-type="${unit.type}"]`);
@@ -497,74 +584,6 @@ function updateUnitSensors(unit) {
 
 }
 
-function createSensorsUnit(unitdata) {
-
-    if (!unitdata) return;
-
-    if (sensorUnitsContainer.children.length) return;
-
-    for(const unitType in unitdata) {
-
-        const units = unitdata[unitType];
-
-        if (units.length > 1) {
-
-            const labelUnit = document.createElement("label");
-            labelUnit.htmlFor = `unit-${unitType}`; 
-            labelUnit.textContent = unitdata[unitType][0].typename;
-
-            const selectUnit = document.createElement("select");
-            selectUnit.className = "select-sensor-unit";
-            selectUnit.id = `unit-${unitType}`;
-            
-            for(const unit of units) {
-
-                const optionUnit = document.createElement("option");
-                optionUnit.value = unit.id;
-                optionUnit.textContent = unit.name;
-                selectUnit.append(optionUnit);
-
-            }
-
-            selectUnit.addEventListener("change", async () => {
-
-                const data = {};
-                data[`type.${unitType}`] = selectUnit.value;
-
-                sendWSJsonCommand(wsCom, "sensors.setunit", data);
-
-                // update all current sensors card
-                for(const unit of units) {
-                    if (unit.id == selectUnit.value) {
-                        updateUnitSensors(unit);
-                        break;
-                    }
-                }
-
-            });
-
-            const unitContainer = document.createElement("div");
-            unitContainer.id = `container-${unitType}`; 
-
-            unitContainer.append(labelUnit, selectUnit);
-
-            sensorUnitsContainer.append(unitContainer);
-
-        }
-
-    }
-
-    //Add reset button
-    const resetUserDataButton = document.createElement("button");
-    resetUserDataButton.textContent = "Reset User Data";
-    resetUserDataButton.id = "resetUserData";
-    resetUserDataButton.addEventListener("click", async () => {
-        sendWSJsonCommand(wsCom, "sensor.resetuservalues", {});
-    });
-
-    sensorUnitsContainer.append(resetUserDataButton);
-
-}
 
 async function initialize() {
 
@@ -616,19 +635,19 @@ async function connectWebSocket(onStatus) {
         let card = null;
         switch(message.type) {
 
-            case "initialize":
-                displaySensors(message.data.sensors, true);
-                refreshPairingRequests(message.data.pairingrequests);
-                createSensorsUnit(message.data.units);
+            // case "initialize":
+            //     displaySensors(message.data.sensors, true);
+            //     refreshPairingRequests(message.data.pairingrequests);
+            //     createSensorsUnit(message.data.units);
+            //     break;
+
+            case "init.sensorunit": 
+                initSensorsUnits(message.data);
                 break;
 
             case "ping":
                 socket.send(JSON.stringify({ 'type': "pong" }))
                 break;
-
-            // case "sensors.list":
-            //     displaySensors(message.data, true);
-            //     break;
             
             case "sensors.value":
                 updateSensorsValue(message.data);

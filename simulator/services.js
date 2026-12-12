@@ -39,7 +39,7 @@ class Services {
 
         //Remove all dependencies of this device
         //And device itself if not a persistent device
-        console.log(`---- Clean all depencies of ${uID} device`);
+        console.log(`---- Clean all dependencies of ${uID} device`);
 
         const currDevice = this._devices.getDeviceByuID(uID);
 

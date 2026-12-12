@@ -73,6 +73,8 @@ namespace pmgHub {
 
             const unitValue& value = Sensor->getValue();
             if (units::hasValue(dSensor.lastValue) && (dSensor.lastValue == value)) continue;
+            
+            dSensor.lastValue = value;
 
             toSend.emplace_back(Sensor->getSensorData(Units, dSensor.unitToSent));
 

@@ -290,16 +290,16 @@ namespace pmgHub {
 
     void wsClientSessionManager::sendSensorValues() {
 
+        //Avoid to call with high frequency
+        uint32_t now = pmg::util::time::millis();
+        if (now - _lastExecSendSensorValuesMs < wsClientSessionManager::execSendSensorValuesMs) return;
+        _lastExecSendSensorValuesMs = now;
+
         const LockGuard lock(_mutex);
         if (!lock.locked()) {
             LOG_SYSTEM(pmg::core::Log::MEMORY, "Unable to lock client session manager");
             return;
         }
-
-        //Avoid to call with high frequency
-        uint32_t now = pmg::util::time::millis();
-        if (now - _lastExecSendSensorValuesMs < wsClientSessionManager::execSendSensorValuesMs) return;
-        _lastExecSendSensorValuesMs = now;
 
         JsonDocument sendMsg;
         sendMsg["type"] = "sensors.value";

@@ -302,13 +302,13 @@ namespace pmgHub {
         for (auto& [uid, data] : _cSockets) {
             
             device& dv = data.clientSession.getDevice();
-            if (!(dv.isConnected() && data.clientSession.isAuthenticated())) return;
+            if (!(dv.isConnected() && data.clientSession.isAuthenticated())) continue;
         
             const std::vector<pmg::core::sensor::sensorData>& valuesToSend = dv.sensorsValueToSend();
             if (valuesToSend.empty()) continue;
 
             webSocket& ws = data.clientSession.getWebSocket();
-            if (!ws.isConnected()) return;
+            if (!ws.isConnected()) continue;
 
             //Send data
             sendData.clear();

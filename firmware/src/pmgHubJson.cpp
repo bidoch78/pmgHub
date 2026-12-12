@@ -76,7 +76,7 @@ namespace pmgHub::json {
         for(auto& sValue : sdata ) {
 
             JsonObject obj = data[std::to_string(sValue.id)].to<JsonObject>();
-            obj["voltage"] = sValue.voltage;
+            obj["voltage"] = units::roundValue(sValue.voltage, 2);
             obj["srate"] = sValue.rate;
 
             JsonObject objValue = obj["value"].to<JsonObject>();

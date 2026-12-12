@@ -11,83 +11,68 @@ namespace pmgHub {
         /**** ENGINE ******/
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_AIRPRESSURE), sensor(toSensorId(sensorID::ENGINE_AIRPRESSURE), sensorNames::ENGINE_AIRPRESSURE, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
+            _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_COOLANTTEMP), sensor(toSensorId(sensorID::ENGINE_COOLANTTEMP), sensorNames::ENGINE_COOLANTTEMP, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::CELSIUS)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
+            _units.getUnit(toUnitId(unitID::CELSIUS)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_WB_LEFT), sensor(toSensorId(sensorID::ENGINE_WB_LEFT), sensorNames::ENGINE_WB_LEFT, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::LAMBDA)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
+            _units.getUnit(toUnitId(unitID::LAMBDA)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_WB_RIGHT), sensor(toSensorId(sensorID::ENGINE_WB_RIGHT), sensorNames::ENGINE_WB_RIGHT, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::LAMBDA)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
+            _units.getUnit(toUnitId(unitID::LAMBDA)), static_cast<uint32_t>(sensorRate::HIGH_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::ENGINE_OIL_PRESSURE), sensor(toSensorId(sensorID::ENGINE_OIL_PRESSURE), sensorNames::ENGINE_OIL_PRESSURE, categoryNames::ENGINE, 
-                            _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
+            _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
         /**** FUEL ******/
         _sensors.emplace(toSensorId(sensorID::FUEL_PRESSURE), sensor(toSensorId(sensorID::FUEL_PRESSURE), sensorNames::FUEL_PRESSURE, categoryNames::FUEL, 
-                    _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
+            _units.getUnit(toUnitId(unitID::BAR)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
         _sensors.emplace(toSensorId(sensorID::FUEL_LEVEL), sensor(toSensorId(sensorID::FUEL_LEVEL), sensorNames::FUEL_LEVEL, categoryNames::FUEL, 
-                    _units.getUnit(toUnitId(unitID::PERCENTAGE)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
+            _units.getUnit(toUnitId(unitID::PERCENTAGE)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
 
-    //     /**** TRANSMISSION *****/    
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_OIL_TEMP),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_OIL_TEMP), "T. Oil Temperature", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::CELSIUS)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        /**** TRANSMISSION *****/    
+        _sensors.emplace(toSensorId(sensorID::TRANS_OIL_TEMP), sensor(toSensorId(sensorID::TRANS_OIL_TEMP), sensorNames::TRANS_OIL_TEMP, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::CELSIUS)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_A),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_A), "T. SolA", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        _sensors.emplace(toSensorId(sensorID::TRANS_SOL_A), sensor(toSensorId(sensorID::TRANS_SOL_A), sensorNames::TRANS_SOL_A, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_B),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_B), "T. SolB", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        _sensors.emplace(toSensorId(sensorID::TRANS_SOL_B), sensor(toSensorId(sensorID::TRANS_SOL_B), sensorNames::TRANS_SOL_B, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_LC),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_SOL_LC), "T. SolLC", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        _sensors.emplace(toSensorId(sensorID::TRANS_SOL_LC), sensor(toSensorId(sensorID::TRANS_SOL_LC), sensorNames::TRANS_SOL_LC, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_NA),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_NA), "T. Selector NA", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        _sensors.emplace(toSensorId(sensorID::TRANS_GEARSEL_NA), sensor(toSensorId(sensorID::TRANS_GEARSEL_NA), sensorNames::TRANS_GEARSEL_NA, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_1),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_1), "T. Selector 1", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        _sensors.emplace(toSensorId(sensorID::TRANS_GEARSEL_1), sensor(toSensorId(sensorID::TRANS_GEARSEL_1), sensorNames::TRANS_GEARSEL_1, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_2),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_2), "T. Selector 2", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        _sensors.emplace(toSensorId(sensorID::TRANS_GEARSEL_2), sensor(toSensorId(sensorID::TRANS_GEARSEL_2), sensorNames::TRANS_GEARSEL_2, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_D),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_D), "T. Selector D", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
+        _sensors.emplace(toSensorId(sensorID::TRANS_GEARSEL_D), sensor(toSensorId(sensorID::TRANS_GEARSEL_D), sensorNames::TRANS_GEARSEL_D, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_R),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL_R), "T. Selector R", "TRANSMISSION", 
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));
-            
+        _sensors.emplace(toSensorId(sensorID::TRANS_GEARSEL_R), sensor(toSensorId(sensorID::TRANS_GEARSEL_R), sensorNames::TRANS_GEARSEL_R, categoryNames::TRANSMISSION, 
+            _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
+
         /**** ENV ****/
         _sensors.emplace(toSensorId(sensorID::ENV_DAYNIGHT), sensor(toSensorId(sensorID::ENV_DAYNIGHT), sensorNames::ENV_DAYNIGHT, categoryNames::ENV, 
             _units.getUnit(toUnitId(unitID::SWITCH)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
-    
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::ENV_DAYNIGHT),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::ENV_DAYNIGHT), "Day/Night", "ENV",
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::SWITCH)), static_cast<uint32_t>(sensor::sensorRate::LOW_RATE)));
 
         /**** VIRTUAL SENSORS ****/
         _sensors.emplace(toSensorId(sensorID::FUEL_LEVEL_LOW), sensor(toSensorId(sensorID::FUEL_LEVEL_LOW), sensorNames::FUEL_LEVEL_LOW, categoryNames::FUEL, 
              _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL), "T. Gear", "TRANSMISSION",
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::VIRTUAL)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));  
+        _sensors.emplace(toSensorId(sensorID::TRANS_GEARSEL), sensor(toSensorId(sensorID::TRANS_GEARSEL), sensorNames::TRANS_GEARSEL, categoryNames::FUEL, 
+             _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-    //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_SELECTOR),
-    //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_SELECTOR), "T. Selector", "TRANSMISSION",
-    //         _units.getUnit(units::toUnitId(units::defaultUnitId::VIRTUAL)), static_cast<uint32_t>(sensor::sensorRate::MEDIUM_RATE)));  
+        _sensors.emplace(toSensorId(sensorID::TRANS_SELECTOR), sensor(toSensorId(sensorID::TRANS_SELECTOR), sensorNames::TRANS_SELECTOR, categoryNames::FUEL, 
+             _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
     }
 

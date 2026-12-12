@@ -79,7 +79,7 @@ namespace pmgHub {
 
         /**** VIRTUAL SENSORS ****/
         _sensors.emplace(toSensorId(sensorID::FUEL_LEVEL_LOW), sensor(toSensorId(sensorID::FUEL_LEVEL_LOW), sensorNames::FUEL_LEVEL_LOW, categoryNames::FUEL, 
-            _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
+             _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
 
     //     _sensors.emplace(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL),
     //         sensor(sensor::toSensorId(sensor::defaultSensorId::TRANS_GEARSEL), "T. Gear", "TRANSMISSION",

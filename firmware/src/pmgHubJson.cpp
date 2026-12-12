@@ -44,7 +44,7 @@ namespace pmgHub::json {
             JSensor["category"] = s.getCategory();
             JSensor["name"] = s.getName();
             JSensor["type"] = sensorUnit.type;
-            JSensor["rate"] = s.getSampleRate();
+            JSensor["srate"] = s.getSampleRate();
         
             if (!withAllUnits) {
 

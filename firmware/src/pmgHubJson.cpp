@@ -44,7 +44,7 @@ namespace pmgHub::json {
             JSensor["category"] = s.getCategory();
             JSensor["name"] = s.getName();
             JSensor["type"] = sensorUnit.type;
-            JSensor["srate"] = s.getSampleRate();
+            JSensor["rate"] = s.getSampleRate();
         
             if (!withAllUnits) {
 
@@ -77,7 +77,7 @@ namespace pmgHub::json {
 
             JsonObject obj = data[std::to_string(sValue.id)].to<JsonObject>();
             obj["voltage"] = sValue.voltage;
-            obj["rate"] = sValue.rate;
+            obj["srate"] = sValue.rate;
 
             JsonObject objValue = obj["value"].to<JsonObject>();
             for(const auto& [unitId, unitValue] : sValue.values ) {

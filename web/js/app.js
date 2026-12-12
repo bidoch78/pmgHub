@@ -60,10 +60,10 @@ function displaySensors(data, read = false) {
             sensorGroups.append(group.element);
         }
 
-        let card = sensorCards.get(sensor.id);
+        let card = sensorCards.get(sensor.id.toString());
         if (!card) {
             card = createSensorCard(sensor.id);
-            sensorCards.set(sensor.id, card);
+            sensorCards.set(sensor.id.toString(), card);
         }
         updateSensorCard(card, sensor, sensordata.unit);
 
@@ -198,7 +198,7 @@ function updateSensorsValue(data) {
 
     for (const [sensorId, sensorData] of Object.entries(data)) {
         
-        let card = sensorCards.get(sensorId);
+        let card = sensorCards.get(sensorId.toString());
         if (card) {
 
             const unitId = card.element.dataset.unitId;

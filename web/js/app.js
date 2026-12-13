@@ -302,26 +302,18 @@ function addUnit(item) {
 
 function refreshDevices(devices) {
 
-    // Remove card if needed
-    const domCards = deviceList.querySelectorAll(`.device-card[data-uid]`);
-    for (const card of domCards) {
-        const uid = card.getAttribute("data-uid");
-        let find = false;
-        for (const device of devices) {
-            if (device.uID == uid) { find = true; break; }
-        }
-        if (!find) card.remove();
+    if (devices.start) {
+        deviceList.innerHTML = "";
     }
 
-    let nbConnected = 0;
+    for (const device of devices.items) createDeviceCard(device);
 
-    for (const device of devices) {
-        if (device.connected) nbConnected++;
-        createDeviceCard(device);
+    if (devices.end) {
+        const nbDevices = deviceList.querySelectorAll(`.device-card[data-uid]`).length;
+        const nbConnected = deviceList.querySelectorAll(`.device-card[data-uid] .device-status.online`).length;
+        deviceCount.textContent = `${nbDevices} ${nbDevices === 1 ? "device" : "devices"} · ${nbConnected} connected`;
     }
-
-    deviceCount.textContent = `${devices.length} ${devices.length === 1 ? "device" : "devices"} · ${nbConnected} connected`;
-
+    
 }
 
 function createDeviceCard(device) {
@@ -637,12 +629,6 @@ async function connectWebSocket(onStatus) {
 
         let card = null;
         switch(message.type) {
-
-            // case "initialize":
-            //     displaySensors(message.data.sensors, true);
-            //     refreshPairingRequests(message.data.pairingrequests);
-            //     createSensorsUnit(message.data.units);
-            //     break;
 
             case "init.sensorunit": 
                 initSensorsUnits(message.data);

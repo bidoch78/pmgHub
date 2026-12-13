@@ -307,7 +307,8 @@ class Devices {
                     mac: device.mac,
                     connected: device.connected,
                     name: device.name,
-                    type: (device.isWebAdmin) ? "admin": "device"
+                    type: (device.isWebAdmin) ? "admin": "device",
+                    _t: "d"
             });
 
         }

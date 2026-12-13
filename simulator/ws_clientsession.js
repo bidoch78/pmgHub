@@ -142,27 +142,21 @@ class WSClientSession {
 
         if (this._device.isWebAdmin && jsonMessage.data.admin === true) {
             
-            const chunked = new WSClientSession.chunkedJsonData((data) => {
+            let chunked = new WSClientSession.chunkedJsonData((data) => {
                 this._rxtx.sendJson(this._ws, { type: "init.sensorunit", data: data });
             } );
 
             chunked.add(this._device.services.getSensors().get());
             chunked.add(this._device.services.getSensors().getAllUnits(true), true);
 
-            //const all = [ ...this._device.services.getSensors().get(), ...this._device.services.getSensors().getAllUnits(true) ];
+            chunked = new WSClientSession.chunkedJsonData((data) => {
+                csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": data });
+            } );
 
-            //console.log(all);
+            chunked.add(devices.getDevices(true), true);
 
-            // const initData = { 'sensors': this._device.services.getSensors().get(), 'units': this._device.services.getSensors().getAllUnits() };
-            // this._device.services.getSensors().get() && this._device.services.getSensors().getAllUnits()
             // //If some pairing device are waiting return them
-            // if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
-                        
-           // this.sendSensorsList(this._rxtx, this._device.services.getSensors().get());
-           // this.sendUnitsList()
-
-            // this._rxtx.sendJson(this._ws, { type: "initialize", data: {  } });
-            // csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+            // if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);                        
 
             return new WSClientSession.processReturn(WSClientSession.procError.None);
 

@@ -20,8 +20,8 @@ namespace pmgHub {
         void unitToJson(JsonObject obj, const pmg::core::units::unitData& unit, bool isdefault = false);
         void allUnitsByTypeToJson(JsonObject obj, const sensors& sensors);
 
-        void sensorToJson(JsonObject obj, const sensor& s, bool withAllUnits);
-        void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds = {}, bool withAllUnits = false);
+        void sensorToJson(JsonObject obj, const sensor& s, bool addUnit);
+        void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds = {}, bool addUnit = false);
         
         void deviceToJson(JsonObject obj, const device& d);
         void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices);

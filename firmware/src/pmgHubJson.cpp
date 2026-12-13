@@ -26,7 +26,7 @@ namespace pmgHub::json {
 
     }
 
-    void sensorToJson(JsonObject obj, const pmg::core::sensor& s, bool withAllUnits) {
+    void sensorToJson(JsonObject obj, const pmg::core::sensor& s, bool addUnit) {
 
         const units::unitData sensorUnit = s.getUnit();
 
@@ -37,16 +37,14 @@ namespace pmgHub::json {
         JSensor["type"] = sensorUnit.type;
         JSensor["rate"] = s.getSampleRate();
     
-        if (!withAllUnits) {
-            unitToJson(obj["unit"].to<JsonObject>(), sensorUnit, true);
-        }
+        if (addUnit) unitToJson(obj["unit"].to<JsonObject>(), sensorUnit, true);
 
     }
 
-    void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds, bool withAllUnits) {
+    void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds, bool addUnit) {
 
         sensors.forEach([&](sensorId id, const sensor& s) {
-            sensorToJson(sensorArray.add<JsonObject>(), s, withAllUnits);
+            sensorToJson(sensorArray.add<JsonObject>(), s, addUnit);
         });
 
     }

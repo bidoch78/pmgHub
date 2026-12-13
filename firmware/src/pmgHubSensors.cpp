@@ -68,10 +68,10 @@ namespace pmgHub {
         _sensors.emplace(toSensorId(sensorID::FUEL_LEVEL_LOW), sensor(toSensorId(sensorID::FUEL_LEVEL_LOW), sensorNames::FUEL_LEVEL_LOW, categoryNames::FUEL, 
              _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::LOW_RATE)));
 
-        _sensors.emplace(toSensorId(sensorID::TRANS_GEARSEL), sensor(toSensorId(sensorID::TRANS_GEARSEL), sensorNames::TRANS_GEARSEL, categoryNames::FUEL, 
+        _sensors.emplace(toSensorId(sensorID::TRANS_GEARSEL), sensor(toSensorId(sensorID::TRANS_GEARSEL), sensorNames::TRANS_GEARSEL, categoryNames::TRANSMISSION, 
              _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
-        _sensors.emplace(toSensorId(sensorID::TRANS_SELECTOR), sensor(toSensorId(sensorID::TRANS_SELECTOR), sensorNames::TRANS_SELECTOR, categoryNames::FUEL, 
+        _sensors.emplace(toSensorId(sensorID::TRANS_SELECTOR), sensor(toSensorId(sensorID::TRANS_SELECTOR), sensorNames::TRANS_SELECTOR, categoryNames::TRANSMISSION, 
              _units.getUnit(toUnitId(unitID::VIRTUAL)), static_cast<uint32_t>(sensorRate::MEDIUM_RATE)));
 
     }

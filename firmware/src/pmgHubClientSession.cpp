@@ -111,7 +111,7 @@ namespace pmgHub {
                 chunker.add(jData, [&](JsonObject obj) {
                     obj["_t"] = "u";
                     obj["type"] = std::to_string(tId);
-                    JsonArray uArray = obj["units"].add<JsonArray>();
+                    JsonArray uArray = obj["units"].to<JsonArray>();
                     for(const auto& unitD: lstUnits) {
                         pmgHub::json::unitToJson(uArray.add<JsonObject>(), unitD, false);
                     }

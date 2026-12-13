@@ -101,10 +101,10 @@ function addSensor(item) {
         sensorGroups.append(group.element);
     }
 
-    let card = sensorCards.get(sensor.id.toString());
+    let card = sensorCards.get(sensor.id);
     if (!card) {
         card = createSensorCard(sensor.id);
-        sensorCards.set(sensor.id.toString(), card);
+        sensorCards.set(sensor.id, card);
     }
     updateSensorCard(card, sensor, item.unit);    
 
@@ -219,9 +219,12 @@ function updateSensorsValue(data) {
         if (target.textContent !== text) target.textContent = text;
     };
 
-    for (const [sensorId, sensorData] of Object.entries(data)) {
-        
-        let card = sensorCards.get(sensorId.toString());
+    for (const [id, sensorData] of Object.entries(data)) {
+
+        //simulator used string id but with esp32 firmware the id is a number, so we need to check if the id is a number or a string
+        const sensorId = id.trim() !== "" && Number.isInteger(Number(id)) ? Number(id) : id;
+
+        let card = sensorCards.get(sensorId);
         if (card) {
 
             const unitId = card.element.dataset.unitId;

@@ -9,13 +9,6 @@
 
 namespace pmgHub {
 
-    // class sensors;
-    // class devices;
-    // class device;
-
-    // struct sensorData;
-    // struct unitData;
-
     namespace json {
 
         void unitToJson(JsonObject obj, const pmg::core::units::unitData& unit, bool isdefault = false);
@@ -28,7 +21,7 @@ namespace pmgHub {
         void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices);
 
         void sensorsDataToJson(JsonObject data, const std::vector<pmg::core::sensor::sensorData>& sdata);
-        void sendDevicesListToAdmin(const services& serv);
+        void sendDevicesListToAdmin(pmgHub::services& serv);
 
         class chunkedJsonData {
 

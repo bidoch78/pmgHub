@@ -1,4 +1,5 @@
 #include <pmgHubJson.hpp>
+#include <pmgHubServices.hpp>
 
 namespace pmgHub::json {
 
@@ -93,7 +94,7 @@ namespace pmgHub::json {
 
     }
 
-    void sendDevicesListToAdmin(services& serv) {
+    void sendDevicesListToAdmin(pmgHub::services& serv) {
         
         JsonDocument msg;
         msg["type"] = "devices.list";

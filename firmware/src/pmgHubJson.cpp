@@ -93,6 +93,32 @@ namespace pmgHub::json {
 
     }
 
+    void sendDevicesListToAdmin(services& serv) {
+        
+        JsonDocument msg;
+        msg["type"] = "devices.list";
+        JsonObject jData = msg["data"].to<JsonObject>();        
+
+        wsClientSession* anAdminAccount = serv.getCSManager().getFirstAdmin();
+
+        if (anAdminAccount == nullptr) return;
+
+        pmgHub::json::chunkedJsonData chunker(msg, [&]() {
+            serv.getCSManager().broadcastToWebAdmin(msg);
+        }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin        
+
+        serv.getDevices().forEachRegisteredDevices([&](dUID_t id, const device& d) {
+            chunker.add(jData, [&](JsonObject obj) {
+                deviceToJson(obj, d);
+            });
+        });
+
+        chunker.finish(jData);
+
+    }
+
+    //////////////////// JSON CHUNKER
+
     void chunkedJsonData::add(JsonObject toJ, chunkedJsonData::ItemBuilder builder) {
 
         if (_finish || !builder) return;
@@ -148,6 +174,11 @@ namespace pmgHub::json {
         toJ["end"] = true;
         _callback();
 
+    }
+
+    void chunkedJsonData::reset() {
+        _start = false;
+        _finish = false;
     }
 
 }

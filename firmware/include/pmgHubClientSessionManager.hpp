@@ -70,6 +70,8 @@ namespace pmgHub {
 
             uint32_t countSessions();
 
+            wsClientSession* getFirstAdmin();
+
     };
 
 }

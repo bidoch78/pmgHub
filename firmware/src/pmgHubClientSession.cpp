@@ -89,20 +89,65 @@ namespace pmgHub {
 
             _isAuth = true; // Flag the session as authenticated
 
-            JsonDocument sendMsg;
-            sendMsg["type"] = "initialize";
+            // Send Json data based on buffersize
+            JsonDocument msg;
+            msg["type"] = "init.sensorunit";
+            JsonObject jData = msg["data"].to<JsonObject>();
 
-            JsonObject sendData = sendMsg["data"].to<JsonObject>();
+            pmgHub::json::chunkedJsonData chunker(msg, [&]() {
+                _ws.sendJson(msg);
+            }, _ws.tx().getBufferSize() - 100); //add bit of margin
 
-            json::sensorsToJson(sendData["sensors"].to<JsonArray>(), _device.getServices()->getSensors());
-            json::allUnitsByTypeToJson(sendData["units"].to<JsonObject>(), _device.getServices()->getSensors());
-            _ws.sendJson(sendMsg);
+            _device.getServices()->getSensors().forEach([&](sensorId id, const sensor& s) {
+                chunker.add(jData, [&](JsonObject obj) {
+                    pmgHub::json::sensorToJson(obj, s, true);
+                    obj["_t"] = "s";
+                });
+            });
+
+            const std::map<typeId, std::vector<units::unitData>>& unitByType = _device.getServices()->getSensors().getUnits().getAllUnits();
+            for(const auto& [tId, lstUnits]: unitByType) {
+
+                chunker.add(jData, [&](JsonObject obj) {
+                    obj["_t"] = "u";
+                    obj["type"] = std::to_string(tId);
+                    JsonArray uArray = obj["units"].add<JsonArray>();
+                    for(const auto& unitD: lstUnits) {
+                        pmgHub::json::unitToJson(uArray.add<JsonObject>(), unitD, false);
+                    }
+                });
+
+            }        
+
+            chunker.finish(jData);
+
+            ////////////////////////////////////////
+            // Send devices to admins
+
+
+
+
+            // _device.getServices()->getDevices().forEachRegisteredDevices([&](dUID_t id, const device& d) {
+            //     chunker.add(jData, [&](JsonObject obj) {
+            //         pmgHub::json::deviceToJson(obj, d);
+            //     });
+            // });
+
+
+            // JsonDocument sendMsg;
+            // sendMsg["type"] = "initialize";
+
+            // JsonObject sendData = sendMsg["data"].to<JsonObject>();
+
+            // json::sensorsToJson(sendData["sensors"].to<JsonArray>(), _device.getServices()->getSensors());
+            // json::allUnitsByTypeToJson(sendData["units"].to<JsonObject>(), _device.getServices()->getSensors());
+            // _ws.sendJson(sendMsg);
             
-            sendMsg.clear();
-            sendMsg["type"] = "devices.list";
-            json::deviceRegisteredToJson(sendMsg["data"].to<JsonArray>(), _device.getServices()->getDevices());
+            // sendMsg.clear();
+            // sendMsg["type"] = "devices.list";
+            // json::deviceRegisteredToJson(sendMsg["data"].to<JsonArray>(), _device.getServices()->getDevices());
 
-            _device.getServices()->getCSManager().broadcastToWebAdmin(sendMsg);
+            // _device.getServices()->getCSManager().broadcastToWebAdmin(sendMsg);
 
         //                 //If some pairing device are waiting return them
         //                 if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);

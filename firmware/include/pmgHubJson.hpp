@@ -1,24 +1,58 @@
 #pragma once
 
-#include <ArduinoJson.h>
+#include <pmgUnits.hpp>
 #include <pmgSensor.hpp>
+#include <pmgHubSensors.hpp>
+#include <pmgHubDevices.hpp>
+#include <ArduinoJson.h>
 
 namespace pmgHub {
 
-    class sensors;
-    class devices;
+    // class sensors;
+    // class devices;
+    // class device;
 
-    struct unitData;
+    // struct sensorData;
+    // struct unitData;
 
     namespace json {
 
-        void unitToJson(JsonObject obj, const unitData& unit, bool isdefault = false);
+        void unitToJson(JsonObject obj, const pmg::core::units::unitData& unit, bool isdefault = false);
         void allUnitsByTypeToJson(JsonObject obj, const sensors& sensors);
 
+        void sensorToJson(JsonObject obj, const sensor& s, bool withAllUnits);
         void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds = {}, bool withAllUnits = false);
+        
+        void deviceToJson(JsonObject obj, const device& d);
         void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices);
 
         void sensorsDataToJson(JsonObject data, const std::vector<pmg::core::sensor::sensorData>& sdata);
+
+        class chunkedJsonData {
+
+            public:
+
+                using Callback = std::function<void()>;
+                using ItemBuilder = std::function<void(JsonObject)>;
+
+            private:
+
+                JsonDocument& _refToJDoc;
+                Callback _callback;
+                std::size_t _maxSize;
+
+                bool _start = false;
+                bool _finish = false;
+
+            public:
+
+                chunkedJsonData(JsonDocument& jdoc, Callback callback, std::size_t maxSize) : _refToJDoc(jdoc), _callback(std::move(callback)), _maxSize(maxSize) {};
+                ~chunkedJsonData() = default;
+
+                void add(JsonObject toJ, ItemBuilder builder);
+                void finish(JsonObject toJ);
+
+        };
 
     }
 

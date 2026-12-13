@@ -1,9 +1,4 @@
 #include <pmgHubJson.hpp>
-#include <pmgHubSensors.hpp>
-#include <pmgUnits.hpp>
-#include <pmgHubDevices.hpp>
-#include <variant>
-#include <type_traits>
 
 namespace pmgHub::json {
 
@@ -31,42 +26,45 @@ namespace pmgHub::json {
 
     }
 
+    void sensorToJson(JsonObject obj, const pmg::core::sensor& s, bool withAllUnits) {
+
+        const units::unitData sensorUnit = s.getUnit();
+
+        JsonObject JSensor = obj["sensor"].to<JsonObject>();
+        JSensor["id"] = s.getId();
+        JSensor["category"] = s.getCategory();
+        JSensor["name"] = s.getName();
+        JSensor["type"] = sensorUnit.type;
+        JSensor["rate"] = s.getSampleRate();
+    
+        if (!withAllUnits) {
+            unitToJson(obj["unit"].to<JsonObject>(), sensorUnit, true);
+        }
+
+    }
+
     void sensorsToJson(JsonArray sensorArray, const sensors& sensors, const std::vector<uint32_t>& sensorIds, bool withAllUnits) {
 
         sensors.forEach([&](sensorId id, const sensor& s) {
-            
-            JsonObject JSensorData = sensorArray.add<JsonObject>();
-            
-            const units::unitData sensorUnit = s.getUnit();
+            sensorToJson(sensorArray.add<JsonObject>(), s, withAllUnits);
+        });
 
-            JsonObject JSensor = JSensorData["sensor"].to<JsonObject>();
-            JSensor["id"] = s.getId();
-            JSensor["category"] = s.getCategory();
-            JSensor["name"] = s.getName();
-            JSensor["type"] = sensorUnit.type;
-            JSensor["rate"] = s.getSampleRate();
-        
-            if (!withAllUnits) {
+    }
 
-                unitToJson(JSensorData["unit"].to<JsonObject>(), sensorUnit, true);
+    void deviceToJson(JsonObject obj, const device& d) {
 
-            }
-
-        });        
+        obj["connected"] = d.isConnected();
+        obj["mac"] = d.getMAC();
+        obj["name"] = nullptr;
+        obj["type"] = d.isWebAdmin() ? "admin": "device";
+        obj["uID"] = d.getUID();        
 
     }
 
     void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices) {
 
         devices.forEachRegisteredDevices([&](dUID_t id, const device& d) {
-
-            JsonObject JDevice = deviceArray.add<JsonObject>();
-            JDevice["connected"] = d.isConnected();
-            JDevice["mac"] = d.getMAC();
-            JDevice["name"] = nullptr;
-            JDevice["type"] = d.isWebAdmin() ? "admin": "device";
-            JDevice["uID"] = d.getUID();
-
+            deviceToJson(deviceArray.add<JsonObject>(), d);
         });
 
     }
@@ -94,6 +92,63 @@ namespace pmgHub::json {
             }
 
         }
+
+    }
+
+    void chunkedJsonData::add(JsonObject toJ, chunkedJsonData::ItemBuilder builder) {
+
+        if (_finish || !builder) return;
+
+        if (!_start) {
+            toJ["start"] = true;
+            toJ["items"].to<JsonArray>();
+            _start = true;
+        }
+
+        JsonArray jItems = toJ["items"].as<JsonArray>();
+       
+        JsonObject jItem = toJ["items"].add<JsonObject>();
+        builder(jItem);
+
+        if (measureJson(_refToJDoc) > _maxSize) {
+            //Remove it and send
+            jItems.remove(jItems.size() - 1);
+            if (jItems.size() > 0) {
+                //Sent
+                _callback();    
+                //Clean JsonObject that receives data
+                toJ.clear();
+                //Recreate node items
+                toJ["items"].to<JsonArray>();
+            }
+
+            JsonObject jItem = toJ["items"].add<JsonObject>();
+            builder(jItem);
+
+            // Single item too large !!
+            if (measureJson(_refToJDoc) > _maxSize) {
+                jItems.remove(jItems.size() - 1);
+                return; // Ideally report an error
+            }
+
+        }
+        
+    }
+
+    void chunkedJsonData::finish(JsonObject toJ) {
+
+        if (_finish) return;
+
+        _finish = true;
+
+        if (!_start) {
+            toJ["start"] = true;
+            toJ["items"].to<JsonArray>();
+            _start = true;
+        }
+
+        toJ["end"] = true;
+        _callback();
 
     }
 

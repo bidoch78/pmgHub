@@ -45,7 +45,7 @@ namespace pmgHub {
             webSocket* getWebSocket(int fd);
             std::map<int, webSocket> _webSockets; 
 
-            std::unique_ptr<pmg::core::webSocketTx> _webSocketTx;
+            uint32_t _lastWebSocketCleanUpMs = 0;
 
         public:
 

@@ -212,6 +212,11 @@ void webServer::process() {
 
     }
 
+    if (now - _lastWebSocketCleanUpMs < pmgHub::config::webSocketCleanBufferEveryMs) return;
+    _lastWebSocketCleanUpMs = now;
+
+    for(auto& [fid, ws]: _webSockets) ws.tx().cleanup();    
+
 }
 
 void webServer::startHttpServer() {

@@ -4,6 +4,7 @@
 #include <pmgSensor.hpp>
 #include <pmgHubSensors.hpp>
 #include <pmgHubDevices.hpp>
+#include <pmgHubServices.hpp>
 #include <ArduinoJson.h>
 
 namespace pmgHub {
@@ -27,6 +28,7 @@ namespace pmgHub {
         void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices);
 
         void sensorsDataToJson(JsonObject data, const std::vector<pmg::core::sensor::sensorData>& sdata);
+        void sendDevicesListToAdmin(const services& serv);
 
         class chunkedJsonData {
 
@@ -51,6 +53,7 @@ namespace pmgHub {
 
                 void add(JsonObject toJ, ItemBuilder builder);
                 void finish(JsonObject toJ);
+                void reset();
 
         };
 

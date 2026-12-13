@@ -121,11 +121,12 @@ namespace pmgHub {
 
             chunker.finish(jData);
 
+            chunker.reset();
+            msg.clear();
+
             ////////////////////////////////////////
             // Send devices to admins
-
-
-
+            pmgHub::json::sendDevicesListToAdmin(*_device.getServices());
 
             // _device.getServices()->getDevices().forEachRegisteredDevices([&](dUID_t id, const device& d) {
             //     chunker.add(jData, [&](JsonObject obj) {

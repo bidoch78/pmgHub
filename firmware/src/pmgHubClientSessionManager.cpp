@@ -267,6 +267,14 @@ namespace pmgHub {
         return _cSockets.size();
     }
 
+    wsClientSession* wsClientSessionManager::getFirstAdmin() {
+        for (auto& [uid, data] : _cSockets) {
+            device& dv = data.clientSession.getDevice();
+            if (dv.isWebAdmin() && dv.isConnected()) return &data.clientSession;
+        }
+        return nullptr;   
+    }
+
     //////////////////////////
     //////////////////////////
 

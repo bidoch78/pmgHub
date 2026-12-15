@@ -22,7 +22,7 @@ namespace pmgHub {
         LOG_SYSTEM(Log::CONSTRnDESTR, "Clean all dependencies attached to device %s", uID.c_str());
 
         device* currDevice = _devices.get(uID);
-        if (currDevice != nullptr) return;
+        if (currDevice == nullptr) return;
 
         _devices.disconnectDevice(*currDevice);
 

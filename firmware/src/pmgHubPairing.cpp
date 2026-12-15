@@ -97,7 +97,7 @@ namespace pmgHub {
         std::vector<dUID_t> deviceDeleted;
 
         uint32_t now = pmg::util::time::millis();
-        if ((now - _pairingCleanLastExecMs) > pairingDevices::execCleanPairingDevices) return deviceDeleted;
+        if ((now - _pairingCleanLastExecMs) < pairingDevices::execCleanPairingDevices) return deviceDeleted;
 
         LOG_APPLICATION(pmg::core::log::PAIRING, "Clean pairing devices");
 

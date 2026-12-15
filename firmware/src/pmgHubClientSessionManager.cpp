@@ -162,7 +162,7 @@ namespace pmgHub {
                 return;
             }
 
-            if (_lastHeartBeatCall && (now - _lastHeartBeatCall) < _checkInterval) return;
+            if (_lastHeartBeatCall && (_lastHeartBeatCall - now) < _checkInterval) return;
             _lastHeartBeatCall = now;
 
             for (auto& [uid, socket] : _cSockets) {

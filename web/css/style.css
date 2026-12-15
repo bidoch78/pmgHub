@@ -420,6 +420,36 @@ dialog::backdrop {
     background: rgb(0 0 0 / 70%);
 }
 
+.info-modal {
+    width: min(420px, calc(100% - 32px));
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 45%);
+}
+
+.info-modal-content {
+    padding: 24px;
+}
+
+.info-modal-content h2 {
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+}
+
+.info-modal-content p {
+    margin: 0;
+    color: #c4c9cc;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.info-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 24px;
+    border-top: 1px solid #3a3f42;
+}
+
 dialog form {
     display: grid;
     gap: 12px;

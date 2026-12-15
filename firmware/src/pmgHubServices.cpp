@@ -66,7 +66,7 @@ namespace pmgHub {
             const std::vector<dUID_t> devicesDeleted = _pairing.cleanPairingDevices();
             if (devicesDeleted.size()) {
                 for(auto& id: devicesDeleted) {
-                    _devices.unregister(id);
+                    _devices.unregisterByUID(id);
                     _csManager.close(id);
                 }
             }

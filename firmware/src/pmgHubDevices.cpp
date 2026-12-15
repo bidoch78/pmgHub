@@ -31,12 +31,20 @@ namespace pmgHub {
         return &it->second;
     }
 
-    void devices::unregister(const device& d) {
-        LOG_APPLICATION(pmg::core::Log::STDOUTPUT, "unregister not implemented");
+    void devices::unregister(device& d) {
+        LOG_APPLICATION(pmg::core::Log::STDOUTPUT, "unregister device %s", d.getUID().c_str());
+        d.stopListenSensors();
+        _devices.erase(d.getUID());
     }
 
-    void devices::disconnectDevice(const device& d) {
-        LOG_APPLICATION(pmg::core::Log::STDOUTPUT, "disconnectDevice not implemented");
+    void devices::unregisterByUID(const dUID_t& uID) {
+        device* d = get(uID);
+        if (d != nullptr) unregister(*d);
+    }
+
+    void devices::disconnectDevice(device& d) {
+        d.setConnected(false);
+        d.stopListenSensors();
     }
 
 }

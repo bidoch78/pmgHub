@@ -118,6 +118,10 @@ namespace pmgHub::json {
 
     }
 
+    void sendPairingListToAdmin(pmgHub::services& serv) {
+
+    }
+
     //////////////////// JSON CHUNKER
 
     void chunkedJsonData::add(JsonObject toJ, chunkedJsonData::ItemBuilder builder) {

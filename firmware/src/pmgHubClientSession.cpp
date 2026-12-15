@@ -125,33 +125,9 @@ namespace pmgHub {
             msg.clear();
 
             ////////////////////////////////////////
-            // Send devices to admins
+            // Send devices & pairing requests to admins
             pmgHub::json::sendDevicesListToAdmin(*_device.getServices());
-
-            // _device.getServices()->getDevices().forEachRegisteredDevices([&](dUID_t id, const device& d) {
-            //     chunker.add(jData, [&](JsonObject obj) {
-            //         pmgHub::json::deviceToJson(obj, d);
-            //     });
-            // });
-
-
-            // JsonDocument sendMsg;
-            // sendMsg["type"] = "initialize";
-
-            // JsonObject sendData = sendMsg["data"].to<JsonObject>();
-
-            // json::sensorsToJson(sendData["sensors"].to<JsonArray>(), _device.getServices()->getSensors());
-            // json::allUnitsByTypeToJson(sendData["units"].to<JsonObject>(), _device.getServices()->getSensors());
-            // _ws.sendJson(sendMsg);
-            
-            // sendMsg.clear();
-            // sendMsg["type"] = "devices.list";
-            // json::deviceRegisteredToJson(sendMsg["data"].to<JsonArray>(), _device.getServices()->getDevices());
-
-            // _device.getServices()->getCSManager().broadcastToWebAdmin(sendMsg);
-
-        //                 //If some pairing device are waiting return them
-        //                 if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);
+            pmgHub::json::sendPairingListToAdmin(*_device.getServices());
 
             return { procError::None };
 

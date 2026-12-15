@@ -45,20 +45,24 @@ namespace pmgHub {
 
             const dUID_t& getUID() const;
             const std::string& getMAC() const; 
-            bool isWebAdmin() const ;
-            bool isConnected() const ;
-            bool isPersistent() const ;
+            bool isWebAdmin() const;
+            bool isConnected() const;
+            bool isPersistent() const;
+            bool isPairing() const;
 
             void setMAC(const std::string mac);
             void setWebAdmin(bool admin);
             void setConnected(bool conn);
             void setPersistent(bool p);
+            void setPairing(bool p);
 
             void startListenAllSensors();
             //void startListenSensors(const std::vector<sensorId>& sensors);
             void stopListenSensors();
 
             std::vector<pmg::core::sensor::sensorData> sensorsValueToSend();
+
+            static bool isValidMAC(std::string &mac);
 
     };
 

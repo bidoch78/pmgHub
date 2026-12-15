@@ -22,4 +22,10 @@ namespace pmgHub {
         return mapDevice;
     }
 
+    device* devices::get(const dUID_t& uID) {
+        auto it = _devices.find(uID);
+        if (it == _devices.end()) return nullptr;
+        return &it->second;
+    }
+
 }

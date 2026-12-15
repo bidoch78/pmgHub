@@ -5,6 +5,7 @@
 #include <pmgHubStorage.hpp>
 #include <pmgHubSensors.hpp>
 #include <pmgHubDevices.hpp>
+#include <pmgHubPairing.hpp>
 
 namespace pmgHub {
 
@@ -17,22 +18,25 @@ namespace pmgHub {
             sensors& _sensors;
             wsClientSessionManager& _csManager;
             devices& _devices;
+            pairingDevices& _pairing;
 
         public:
 
-            services(sessionManager& ssessions, storage& sstorage, sensors& ssensors, wsClientSessionManager& wsclientsm, devices& sdevices)
-                : _sessions(ssessions), _storage(sstorage), _sensors(ssensors), _csManager(wsclientsm), _devices(sdevices) {
+            services(sessionManager& ssessions, storage& sstorage, sensors& ssensors, wsClientSessionManager& wsclientsm, devices& sdevices, pairingDevices& spairing)
+                : _sessions(ssessions), _storage(sstorage), _sensors(ssensors), _csManager(wsclientsm), _devices(sdevices), _pairing(spairing) {
                 ssessions.setServices(*this);
                 wsclientsm.setServices(*this);
                 sdevices.setServices(*this);
+                spairing.setServices(*this);
             }
             ~services() = default;
 
             sessionManager& getSessions() { return _sessions; }
             storage& getStorage() { return _storage; }
             sensors& getSensors() { return _sensors; }
-            wsClientSessionManager& getCSManager() { return _csManager;  }
+            wsClientSessionManager& getCSManager() { return _csManager; }
             devices& getDevices() { return _devices; }
+            pairingDevices& getPairing() { return _pairing; }
 
             void deviceCloseConnection(dUID_t uID);
             void removeAllPairingDevices();

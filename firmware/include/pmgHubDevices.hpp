@@ -20,6 +20,10 @@ namespace pmgHub {
             device& registerWebAdmin(const token_t token);
             device& registerDevice();
 
+            void unregister(const device& d);
+
+            void disconnectDevice(const device& d);
+
             template<typename Func> 
             void forEachRegisteredDevices(Func&& func) const {
 
@@ -30,6 +34,7 @@ namespace pmgHub {
 
             }
 
+            device* get(const dUID_t& uID);
     };
     
 }

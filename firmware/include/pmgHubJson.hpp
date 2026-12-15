@@ -22,7 +22,8 @@ namespace pmgHub {
 
         void sensorsDataToJson(JsonObject data, const std::vector<pmg::core::sensor::sensorData>& sdata);
         void sendDevicesListToAdmin(pmgHub::services& serv);
-
+        void sendPairingListToAdmin(pmgHub::services& serv);
+        
         class chunkedJsonData {
 
             public:

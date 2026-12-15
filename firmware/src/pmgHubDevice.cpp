@@ -36,6 +36,9 @@ namespace pmgHub {
     bool device::isPersistent() const  { return _persistent; }
     void device::setPersistent(bool p) { _persistent = p; }
 
+    bool device::isPairing() const  { return _pairing; }
+    void device::setPairing(bool p) { _pairing = p; }
+    
     void device::startListenAllSensors() {
 
         _sensors.clear();
@@ -81,6 +84,31 @@ namespace pmgHub {
         }
 
         return toSend;
+
+    }
+
+    bool device::isValidMAC(std::string &mac) {
+
+        if (mac.length() != 17) return false;
+
+        for (size_t i = 0; i < 17; ++i) {
+
+            if (i % 3 == 2) {
+                if (mac[i] != ':') return false;
+            }
+            else {
+                char c = mac[i];
+
+                if (!((c >= '0' && c <= '9') ||
+                    (c >= 'a' && c <= 'f') ||
+                    (c >= 'A' && c <= 'F'))) {
+                    return false;
+                }
+            }
+            
+        }
+
+        return true;        
 
     }
 

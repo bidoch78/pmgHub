@@ -28,5 +28,8 @@ namespace pmgHub::config {
     constexpr uint32_t csManager_pongTimeout = 1000;
     constexpr uint32_t csManager_checkInterval = 250;
     constexpr uint32_t csManager_authenticationTimeout = 500;
+
+    constexpr uint32_t pairingWindowsMs = 60 * 1000; // 1 minute
+    constexpr uint32_t maxPairingRequests = 5; //Max pairing requests (in pending mode)
     
 }

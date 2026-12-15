@@ -23,7 +23,7 @@ namespace pmg::core::log {
     #endif
 
     #if LOG_APPLICATION_ENABLED
-        //
+        static inline constexpr const char* PAIRING      = "PAIRING";
     #endif
 
 }

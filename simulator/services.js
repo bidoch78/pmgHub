@@ -31,7 +31,7 @@ class Services {
         console.log("Remove all pairing devices");
 
         const pairingDeviceUID = this._pairing.getPairingDevicesUID();
-        for(const uID of pairingDeviceUID) if (!this._csManager.remove(uID)) this.deviceCloseConnection(uID);
+        for(const uID of pairingDeviceUID) if (this._csManager.remove(uID)) this.deviceCloseConnection(uID);
 
     }
 

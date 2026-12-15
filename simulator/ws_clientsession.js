@@ -210,6 +210,22 @@ class WSClientSession {
 
     }
 
+    deviceIdentify(jsonMessage) {
+
+        if (!this._device.isWebAdmin) return new WSClientSession.processReturn(WSClientSession.procError.InvalidCommand);
+        
+        if (jsonMessage.data && jsonMessage.data.uID) {
+            const devices = this._device.services.getDevices();
+            const device = devices.getDeviceByuID(jsonMessage.data.uID);
+            if (device && (device.persistent || device.isWebAdmin)) {
+                this._device.services.getCSManager().sendToDevice(device.uID, WSRxTx.dType.Json, { type: "device.identify" });
+            }
+        }
+
+        return new WSClientSession.processReturn(WSClientSession.procError.None);
+
+    }
+
     onMessage(rawMessage, isbinary) {
 
         this._rxtx.readData(rawMessage, isbinary);
@@ -241,6 +257,10 @@ class WSClientSession {
 
                     case "pairing.window":
                         err = this.pairingWindows(message);
+                        break;
+
+                    case "device.identify":
+                        err = this.deviceIdentify(message);
                         break;
 
                 }
@@ -281,21 +301,6 @@ class WSClientSession {
         //                 break;
 
        
-        //             case "device.identify":
-
-        //                 if (this._device.isWebAdmin) {
-        //                     if (message.data && message.data.uID) {
-        //                         const device = devices.getDeviceByuID(message.data.uID);
-        //                         if (device.persistent) {
-        //                             csManager.sendToDevice(device.uID, WSRxTx.dType.Json, { type: "device.identify" });
-        //                         }
-        //                     }
-        //                 }
-        //                 else {
-        //                     boolInvalidCommand = true;
-        //                 }
-
-        //                 break;
 
         //             case "device.setname":
 

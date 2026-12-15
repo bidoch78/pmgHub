@@ -63,6 +63,7 @@ namespace pmgHub {
             std::vector<pmg::core::sensor::sensorData> sensorsValueToSend();
 
             static bool isValidMAC(std::string &mac);
+            static std::string generateVirtualMac();
 
     };
 

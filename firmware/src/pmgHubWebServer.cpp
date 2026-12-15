@@ -301,15 +301,9 @@ esp_err_t webServer::httpUriHandler(httpd_req_t* req) {
 
 esp_err_t webServer::webHandler(httpd_req_t *req) {
 
-const int fd = httpd_req_to_sockfd(req);
+    const int fd = httpd_req_to_sockfd(req);
 
-LOG_NETWORK(
-    pmg::core::Log::HTTP,
-    "HTTP ENTER: fd=%d method=%d uri=%s",
-    fd,
-    static_cast<int>(req->method),
-    req->uri
-);
+    LOG_NETWORK(pmg::core::Log::HTTP, "HTTP ENTER: fd=%d method=%d uri=%s", fd, static_cast<int>(req->method), req->uri);
 
     std::string path = req->uri;
 
@@ -545,7 +539,7 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
 
             token_t token = _webAuth.getSessionToken(req);
             device& device = _services.getDevices().registerWebAdmin(token);
-            device.setMAC(WiFi.macAddress().c_str());
+            device.setMAC(device::generateVirtualMac());
             _services.getCSManager().add(newSocket, device);
             
         }

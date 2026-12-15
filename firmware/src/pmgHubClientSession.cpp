@@ -120,7 +120,7 @@ namespace pmgHub {
                     }
                 });
 
-            }        
+            }
 
             chunker.finish(jData);
 

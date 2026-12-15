@@ -5,6 +5,7 @@ import {
         sendWSTextCommand,
         getWsTicket
 } from "./api.js";
+import { showInfoModal } from "./modal.js";
 
 const connectionStatus = document.getElementById("connectionStatus");
 const sensorGroups = document.getElementById("sensorGroups");
@@ -67,7 +68,10 @@ function initSensorsUnits(data) {
         resetUserDataButton.textContent = "Reset User Data";
         resetUserDataButton.id = "resetUserData";
         resetUserDataButton.addEventListener("click", async () => {
-            sendWSJsonCommand(wsCom, "sensor.resetuservalues", {});
+            
+            //sendWSJsonCommand(wsCom, "sensor.resetuservalues", {});
+            //showInfoModal("Information", "Message");
+
         });
 
         sensorUnitsContainer.append(resetUserDataButton);
@@ -376,7 +380,7 @@ function createDeviceCard(device) {
     identifyButton.type = "button";
     identifyButton.className = "identify-device-button";
     identifyButton.textContent = "Identify";
-    if (isAdmin) identifyButton.disabled = true;
+    if (!device.connected) identifyButton.disabled = true;
     identifyButton.addEventListener("click", async () => {
         sendWSJsonCommand(wsCom, "device.identify", { 'uID': device.uID });
     });
@@ -460,6 +464,7 @@ function refreshPairingRequests(pairingRequests = []) {
             const name = document.createElement("span");
             name.className = "device-name";
             name.textContent = device.name || "Unnamed device";
+
             const mac = document.createElement("span");
             mac.className = "device-mac";
             mac.textContent = deviceMAC;
@@ -648,6 +653,10 @@ async function connectWebSocket(onStatus) {
 
             case "pairing.remainingms":
                 refreshPairingWindow(true, message.data);
+                break;
+
+            case "device.identify":
+                showInfoModal("Identify", "I'm here!");
                 break;
 
             // case "pairing.wrongcode":

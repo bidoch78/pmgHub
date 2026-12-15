@@ -177,4 +177,24 @@ namespace pmgHub {
 
     }
 
+    wsClientSession::processReturn wsClientSession::deviceIdentify(const JsonDocument& doc) {
+        
+        if (!_device.isWebAdmin()) return { procError::InvalidCommand };
+
+        JsonObjectConst data = doc["data"].as<JsonObjectConst>();
+        if (data.isNull()) return { procError::InvalidData };
+
+        dUID_t dUID = data["uID"] | "";
+
+        wsClientSession* cliSession = _device.getServices()->getCSManager().find(dUID);
+        if (cliSession != nullptr) {
+            JsonDocument msg;
+            msg["type"] = "device.identify";
+            cliSession->getWebSocket().sendJson(msg);
+        }
+
+        return { procError::None };
+
+    }
+
 }

@@ -155,7 +155,7 @@ class WSClientSessionManager {
         
         const now = Date.now();
 
-        if (this._lastHeartBeatCall && (this._lastHeartBeatCall - now) < this._checkInterval) return;
+        if (this._lastHeartBeatCall && (now - this._lastHeartBeatCall) < this._checkInterval) return;
         this._lastHeartBeatCall = now;
 
         for (const cSocketData of this._cSockets.values()) {

@@ -98,10 +98,11 @@ namespace pmgHub {
 
         uint32_t now = pmg::util::time::millis();
         if ((now - _pairingCleanLastExecMs) < pairingDevices::execCleanPairingDevices) return deviceDeleted;
+        _pairingCleanLastExecMs = now;
 
         LOG_APPLICATION(pmg::core::log::PAIRING, "Clean pairing devices");
 
-        if (!(_pairingDevices.size() && windowIsOpened())) return deviceDeleted;
+        if (windowIsOpened()) return deviceDeleted;
 
         for (auto it = _pairingDevices.begin(); it != _pairingDevices.end();) {
             deviceDeleted.push_back(it->first);

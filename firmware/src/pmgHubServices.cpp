@@ -10,7 +10,7 @@ namespace pmgHub {
         LOG_APPLICATION(pmg::core::log::PAIRING, "Remove all pairing devices");
         
         _pairing.forEach([&](const dUID_t uID) {
-            if (!_csManager.remove(uID)) deviceCloseConnection(uID);
+            if (_csManager.remove(uID)) deviceCloseConnection(uID);
         });
 
     }

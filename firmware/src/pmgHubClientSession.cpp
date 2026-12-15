@@ -35,7 +35,10 @@ namespace pmgHub {
                         err = sensorsRead(doc);
                         if (err.error == procError::None) return;
                     }
-                    else
+                    else if (type == "pairing.window") {
+                        err = pairingWindow(doc);
+                        if (err.error == procError::None) return;
+                    }
 
                     err = { procError::InvalidCommand };
 
@@ -148,6 +151,26 @@ namespace pmgHub {
         }
         else {
 
+        }
+
+        return { procError::None };
+
+    }
+
+    wsClientSession::processReturn wsClientSession::pairingWindow(const JsonDocument& doc) {
+
+        const std::string action = doc["data"].is<const char*>() ? doc["data"].as<const char*>() : "";
+
+        if (!_device.isWebAdmin()) return { procError::InvalidCommand };
+
+        pairingDevices& pairing = _device.getServices()->getPairing();
+
+        if (!pairing.windowIsOpened() && action == "start") {
+            pairing.openWindow();
+        }
+        else if (pairing.windowIsOpened() && action == "stop") {
+            pairing.closeWindow();
+            _device.getServices()->removeAllPairingDevices();
         }
 
         return { procError::None };

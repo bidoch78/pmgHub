@@ -35,4 +35,43 @@ namespace pmgHub {
 
     }
 
+    void services::process() {
+        
+        static bool pairingOpen = false;
+
+        const uint32_t now = pmg::util::time::millis();
+
+        if ((now - _lastProcessExecMs) < services::execProcessEveryMs) return;
+        _lastProcessExecMs = now;
+
+        if (_pairing.windowIsOpened()) {
+
+            pairingOpen = true;
+            const int32_t remainingTimeMs = _pairing.getNextRemainingTimeMs();
+            if (remainingTimeMs >= 0) {
+                pmgHub::json::sendPairingRemainingTimeToAdmin(*this, remainingTimeMs);
+            }
+
+        }
+        else {
+
+            if (pairingOpen) {
+                //remove all pairing devices
+                removeAllPairingDevices();
+                pmgHub::json::sendPairingRemainingTimeToAdmin(*this, 0);
+            }
+
+            //Remove zombies
+            const std::vector<dUID_t> devicesDeleted = _pairing.cleanPairingDevices();
+            if (devicesDeleted.size()) {
+                for(auto& id: devicesDeleted) {
+                    _devices.unregister(id);
+                    _csManager.close(id);
+                }
+            }
+
+        }
+
+    }
+
 }

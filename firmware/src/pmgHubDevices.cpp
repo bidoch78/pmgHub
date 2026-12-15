@@ -2,6 +2,9 @@
 #include <pmgHubDevice.hpp>
 #include <pmgUtils.hpp>
 
+#include <pmgLog.hpp>
+#include <pmgHubConfigLog.h>
+
 namespace pmgHub {
 
     device& devices::registerWebAdmin(const token_t token) { 
@@ -26,6 +29,14 @@ namespace pmgHub {
         auto it = _devices.find(uID);
         if (it == _devices.end()) return nullptr;
         return &it->second;
+    }
+
+    void devices::unregister(const device& d) {
+        LOG_APPLICATION(pmg::core::Log::STDOUTPUT, "unregister not implemented");
+    }
+
+    void devices::disconnectDevice(const device& d) {
+        LOG_APPLICATION(pmg::core::Log::STDOUTPUT, "disconnectDevice not implemented");
     }
 
 }

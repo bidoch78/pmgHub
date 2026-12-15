@@ -73,6 +73,9 @@ namespace pmgHub {
                     else if constexpr (std::is_invocable_v<Func, const dUID_t&, const pairingData&, const device*>) {
                         func(id, data, dev);
                     }
+                    else if constexpr (std::is_invocable_v<Func, const device*>) {
+                        func(dev);
+                    }
                     else {
                         static_assert(sizeof(Func) == 0, "pairingDevices.forEach - Unsupported callback signature");
                     }

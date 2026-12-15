@@ -78,4 +78,7 @@ void loop()
     //Sent sensor values
     myCSManager.sendSensorValues();
 
+    //Execute routines (pairing & co)
+    myServices.process();
+
 }

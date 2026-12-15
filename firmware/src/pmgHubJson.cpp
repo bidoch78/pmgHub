@@ -56,7 +56,7 @@ namespace pmgHub::json {
         obj["mac"] = d.getMAC();
         obj["name"] = nullptr;
         obj["type"] = d.isWebAdmin() ? "admin": "device";
-        obj["uID"] = d.getUID();        
+        obj["uID"] = d.getUID();
 
     }
 
@@ -119,6 +119,37 @@ namespace pmgHub::json {
     }
 
     void sendPairingListToAdmin(pmgHub::services& serv) {
+
+        JsonDocument msg;
+        msg["type"] = "pairing.requests";
+        JsonObject jData = msg["data"].to<JsonObject>();              
+
+        wsClientSession* anAdminAccount = serv.getCSManager().getFirstAdmin();
+
+        if (anAdminAccount == nullptr) return;
+
+        pmgHub::json::chunkedJsonData chunker(msg, [&]() {
+            serv.getCSManager().broadcastToWebAdmin(msg);
+        }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin            
+
+        serv.getPairing().forEach([&](const device& d) {
+            chunker.add(jData, [&](JsonObject obj) {
+                obj["mac"] = d.getMAC();
+                obj["uID"] = d.getUID();
+            });
+        });
+
+        chunker.finish(jData);
+
+    }
+
+    void sendPairingRemainingTimeToAdmin(pmgHub::services& serv, uint32_t ms) {
+
+        JsonDocument msg;
+        msg["type"] = "devices.list";
+        msg["data"] = ms;
+
+        serv.getCSManager().broadcastToWebAdmin(msg);
 
     }
 

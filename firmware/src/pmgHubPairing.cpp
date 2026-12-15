@@ -46,20 +46,20 @@ namespace pmgHub {
 
         if (!this->windowIsOpened()) {
             LOG_APPLICATION(pmg::core::log::PAIRING, "Pairing Window is closed - Reject");
-            return pairingDevices::checkReturnPairingConn(false, "PAIRING_WINDOW_CLOSED");
+            return pairingDevices::checkReturnPairingConn { false, "PAIRING_WINDOW_CLOSED" };
         }
 
         if (!device::isValidMAC(mac)) {
             LOG_APPLICATION(pmg::core::log::PAIRING, "Wrong MAC address - Reject");
-            return pairingDevices::checkReturnPairingConn(false, "MAC_ERROR");            
+            return pairingDevices::checkReturnPairingConn { false, "MAC_ERROR" };            
         }
 
         if (!pairingcode.length()) {
             LOG_APPLICATION(pmg::core::log::PAIRING, "No pairing code - Reject");
-            return pairingDevices::checkReturnPairingConn(false, "NO_PAIRING_CODE");
+            return pairingDevices::checkReturnPairingConn { false, "NO_PAIRING_CODE" };
         }
 
-        return pairingDevices::checkReturnPairingConn(true);
+        return pairingDevices::checkReturnPairingConn { true };
 
     }
 
@@ -78,17 +78,17 @@ namespace pmgHub {
     pairingDevices::checkReturnPairingCode pairingDevices::checkPairingCode(dUID_t uID, std::string& code) {
 
         auto it = _pairingDevices.find(uID);
-        if (it == _pairingDevices.end()) return checkReturnPairingCode(false, 0);
+        if (it == _pairingDevices.end()) return checkReturnPairingCode { false, 0 };
 
         pairingData& devData = it->second;
 
-        if (devData.attempts >= pairingDevices::maxAttempts) return checkReturnPairingCode(false, 0);
+        if (devData.attempts >= pairingDevices::maxAttempts) return checkReturnPairingCode { false, 0 };
 
-        if (code == devData.pairingCode) return checkReturnPairingCode(true, maxAttempts - devData.attempts);
+        if (code == devData.pairingCode) return checkReturnPairingCode { true, maxAttempts - devData.attempts };
         
         devData.attempts++;
 
-        return checkReturnPairingCode(false, pairingDevices::maxAttempts - devData.attempts);
+        return checkReturnPairingCode { false, pairingDevices::maxAttempts - devData.attempts };
 
     }
 

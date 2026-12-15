@@ -646,9 +646,9 @@ async function connectWebSocket(onStatus) {
             //     refreshPairingRequests(message.data);
             //     break;
 
-            // case "pairing.remainingms":
-            //     refreshPairingWindow(true, message.data);
-            //     break;
+            case "pairing.remainingms":
+                refreshPairingWindow(true, message.data);
+                break;
 
             // case "pairing.wrongcode":
                 

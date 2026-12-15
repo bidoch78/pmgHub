@@ -20,7 +20,11 @@ namespace pmgHub {
             devices& _devices;
             pairingDevices& _pairing;
 
+            uint32_t _lastProcessExecMs;
+
         public:
+
+            inline static uint32_t execProcessEveryMs = 250;
 
             services(sessionManager& ssessions, storage& sstorage, sensors& ssensors, wsClientSessionManager& wsclientsm, devices& sdevices, pairingDevices& spairing)
                 : _sessions(ssessions), _storage(sstorage), _sensors(ssensors), _csManager(wsclientsm), _devices(sdevices), _pairing(spairing) {
@@ -40,6 +44,7 @@ namespace pmgHub {
 
             void deviceCloseConnection(dUID_t uID);
             void removeAllPairingDevices();
+            void process();
 
     };
 

@@ -136,7 +136,6 @@ class WSClientSession {
 
         if (!this._device.services.getSessions().validateWsTicket(jsonMessage.data.ticket)) return new WSClientSession.processReturn(WSClientSession.procError.InvalidTicket);
 
-        const pairing = this._device.services.getPairing();
         const csManager = this._device.services.getCSManager();
         const devices = this._device.services.getDevices();
 
@@ -190,6 +189,27 @@ class WSClientSession {
 
     }
 
+    pairingWindows(jsonMessage) {
+
+        if (!this._device.isWebAdmin) return new WSClientSession.processReturn(WSClientSession.procError.InvalidCommand);
+        
+        const pairing = this._device.services.getPairing();
+
+        if (!pairing.windowIsOpened() && jsonMessage.data == "start") {
+            console.log("Start Pairing");
+            pairing.openWindow();
+        }
+        else if (pairing.windowIsOpened() && jsonMessage.data == "stop") {
+            console.log("Stop Pairing");
+            pairing.closeWindow();
+            //remove all pairing devices
+            this._device.services.removeAllPairingDevices();
+        }
+        
+        return new WSClientSession.processReturn(WSClientSession.procError.None);
+
+    }
+
     onMessage(rawMessage, isbinary) {
 
         this._rxtx.readData(rawMessage, isbinary);
@@ -217,6 +237,10 @@ class WSClientSession {
 
                     case "sensors.read":
                         err = this.sensorsRead(message);
+                        break;
+
+                    case "pairing.window":
+                        err = this.pairingWindows(message);
                         break;
 
                 }
@@ -312,26 +336,6 @@ class WSClientSession {
 
         //                 break;
 
-        //             case "pairing.window":
-
-        //                 if (this._device.isWebAdmin) {
-                            
-        //                     if (!pairing.windowIsOpened() && message.data == "start") {
-        //                         console.log("Start Pairing");
-        //                         pairing.openWindow();
-        //                     }
-        //                     else if (pairing.windowIsOpened() && message.data == "stop") {
-        //                         console.log("Stop Pairing");
-        //                         pairing.closeWindow();
-        //                         //remove all pairing devices
-        //                         this._device.services.removeAllPairingDevices();
-        //                     }
-
-        //                 }
-        //                 else {
-        //                     boolInvalidCommand = true;
-        //                 }
-        //                 break;
             
         //             case "pairing.code":
                         

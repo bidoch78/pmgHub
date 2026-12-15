@@ -46,6 +46,7 @@ namespace pmgHub {
             
             processReturn deviceConnect(const JsonDocument& doc);
             processReturn sensorsRead(const JsonDocument& doc);
+            processReturn pairingWindow(const JsonDocument& doc);
 
         public:
 

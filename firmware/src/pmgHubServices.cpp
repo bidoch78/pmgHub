@@ -22,7 +22,7 @@ namespace pmgHub {
         LOG_SYSTEM(Log::CONSTRnDESTR, "Clean all dependencies attached to device %s", uID.c_str());
 
         device* currDevice = _devices.get(uID);
-        if (currDevice != nullptr) return;
+        if (currDevice == nullptr) return;
 
         _devices.disconnectDevice(*currDevice);
 
@@ -41,7 +41,7 @@ namespace pmgHub {
 
         const uint32_t now = pmg::util::time::millis();
 
-        if ((now - _lastProcessExecMs) > services::execProcessEveryMs) return;
+        if ((now - _lastProcessExecMs) < services::execProcessEveryMs) return;
         _lastProcessExecMs = now;
 
         if (_pairing.windowIsOpened()) {

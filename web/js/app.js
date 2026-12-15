@@ -656,7 +656,7 @@ async function connectWebSocket(onStatus) {
                 break;
 
             case "device.identify":
-                showInfoModal("Identify", "I'm here!");
+                showInfoModal("Info", "I'm here!");
                 break;
 
             // case "pairing.wrongcode":

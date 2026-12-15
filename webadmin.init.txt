@@ -1,3 +1,6 @@
+cmd: pio run -e esp32-s3 -t uploadweb
+cmd: git submodule update --recursive --remote
+
 {
   "type": "initialize",
   "data": {

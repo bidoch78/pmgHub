@@ -56,6 +56,7 @@ namespace pmgHub {
         else {
 
             if (pairingOpen) {
+                pairingOpen = false;
                 //remove all pairing devices
                 removeAllPairingDevices();
                 pmgHub::json::sendPairingRemainingTimeToAdmin(*this, 0);

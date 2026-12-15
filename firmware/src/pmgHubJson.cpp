@@ -146,7 +146,7 @@ namespace pmgHub::json {
     void sendPairingRemainingTimeToAdmin(pmgHub::services& serv, uint32_t ms) {
 
         JsonDocument msg;
-        msg["type"] = "devices.list";
+        msg["type"] = "pairing.remainingms";
         msg["data"] = ms;
 
         serv.getCSManager().broadcastToWebAdmin(msg);

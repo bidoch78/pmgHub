@@ -14,13 +14,13 @@ namespace pmgHub {
             inline static uint32_t maxAttempts = 3;
 
             struct checkReturnPairingCode {
-                bool validate;
-                int32_t remainingAttempts;
+                const bool validate;
+                const int32_t remainingAttempts;
                 checkReturnPairingCode(bool v, uint32_t r): validate(v), remainingAttempts(r) {}
             };
 
             struct checkReturnPairingConn {
-                bool validate;
+                const bool validate;
                 const std::string msg;
                 checkReturnPairingConn(bool v, const std::string& m = ""): validate(v), msg(m) {}
             };

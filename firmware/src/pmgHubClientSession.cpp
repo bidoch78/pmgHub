@@ -39,6 +39,10 @@ namespace pmgHub {
                         err = pairingWindow(doc);
                         if (err.error == procError::None) return;
                     }
+                    else if (type == "device.identify") {
+                        err = deviceIdentify(doc);
+                        if (err.error == procError::None) return;                       
+                    }
 
                     err = { procError::InvalidCommand };
 
@@ -78,9 +82,10 @@ namespace pmgHub {
         if (data.isNull()) return { procError::InvalidData };
 
         bool admin = data["admin"] | false;
-        token_t ticket = data["ticket"] | "";
 
         if (_device.isWebAdmin() && admin) {
+
+            token_t ticket = data["ticket"] | "";
 
             LOG_NETWORK(pmg::core::Log::WEBSOCKET, "connect admin with ticket %s", ticket.c_str());
 
@@ -137,6 +142,24 @@ namespace pmgHub {
         }
         else {
 
+            pmgHub::pairingDevices& pairing = _device.getServices()->getPairing();
+            std::string mac = data["mac"] | "";
+            std::string pairingCode = data["pairingCode"] | "";
+
+            pairingDevices::checkReturnPairingConn checkPairing = pairing.checkDevicePairingConnect(mac, pairingCode);
+            if (!checkPairing.validate) {
+                return { procError::PairingNotAvailaible, checkPairing.msg.c_str() };
+            }
+
+            LOG_APPLICATION(pmg::core::log::PAIRING, "Pairing - Request accepted");
+
+            _device.setMAC(mac);
+            pairing.addPairingDevice(_device, pairingCode);
+
+            //Send pairing requests to admins
+            pmgHub::json::sendPairingListToAdmin(*_device.getServices());
+
+            return { procError::None };
 
         }
 

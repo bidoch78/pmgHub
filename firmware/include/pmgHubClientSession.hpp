@@ -25,6 +25,7 @@ namespace pmgHub {
                 procError error;
                 const char* message;
                 processReturn(procError code) : error(code), message(getErrorMessage(code)) {}
+                processReturn(procError code, const char* m) : error(code), message(m) {}
             };
 
             static constexpr const char* getErrorMessage(procError error) {

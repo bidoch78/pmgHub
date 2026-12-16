@@ -32,7 +32,10 @@ namespace pmgHub {
 
         if (!currDevice->isPersistent()) _devices.unregister(*currDevice);
 
-        pmgHub::json::sendDevicesListToAdmin(*this);
+        if (send) {
+            pmgHub::json::sendPairingListToAdmin(*this);
+            pmgHub::json::sendDevicesListToAdmin(*this);
+        }
 
     }
 

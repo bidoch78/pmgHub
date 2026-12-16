@@ -506,41 +506,20 @@ function updateDeviceCard(card, device) {
 
 }
 
-function refreshPairingRequests(pairingRequests = []) {
+function refreshPairingRequests(data) {
 
-    pairingCount.textContent = `${pairingRequests.length} pending ${pairingRequests.length === 1 ? "request" : "requests"}`;
+    if (!data || data.start === true) {
 
-    // Remove card if needed
-    const currentPairingCard = [...pairingList.querySelectorAll(".pairing-card[data-uid]")];
-    for (const card of currentPairingCard) {
-        const uid = card.getAttribute("data-uid");
-        let find = false;
-        for (const device of pairingRequests) {
-            if (device.uID == uid) { find = true; break; }
-        }
-        if (!find) card.remove();
+        pairingList.innerHTML = "";
+
     }
 
-    if (pairingRequests.length === 0) {
-        if (!pairingList.querySelector(".empty-state")) {
-            const emptyState = document.createElement("p");
-            emptyState.className = "empty-state";
-            emptyState.textContent = "No devices are waiting for approval.";
-            pairingList.append(emptyState);
-        }
-        return;
-    }
+    if (data) {
 
-    pairingList.querySelector(".empty-state")?.remove();
+        for(const device of data.items) {
 
-    for (const device of pairingRequests) {
-        
-        const deviceMAC = device.mac;
-        const deviceUID = device.uID;
-
-        const domPairingCard = [...pairingList.querySelectorAll(`.pairing-card[data-uid='${deviceUID}']`)];
-        
-        if (!domPairingCard.length) {
+            const deviceMAC = device.mac;
+            const deviceUID = device.uID;
 
             const card = document.createElement("article");
             card.className = "device-card pairing-card";
@@ -591,17 +570,17 @@ function refreshPairingRequests(pairingRequests = []) {
 
             codeForm.addEventListener("submit", async event => {
                 
-                event.preventDefault();
-                const code = codeInput.value.trim();
-                if (!/^\d{8}$/.test(code)) {
-                    codeError.textContent = "Enter the 8-digit code shown by the device.";
-                    return;
-                }
+                // event.preventDefault();
+                // const code = codeInput.value.trim();
+                // if (!/^\d{8}$/.test(code)) {
+                //     codeError.textContent = "Enter the 8-digit code shown by the device.";
+                //     return;
+                // }
 
-                approveButton.disabled = true;
-                rejectButton.disabled = true;
+                // approveButton.disabled = true;
+                // rejectButton.disabled = true;
 
-                sendWSJsonCommand(wsCom, "pairing.code", { 'uID': device.uID, "code": code });                
+                // sendWSJsonCommand(wsCom, "pairing.code", { 'uID': device.uID, "code": code });                
 
             });
 
@@ -611,12 +590,12 @@ function refreshPairingRequests(pairingRequests = []) {
             rejectButton.textContent = "Reject";
             rejectButton.addEventListener("click", async event => {
 
-                event.preventDefault();
+                // event.preventDefault();
 
-                approveButton.disabled = true;
-                rejectButton.disabled = true;
+                // approveButton.disabled = true;
+                // rejectButton.disabled = true;
 
-                sendWSJsonCommand(wsCom, "pairing.reject", { 'uID': device.uID });
+                // sendWSJsonCommand(wsCom, "pairing.reject", { 'uID': device.uID });
 
             });
 
@@ -627,8 +606,25 @@ function refreshPairingRequests(pairingRequests = []) {
             card.append(identity, status, codeForm, actions);
             pairingList.append(card);
 
+
         }
 
+    }
+
+    if (!data || data.end === true) {
+
+        const pairingRequests = pairingList.querySelectorAll(".pairing-card").length;
+
+        pairingCount.textContent = `${pairingRequests.length} pending ${pairingRequests.length === 1 ? "request" : "requests"}`;
+
+        pairingList.querySelector(".empty-state")?.remove();
+        if (!pairingRequests) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "empty-state";
+            emptyState.textContent = "No devices are waiting for approval.";
+            pairingList.append(emptyState);
+        }
+       
     }
 
 }
@@ -733,9 +729,9 @@ async function connectWebSocket(onStatus) {
                 updateSensorsValue(message.data);
                 break;
 
-            // case "pairing.requests":
-            //     refreshPairingRequests(message.data);
-            //     break;
+            case "pairing.requests":
+                refreshPairingRequests(message.data);
+                break;
 
             case "pairing.remainingms":
                 refreshPairingWindow(true, message.data);

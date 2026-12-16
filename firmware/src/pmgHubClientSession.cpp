@@ -41,13 +41,9 @@ namespace pmgHub {
                     }
                     else if (type == "device.identify") {
                         err = deviceIdentify(doc);
-<<<<<<< HEAD
                         if (err.error == procError::None) return;
-=======
-                        if (err.error == procError::None) return;                       
->>>>>>> b310cc9f50724347590b18892911a0e17aee35e5
-                    }
-
+                    }               
+             
                     err = { procError::InvalidCommand };
 
                 }
@@ -159,6 +155,7 @@ namespace pmgHub {
 
             _device.setMAC(mac);
             pairing.addPairingDevice(_device, pairingCode);
+            _isAuth = true; // Flag the session as authenticated for the internal mechanism - so heartbeat will not close the connection
 
             //Send pairing requests to admins
             pmgHub::json::sendPairingListToAdmin(*_device.getServices());

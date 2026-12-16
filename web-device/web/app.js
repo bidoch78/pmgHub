@@ -242,7 +242,14 @@ async function connectDevice(device) {
 
     data.socket.addEventListener("message", event => {
 
-        let message;
+        if (event.data == "ping" || event.data == "S:ping") {
+            data.socket.send("S:pong");
+            return;
+        }
+
+        let message = null;
+        if (event.data.startsWith("J:")) message = event.data.substr(2);
+
         try {
             message = JSON.parse(event.data);
         } catch {
@@ -397,5 +404,6 @@ window.addEventListener("pagehide", () => {
 });
 
 hubUrlInput.value = "http://localhost:3000";
+hubUrlInput.value = "http://192.168.1.65";
 
 alert("IL FAUT REGARDER LA PARTIE HMAC & UTILISER POUR LE SIMULATEUR LE MEME ALGO DE HASH");

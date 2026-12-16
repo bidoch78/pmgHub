@@ -132,10 +132,11 @@ namespace pmgHub::json {
             serv.getCSManager().broadcastToWebAdmin(msg);
         }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin            
 
-        serv.getPairing().forEach([&](const device& d) {
+        serv.getPairing().forEach([&](const device* d) {
+            if (d == nullptr) return;
             chunker.add(jData, [&](JsonObject obj) {
-                obj["mac"] = d.getMAC();
-                obj["uID"] = d.getUID();
+                obj["mac"] = d->getMAC();
+                obj["uID"] = d->getUID();
             });
         });
 

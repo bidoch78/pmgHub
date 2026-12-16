@@ -6,7 +6,7 @@
 
 namespace pmgHub {
 
-    wsClientSession::wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv), _isAuth(false) {
+    wsClientSession::wsClientSession(webSocket& ws, device& dv): _ws(ws), _device(dv), _authHasBeenRequested(false) {
 
         ws.onMessage([this](int socketfd) {
 
@@ -44,7 +44,7 @@ namespace pmgHub {
                         if (err.error == procError::None) return;
                     }               
              
-                    err = { procError::InvalidCommand };
+                    if (err.error == procError::None) err = { procError::InvalidCommand };
 
                 }
 
@@ -71,7 +71,7 @@ namespace pmgHub {
         return _device.isConnected() && _ws.getReadyState() == webSocketState::OPEN;
     }
 
-    bool wsClientSession::isAuthenticated() { return _isAuth; }
+    bool wsClientSession::authHasBeenRequested() { return _authHasBeenRequested; }
 
     //////////////////////////////////////////
     // MESSAGES
@@ -95,7 +95,7 @@ namespace pmgHub {
             //Check if the ticket is validated
             if (!_device.getServices()->getSessions().validateWsTicket(ticket)) return { procError::InvalidTicket };
 
-            _isAuth = true; // Flag the session as authenticated
+            _authHasBeenRequested = true; // Flag the session as authenticated
 
             // Send Json data based on buffersize
             JsonDocument msg;
@@ -148,15 +148,16 @@ namespace pmgHub {
 
             pairingDevices::checkReturnPairingConn checkPairing = pairing.checkDevicePairingConnect(mac, pairingCode);
             if (!checkPairing.validate) {
+                LOG_APPLICATION(pmg::core::log::PAIRING, "Pairing - Request rejected (%s) - Device: %s - Reason: %s", mac.c_str(), _device.getUID().c_str(), checkPairing.msg.c_str());
                 return { procError::PairingNotAvailaible, checkPairing.msg.c_str() };
             }
 
-            LOG_APPLICATION(pmg::core::log::PAIRING, "Pairing - Request accepted");
+            LOG_APPLICATION(pmg::core::log::PAIRING, "Pairing - Request accepted (%s) - Device: %s", mac.c_str(), _device.getUID().c_str());
 
+            _authHasBeenRequested = true; // Flag the session as authenticated for the internal mechanism - so heartbeat will not close the connection
             _device.setMAC(mac);
             pairing.addPairingDevice(_device, pairingCode);
-            _isAuth = true; // Flag the session as authenticated for the internal mechanism - so heartbeat will not close the connection
-
+            
             //Send pairing requests to admins
             pmgHub::json::sendPairingListToAdmin(*_device.getServices());
 

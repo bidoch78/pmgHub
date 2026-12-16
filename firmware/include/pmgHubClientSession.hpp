@@ -43,7 +43,7 @@ namespace pmgHub {
             webSocket& _ws;
             device& _device;
             
-            bool _isAuth;
+            bool _authHasBeenRequested = false;
             
             processReturn deviceConnect(const JsonDocument& doc);
             processReturn sensorsRead(const JsonDocument& doc);
@@ -61,7 +61,7 @@ namespace pmgHub {
             webSocket& getWebSocket();
             const webSocket& getWebSocket() const;
 
-            bool isAuthenticated();
+            bool authHasBeenRequested();
             bool isConnected();
 
     };

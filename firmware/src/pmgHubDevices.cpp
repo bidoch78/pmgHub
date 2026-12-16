@@ -14,6 +14,7 @@ namespace pmgHub {
         mapDevice.setServices(*_services);
         mapDevice.setWebAdmin(true);
         mapDevice.setConnected(true);
+        LOG_SYSTEM(pmg::core::Log::CONSTRnDESTR, "Registered web admin device %s (created=%d)", mapDevice.getUID().c_str(), inserted);
         return mapDevice;
     }
 
@@ -22,6 +23,7 @@ namespace pmgHub {
         auto [it, inserted] = _devices.emplace(nDev.getUID(), std::move(nDev));
         device& mapDevice = it->second; 
         mapDevice.setServices(*_services);
+        LOG_SYSTEM(pmg::core::Log::CONSTRnDESTR, "Registered device %s (created=%d)", mapDevice.getUID().c_str(), inserted);
         return mapDevice;
     }
 

@@ -39,8 +39,8 @@ namespace pmgHub {
         public:
 
             device();
-            device(token_t token);
-
+            explicit device(token_t token);
+           
             ~device();
 
             const dUID_t& getUID() const;

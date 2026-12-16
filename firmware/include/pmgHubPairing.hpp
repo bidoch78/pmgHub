@@ -82,8 +82,7 @@ namespace pmgHub {
                 };
                 
                 for(const auto& [uID, sData]: _pairingDevices) {
-                    device* dev = findDevice(uID);
-                    invoke(uID, sData, dev);
+                    invoke(uID, sData, findDevice(uID));
                 }
 
             }

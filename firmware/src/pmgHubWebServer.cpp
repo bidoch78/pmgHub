@@ -535,18 +535,22 @@ esp_err_t webServer::wsHandler(httpd_req_t *req, bool isAdminRoute) {
         }
 
         if (isAdminRoute) {
-            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "Hello Admin");            
 
             token_t token = _webAuth.getSessionToken(req);
             device& device = _services.getDevices().registerWebAdmin(token);
             device.setMAC(device::generateVirtualMac());
+
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "Hello Admin - device: %s", device.getUID().c_str());
+
             _services.getCSManager().add(newSocket, device);
             
         }
         else {
-            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "Hello Device");
             
             device& device = _services.getDevices().registerDevice();
+            
+            LOG_NETWORK(pmg::core::Log::WEBSOCKET, "Hello Device - device: %s", device.getUID().c_str());
+
             _services.getCSManager().add(newSocket, device);
 
         }

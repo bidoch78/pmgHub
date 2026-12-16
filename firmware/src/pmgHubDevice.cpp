@@ -7,15 +7,17 @@ namespace pmgHub {
 
     device::device() {
         _uid = CryptoManager::generateUID();
+        LOG_SYSTEM(Log::CONSTRnDESTR, "Constructor(device default) %s", _uid.c_str());
     }
 
     device::device(token_t token) {
         _token = token;
         _uid = CryptoManager::generateUID();
+        LOG_SYSTEM(Log::CONSTRnDESTR, "Constructor(device token) %s", _uid.c_str());
     }
 
     device::~device() {
-        LOG_SYSTEM(Log::CONSTRnDESTR, "Destructor(device) %s", _uid.c_str());        
+        LOG_SYSTEM(Log::CONSTRnDESTR, "Destructor(device) %s", _uid.c_str()); 
     }
 
     const dUID_t& device::getUID() const { return _uid; }

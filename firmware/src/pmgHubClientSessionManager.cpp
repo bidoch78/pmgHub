@@ -178,7 +178,7 @@ namespace pmgHub {
                 if (ws.getReadyState() != webSocketState::OPEN) continue;
 
                 // Check if client is authenticated
-                if (!socket.clientSession.isAuthenticated()) {
+                if (!socket.clientSession.authHasBeenRequested()) {
                     if ((now - socket.createdAt) > _authenticationTimeout) {
                         LOG_NETWORK(pmg::core::Log::WEBSOCKET, "wsClientSessionManager - Authentication timeout %s", uid.c_str());
                         toNotify.push_back(uid);
@@ -316,7 +316,7 @@ namespace pmgHub {
         for (auto& [uid, data] : _cSockets) {
             
             device& dv = data.clientSession.getDevice();
-            if (!(dv.isConnected() && data.clientSession.isAuthenticated())) continue;
+            if (!(dv.isConnected() && data.clientSession.authHasBeenRequested())) continue;
         
             const std::vector<pmg::core::sensor::sensorData>& valuesToSend = dv.sensorsValueToSend();
             if (valuesToSend.empty()) continue;

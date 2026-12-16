@@ -478,6 +478,11 @@ dialog form {
     }
 }
 
+#resetUserData {
+    height: 40px;
+    margin-left: 10px;
+}
+
 .loader {
     width: 50px;
     height: 50px;
@@ -499,12 +504,85 @@ dialog form {
     width: 100%;
     gap: 10px;
     margin-bottom: 20px;
+    align-items: center;
 }
 
 #sensorsunits > div {
     flex: 1;
 }
 
-#sensorsunits select {
-    margin-left: 10px;
+.combo-container {
+    width: 100%;
+    max-width: 400px;
+}
+
+.combo-container label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+}
+
+.combo-wrapper {
+    position: relative;
+}
+
+.combo-wrapper select {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 100%;
+    padding: 10px 35px 10px 10px;
+
+    background: #f9fbff;
+    border: 1.5px solid #d6ddec;
+    border-radius: 12px;
+
+    font-size: 15px;
+    color: black;
+
+    cursor: pointer;
+    outline: none;
+
+    transition: all 0.2s ease;
+}
+
+/* Custom arrow */
+.combo-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+
+    width: 8px;
+    height: 8px;
+
+    border-right: 2px solid #536bb4;
+    border-bottom: 2px solid #536bb4;
+
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
+/* Hover */
+.combo-wrapper select:hover {
+    border-color: #f7b436;
+    background: #ffffff;
+}
+
+/* Focus */
+.combo-wrapper select:focus {
+    border-color: #f7b436;
+    background: #ffffff;
+
+    box-shadow: 0 0 0 4px rgba(71, 110, 233, 0.15);
+}
+
+/* Helper text */
+.combo-hint {
+    display: block;
+    margin-top: 9px;
+    font-size: 12px;
+    color: #a9afb3;
 }

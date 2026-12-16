@@ -223,7 +223,8 @@ async function connectDevice(device) {
     data.socket = new WebSocket(createHubWebSocketUrl() + '/ws/device');
 
     const dataAuth = {
-        mac: device.mac
+        mac: device.mac,
+        pairingCode: device.pairingCode,
     };
 
     if (device.token) {
@@ -231,13 +232,9 @@ async function connectDevice(device) {
         const signature = await signNonce(device.token, dataAuth.nonce);
         dataAuth.signature = signature;
     }
-    else {
-        device.token = "";
-        dataAuth.pairingCode = device.pairingCode;
-    }
-
+   
     data.socket.addEventListener("open", () => {
-        data.socket.send(JSON.stringify({
+        data.socket.send("J:" + JSON.stringify({
             type: "device.connect",
             data: dataAuth
         }));
@@ -252,41 +249,41 @@ async function connectDevice(device) {
             return;
         }
 
-        if (message.type === "pairing.pending") {
-            const deviceCard = data.device.getCard();
-            deviceCard.querySelector(".token-input").value = "";
-            deviceCard.querySelector(".pair-state").textContent = "No valid token - awaiting hub approval";
-            setConnectionState(data.device, "waiting");
-            setMessage("Pairing request sent. Approve this device in the pmgHub dashboard.");
-            return;
-        }
+//         if (message.type === "pairing.pending") {
+//             const deviceCard = data.device.getCard();
+//             deviceCard.querySelector(".token-input").value = "";
+//             deviceCard.querySelector(".pair-state").textContent = "No valid token - awaiting hub approval";
+//             setConnectionState(data.device, "waiting");
+//             setMessage("Pairing request sent. Approve this device in the pmgHub dashboard.");
+//             return;
+//         }
 
-        if (message.type === "pairing.rejected") {
-            const reason = message.data === "PAIRING_WINDOW_CLOSED"
-                ? "Open the hub pairing window, then retry."
-                : "Pairing was rejected by the hub.";
-            setConnectionState(data.device, "error", "Pairing unavailable");
-            setMessage(reason);
-            return;
-        }
+//         if (message.type === "pairing.rejected") {
+//             const reason = message.data === "PAIRING_WINDOW_CLOSED"
+//                 ? "Open the hub pairing window, then retry."
+//                 : "Pairing was rejected by the hub.";
+//             setConnectionState(data.device, "error", "Pairing unavailable");
+//             setMessage(reason);
+//             return;
+//         }
 
-        if (message.type === "device.authenticated") {
-            setConnectionState(data.device, "connected");
-            data.device.token = message.data.token;
-            const deviceCard = data.device.getCard();
-            deviceCard.querySelector(".pair-state").textContent = "Token stored locally · authenticated";
-            deviceCard.querySelector(".device-live-reading").classList.remove("is-inactive");
-            deviceCard.querySelector(".token-input").value = data.device.token;
-//             sensorPanel.hidden = false;
-            setMessage("Device connected to pmgHub.");
-            data.socket.send(JSON.stringify({ type: "sensors.read", data: [ "engine.coolant-temp" ] }));
-            return;
-        }
+//         if (message.type === "device.authenticated") {
+//             setConnectionState(data.device, "connected");
+//             data.device.token = message.data.token;
+//             const deviceCard = data.device.getCard();
+//             deviceCard.querySelector(".pair-state").textContent = "Token stored locally · authenticated";
+//             deviceCard.querySelector(".device-live-reading").classList.remove("is-inactive");
+//             deviceCard.querySelector(".token-input").value = data.device.token;
+// //             sensorPanel.hidden = false;
+//             setMessage("Device connected to pmgHub.");
+//             data.socket.send(JSON.stringify({ type: "sensors.read", data: [ "engine.coolant-temp" ] }));
+//             return;
+//         }
 
-        if (message.type === "sensors.value") {
-//             sensorPanel.hidden = false;
-            displaySensor(data.device, message.data);
-        }
+//         if (message.type === "sensors.value") {
+// //             sensorPanel.hidden = false;
+//             displaySensor(data.device, message.data);
+//         }
 
     });
 
@@ -374,7 +371,7 @@ document.getElementById("createDeviceButton").addEventListener("click", () => {
     const device = {
         mac: mac,
         token: enteredToken,
-        pairingCode: enteredToken ? "" : createPairingCode(),
+        pairingCode: createPairingCode(),
         getMacId: function() { return `mac${this.mac.replaceAll(':', '_')}` },
         getCard: function() { return deviceList.querySelector(`#mac${this.mac.replaceAll(':', '_')}`); }
     };

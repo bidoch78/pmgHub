@@ -31,6 +31,70 @@ function getCookie(name, defaultV = null) {
     return defaultV;
 }
 
+function createComboBox({id,label,placeholder = "Choose an option...",hint = "",options = [],value = "", onChange = null}) {
+    
+    // Main container
+    const container = document.createElement("div");
+    container.className = "combo-container";
+
+    // Label
+    const labelElement = document.createElement("label");
+    labelElement.htmlFor = id;
+    labelElement.textContent = label;
+
+    // Wrapper
+    const wrapper = document.createElement("div");
+    wrapper.className = "combo-wrapper";
+
+    // Select
+    const select = document.createElement("select");
+    select.id = id;
+    select.name = id;
+
+    // Placeholder
+    const placeholderOption = document.createElement("option");
+    placeholderOption.value = "";
+    placeholderOption.textContent = placeholder;
+    placeholderOption.disabled = true;
+
+    select.appendChild(placeholderOption);
+
+    // Dynamic options
+    options.forEach(option => {
+        const optionElement = document.createElement("option");
+
+        optionElement.value = option.value;
+        optionElement.textContent = option.label;
+
+        select.appendChild(optionElement);
+    });
+
+    // Selected value
+    select.value = value;
+
+    // Change event
+    if (typeof onChange === "function") {
+        select.addEventListener("change", event => {
+            onChange(event.target.value);
+        });
+    }
+
+    // Hint
+    const hintElement = document.createElement("span");
+    hintElement.className = "combo-hint";
+    hintElement.textContent = hint;
+
+    // Assemble
+    wrapper.appendChild(select);
+
+    container.appendChild(labelElement);
+    container.appendChild(wrapper);
+    container.appendChild(hintElement);
+
+    return container;
+
+}
+
 //////////////////////////////////////////////////////
 //
 // SENSORS & UNITS - START
@@ -248,49 +312,71 @@ function updateSensorsValue(data) {
 
 function addUnit(item) {
 
+/*
+
+<div class="combo-container">
+    <label for="technology">Select a technology</label>
+
+    <div class="combo-wrapper">
+        <select id="technology" name="technology">
+            <option value="" disabled selected>
+                Choose an option...
+            </option>
+            <option value="html">HTML & CSS</option>
+            <option value="js">JavaScript</option>
+            <option value="react">React</option>
+            <option value="vue">Vue.js</option>
+            <option value="angular">Angular</option>
+        </select>
+    </div>
+
+    <span class="combo-hint">
+        Choose your preferred technology.
+    </span>
+</div>
+
+*/
+
     const units = item["units"];
     const unitType = item["type"];
 
     if (units.length < 2) return;
 
-    const labelUnit = document.createElement("label");
-    labelUnit.htmlFor = `unit-${unitType}`; 
-    labelUnit.textContent = units[0].typename;
+    // selectUnit.addEventListener("change", async () => {
 
-    const selectUnit = document.createElement("select");
-    selectUnit.className = "select-sensor-unit";
-    selectUnit.id = `unit-${unitType}`;
-            
-    for(const unit of units) {
+    //     const data = {};
+    //     data[`type.${unitType}`] = selectUnit.value;
 
-        const optionUnit = document.createElement("option");
-        optionUnit.value = unit.id;
-        optionUnit.textContent = unit.name;
-        selectUnit.append(optionUnit);
+    //     sendWSJsonCommand(wsCom, "sensors.setunit", data);
 
+    //     // update all current sensors card
+    //     // for(const unit of units) {
+    //     //     if (unit.id == selectUnit.value) {
+    //     //         updateUnitSensors(unit);
+    //     //         break;
+    //     //     }
+    //     // }
+
+    // });
+
+    const comboOptions = {
+        id: `container-${unitType}`,
+        label: units[0].typename,
+        placeholder: "Choose an option...",
+        hint: "Choose the default unit.",
+        options: [],
+        value: "",
+        onChange: (value) => {
+            console.log("Selected:", value);
+        }
     }
 
-    selectUnit.addEventListener("change", async () => {
-
-        const data = {};
-        data[`type.${unitType}`] = selectUnit.value;
-
-        sendWSJsonCommand(wsCom, "sensors.setunit", data);
-
-        // update all current sensors card
-        // for(const unit of units) {
-        //     if (unit.id == selectUnit.value) {
-        //         updateUnitSensors(unit);
-        //         break;
-        //     }
-        // }
-
-    });
-
-    const unitContainer = document.createElement("div");
-    unitContainer.id = `container-${unitType}`; 
-
-    unitContainer.append(labelUnit, selectUnit);
+    for(const unit of units) {
+        if (unit["default"]) comboOptions.value = unit.id;
+        comboOptions.options.push({ 'value': unit.id, 'label': unit.name });
+    }
+        
+    const unitContainer = createComboBox(comboOptions);
 
     sensorUnitsContainer.append(unitContainer);
         
@@ -420,41 +506,20 @@ function updateDeviceCard(card, device) {
 
 }
 
-function refreshPairingRequests(pairingRequests = []) {
+function refreshPairingRequests(data) {
 
-    pairingCount.textContent = `${pairingRequests.length} pending ${pairingRequests.length === 1 ? "request" : "requests"}`;
+    if (!data || data.start === true) {
 
-    // Remove card if needed
-    const currentPairingCard = [...pairingList.querySelectorAll(".pairing-card[data-uid]")];
-    for (const card of currentPairingCard) {
-        const uid = card.getAttribute("data-uid");
-        let find = false;
-        for (const device of pairingRequests) {
-            if (device.uID == uid) { find = true; break; }
-        }
-        if (!find) card.remove();
+        pairingList.innerHTML = "";
+
     }
 
-    if (pairingRequests.length === 0) {
-        if (!pairingList.querySelector(".empty-state")) {
-            const emptyState = document.createElement("p");
-            emptyState.className = "empty-state";
-            emptyState.textContent = "No devices are waiting for approval.";
-            pairingList.append(emptyState);
-        }
-        return;
-    }
+    if (data) {
 
-    pairingList.querySelector(".empty-state")?.remove();
+        for(const device of data.items) {
 
-    for (const device of pairingRequests) {
-        
-        const deviceMAC = device.mac;
-        const deviceUID = device.uID;
-
-        const domPairingCard = [...pairingList.querySelectorAll(`.pairing-card[data-uid='${deviceUID}']`)];
-        
-        if (!domPairingCard.length) {
+            const deviceMAC = device.mac;
+            const deviceUID = device.uID;
 
             const card = document.createElement("article");
             card.className = "device-card pairing-card";
@@ -505,17 +570,17 @@ function refreshPairingRequests(pairingRequests = []) {
 
             codeForm.addEventListener("submit", async event => {
                 
-                event.preventDefault();
-                const code = codeInput.value.trim();
-                if (!/^\d{8}$/.test(code)) {
-                    codeError.textContent = "Enter the 8-digit code shown by the device.";
-                    return;
-                }
+                // event.preventDefault();
+                // const code = codeInput.value.trim();
+                // if (!/^\d{8}$/.test(code)) {
+                //     codeError.textContent = "Enter the 8-digit code shown by the device.";
+                //     return;
+                // }
 
-                approveButton.disabled = true;
-                rejectButton.disabled = true;
+                // approveButton.disabled = true;
+                // rejectButton.disabled = true;
 
-                sendWSJsonCommand(wsCom, "pairing.code", { 'uID': device.uID, "code": code });                
+                // sendWSJsonCommand(wsCom, "pairing.code", { 'uID': device.uID, "code": code });                
 
             });
 
@@ -525,12 +590,12 @@ function refreshPairingRequests(pairingRequests = []) {
             rejectButton.textContent = "Reject";
             rejectButton.addEventListener("click", async event => {
 
-                event.preventDefault();
+                // event.preventDefault();
 
-                approveButton.disabled = true;
-                rejectButton.disabled = true;
+                // approveButton.disabled = true;
+                // rejectButton.disabled = true;
 
-                sendWSJsonCommand(wsCom, "pairing.reject", { 'uID': device.uID });
+                // sendWSJsonCommand(wsCom, "pairing.reject", { 'uID': device.uID });
 
             });
 
@@ -541,8 +606,25 @@ function refreshPairingRequests(pairingRequests = []) {
             card.append(identity, status, codeForm, actions);
             pairingList.append(card);
 
+
         }
 
+    }
+
+    if (!data || data.end === true) {
+
+        const pairingRequests = pairingList.querySelectorAll(".pairing-card").length;
+
+        pairingCount.textContent = `${pairingRequests.length} pending ${pairingRequests.length === 1 ? "request" : "requests"}`;
+
+        pairingList.querySelector(".empty-state")?.remove();
+        if (!pairingRequests) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "empty-state";
+            emptyState.textContent = "No devices are waiting for approval.";
+            pairingList.append(emptyState);
+        }
+       
     }
 
 }
@@ -647,16 +729,16 @@ async function connectWebSocket(onStatus) {
                 updateSensorsValue(message.data);
                 break;
 
-            // case "pairing.requests":
-            //     refreshPairingRequests(message.data);
-            //     break;
+            case "pairing.requests":
+                refreshPairingRequests(message.data);
+                break;
 
             case "pairing.remainingms":
                 refreshPairingWindow(true, message.data);
                 break;
 
             case "device.identify":
-                showInfoModal("Identify", "I'm here!");
+                showInfoModal("Info", "I'm here!");
                 break;
 
             // case "pairing.wrongcode":

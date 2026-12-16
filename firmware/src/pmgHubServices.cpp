@@ -17,7 +17,7 @@ namespace pmgHub {
 
     }
 
-    void services::deviceCloseConnection(dUID_t uID, bool send = true) {
+    void services::deviceCloseConnection(dUID_t uID, bool send) {
 
         //Remove all dependencies of this device
         //And device itself if not a persistent device        

@@ -31,6 +31,70 @@ function getCookie(name, defaultV = null) {
     return defaultV;
 }
 
+function createComboBox({id,label,placeholder = "Choose an option...",hint = "",options = [],value = "", onChange = null}) {
+    
+    // Main container
+    const container = document.createElement("div");
+    container.className = "combo-container";
+
+    // Label
+    const labelElement = document.createElement("label");
+    labelElement.htmlFor = id;
+    labelElement.textContent = label;
+
+    // Wrapper
+    const wrapper = document.createElement("div");
+    wrapper.className = "combo-wrapper";
+
+    // Select
+    const select = document.createElement("select");
+    select.id = id;
+    select.name = id;
+
+    // Placeholder
+    const placeholderOption = document.createElement("option");
+    placeholderOption.value = "";
+    placeholderOption.textContent = placeholder;
+    placeholderOption.disabled = true;
+
+    select.appendChild(placeholderOption);
+
+    // Dynamic options
+    options.forEach(option => {
+        const optionElement = document.createElement("option");
+
+        optionElement.value = option.value;
+        optionElement.textContent = option.label;
+
+        select.appendChild(optionElement);
+    });
+
+    // Selected value
+    select.value = value;
+
+    // Change event
+    if (typeof onChange === "function") {
+        select.addEventListener("change", event => {
+            onChange(event.target.value);
+        });
+    }
+
+    // Hint
+    const hintElement = document.createElement("span");
+    hintElement.className = "combo-hint";
+    hintElement.textContent = hint;
+
+    // Assemble
+    wrapper.appendChild(select);
+
+    container.appendChild(labelElement);
+    container.appendChild(wrapper);
+    container.appendChild(hintElement);
+
+    return container;
+
+}
+
 //////////////////////////////////////////////////////
 //
 // SENSORS & UNITS - START
@@ -248,49 +312,71 @@ function updateSensorsValue(data) {
 
 function addUnit(item) {
 
+/*
+
+<div class="combo-container">
+    <label for="technology">Select a technology</label>
+
+    <div class="combo-wrapper">
+        <select id="technology" name="technology">
+            <option value="" disabled selected>
+                Choose an option...
+            </option>
+            <option value="html">HTML & CSS</option>
+            <option value="js">JavaScript</option>
+            <option value="react">React</option>
+            <option value="vue">Vue.js</option>
+            <option value="angular">Angular</option>
+        </select>
+    </div>
+
+    <span class="combo-hint">
+        Choose your preferred technology.
+    </span>
+</div>
+
+*/
+
     const units = item["units"];
     const unitType = item["type"];
 
     if (units.length < 2) return;
 
-    const labelUnit = document.createElement("label");
-    labelUnit.htmlFor = `unit-${unitType}`; 
-    labelUnit.textContent = units[0].typename;
+    // selectUnit.addEventListener("change", async () => {
 
-    const selectUnit = document.createElement("select");
-    selectUnit.className = "select-sensor-unit";
-    selectUnit.id = `unit-${unitType}`;
-            
-    for(const unit of units) {
+    //     const data = {};
+    //     data[`type.${unitType}`] = selectUnit.value;
 
-        const optionUnit = document.createElement("option");
-        optionUnit.value = unit.id;
-        optionUnit.textContent = unit.name;
-        selectUnit.append(optionUnit);
+    //     sendWSJsonCommand(wsCom, "sensors.setunit", data);
 
+    //     // update all current sensors card
+    //     // for(const unit of units) {
+    //     //     if (unit.id == selectUnit.value) {
+    //     //         updateUnitSensors(unit);
+    //     //         break;
+    //     //     }
+    //     // }
+
+    // });
+
+    const comboOptions = {
+        id: `container-${unitType}`,
+        label: units[0].typename,
+        placeholder: "Choose an option...",
+        hint: "Choose the default unit.",
+        options: [],
+        value: "",
+        onChange: (value) => {
+            console.log("Selected:", value);
+        }
     }
 
-    selectUnit.addEventListener("change", async () => {
-
-        const data = {};
-        data[`type.${unitType}`] = selectUnit.value;
-
-        sendWSJsonCommand(wsCom, "sensors.setunit", data);
-
-        // update all current sensors card
-        // for(const unit of units) {
-        //     if (unit.id == selectUnit.value) {
-        //         updateUnitSensors(unit);
-        //         break;
-        //     }
-        // }
-
-    });
-
-    const unitContainer = document.createElement("div");
-    unitContainer.id = `container-${unitType}`; 
-
-    unitContainer.append(labelUnit, selectUnit);
+    for(const unit of units) {
+        if (unit["default"]) comboOptions.value = unit.id;
+        comboOptions.options.push({ 'value': unit.id, 'label': unit.name });
+    }
+        
+    const unitContainer = createComboBox(comboOptions);
 
     sensorUnitsContainer.append(unitContainer);
         

@@ -112,7 +112,7 @@ namespace pmgHub {
 
     }
 
-    std::string generateVirtualMac() {
+    std::string device::generateVirtualMac() {
 
         uint8_t mac[6];
 

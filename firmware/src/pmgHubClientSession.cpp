@@ -39,6 +39,10 @@ namespace pmgHub {
                         err = pairingWindow(doc);
                         if (err.error == procError::None) return;
                     }
+                    else if (type == "device.identify") {
+                        err = deviceIdentify(doc);
+                        if (err.error == procError::None) return;
+                    }
 
                     err = { procError::InvalidCommand };
 

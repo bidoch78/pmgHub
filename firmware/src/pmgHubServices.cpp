@@ -10,12 +10,14 @@ namespace pmgHub {
         LOG_APPLICATION(pmg::core::log::PAIRING, "Remove all pairing devices");
         
         _pairing.forEach([&](const dUID_t uID) {
-            if (_csManager.remove(uID)) deviceCloseConnection(uID);
+            if (_csManager.remove(uID)) deviceCloseConnection(uID, false);
         });
+
+        pmgHub::json::sendPairingListToAdmin(*this);
 
     }
 
-    void services::deviceCloseConnection(dUID_t uID) {
+    void services::deviceCloseConnection(dUID_t uID, bool send = true) {
 
         //Remove all dependencies of this device
         //And device itself if not a persistent device        
@@ -30,7 +32,6 @@ namespace pmgHub {
 
         if (!currDevice->isPersistent()) _devices.unregister(*currDevice);
 
-        pmgHub::json::sendPairingListToAdmin(*this);
         pmgHub::json::sendDevicesListToAdmin(*this);
 
     }

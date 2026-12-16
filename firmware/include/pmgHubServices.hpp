@@ -42,7 +42,7 @@ namespace pmgHub {
             devices& getDevices() { return _devices; }
             pairingDevices& getPairing() { return _pairing; }
 
-            void deviceCloseConnection(dUID_t uID);
+            void deviceCloseConnection(dUID_t uID, bool send);
             void removeAllPairingDevices();
             void process();
 

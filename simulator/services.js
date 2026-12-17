@@ -6,6 +6,8 @@ const Sensors = require("./sensors");
 const Devices = require("./devices");
 const PairingDeviceManager = require("./pairing");
 const WSClientSessionManager = require("./ws_clientsessionmanager")
+const WSClientSession = require("./ws_clientsession")
+const WSRxTx = require('./ws_webSocketRxTx');
 
 class Services {
 
@@ -55,8 +57,18 @@ class Services {
         if (!currDevice.persistent) this._devices.unregister(currDevice);
 
         //Broadcast to WebAdmin device list + pairing list
-        this._csManager.broadcastToWebAdmin(JSON.stringify({ type: "pairing.requests", "data": this._pairing.getPairingDevices(true) }));
-        this._csManager.broadcastToWebAdmin(JSON.stringify({ type: "devices.list", "data": this._devices.getDevices(true) }));
+        this.sendRegisteredAndPairingRequestDevicesToAdmin();
+
+    }
+
+    sendRegisteredAndPairingRequestDevicesToAdmin() {
+
+        const chunked = new WSClientSession.chunkedJsonData((data) => {
+            this._csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": data });
+        } );
+
+        chunked.add(this._devices.getDevices(true));
+        chunked.add(this._pairing.getPairingDevices(true), true);
 
     }
 

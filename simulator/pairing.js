@@ -1,3 +1,5 @@
+const Devices = require("./devices");
+
 const macPattern = /^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/i;
 
 class PairingDeviceManager {
@@ -141,7 +143,7 @@ class PairingDeviceManager {
     getPairingDevicesUID() { return [...this._pairingDevices.keys()]; }
 
     getPairingDevices(forMessage = false) { 
-        
+
         if (!forMessage) return [...this._pairingDevices.values()];
 
         const devData = [];
@@ -150,7 +152,22 @@ class PairingDeviceManager {
 
             devData.push({
                 uID: uID,
-                mac: data.pairingData.mac
+                mac: data.pairingData.mac,
+                _t: "p"
+            });
+
+        }
+
+        if (forMessage) {
+            devData.push({
+                uID: crypto.randomUUID(),
+                mac: Devices.generateMacAddress(),
+                _t: "p"
+            });
+            devData.push({
+                uID: crypto.randomUUID(),
+                mac: Devices.generateMacAddress(),
+                _t: "p"
             });
 
         }

@@ -150,14 +150,7 @@ class WSClientSession {
             chunked.add(this._device.services.getSensors().get());
             chunked.add(this._device.services.getSensors().getAllUnits(true), true);
 
-            chunked = new WSClientSession.chunkedJsonData((data) => {
-                csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": data });
-            } );
-
-            chunked.add(devices.getDevices(true), true);
-
-            // //If some pairing device are waiting return them
-            // if (pairing.pairingDeviceCount()) initData.pairingrequests = pairing.getPairingDevices(true);                        
+            this._device.services.sendRegisteredAndPairingRequestDevicesToAdmin();
 
             return new WSClientSession.processReturn(WSClientSession.procError.None);
 
@@ -211,13 +204,8 @@ class WSClientSession {
 
             //save the pairing request
             pairing.addPairingDevice(this._device, jsonMessage.data);
-
-            // Return to all WebAdmin the list of pairing devices
-            let chunked = new WSClientSession.chunkedJsonData((data) => {
-                csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "pairing.requests", "data": data });
-            } );
-
-            chunked.add(pairing.getPairingDevices(true), true);
+            
+            this._device.services.sendRegisteredAndPairingRequestDevicesToAdmin();
 
             return new WSClientSession.processReturn(WSClientSession.procError.None);
 

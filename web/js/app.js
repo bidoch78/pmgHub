@@ -393,20 +393,42 @@ function addUnit(item) {
 function refreshDevices(devices) {
 
     if (devices.start) {
-        deviceList.innerHTML = "";
+        //Flag all devices
+        deviceList.querySelectorAll(".device-card").forEach(el => el.setAttribute("data-unused", "1"));
+        pairingList.querySelectorAll(".device-card").forEach(el => el.setAttribute("data-unused", "1"));
     }
 
-    for (const device of devices.items) createDeviceCard(device);
+    for (const device of devices.items) {
+        if (device["_t"] == "d") createOrUpdateDeviceCard(device);
+        if (device["_t"] == "p") createOrUpdatePairingRequests(device);
+    }
 
     if (devices.end) {
+
+        //Remove unused device
+        deviceList.querySelectorAll('.device-card[data-unused="1"]').forEach(el => el.remove());
+        pairingList.querySelectorAll('.device-card[data-unused="1"]').forEach(el => el.remove());
+
         const nbDevices = deviceList.querySelectorAll(`.device-card[data-uid]`).length;
         const nbConnected = deviceList.querySelectorAll(`.device-card[data-uid] .device-status.online`).length;
         deviceCount.textContent = `${nbDevices} ${nbDevices === 1 ? "device" : "devices"} · ${nbConnected} connected`;
+
+        const pairingRequests = pairingList.querySelectorAll(".pairing-card").length;
+        pairingCount.textContent = `${pairingRequests.length} pending ${pairingRequests.length === 1 ? "request" : "requests"}`;
+
+        pairingList.querySelector(".empty-state")?.remove();
+        if (!pairingRequests) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "empty-state";
+            emptyState.textContent = "No devices are waiting for approval.";
+            pairingList.append(emptyState);
+        }
+
     }
     
 }
 
-function createDeviceCard(device) {
+function createOrUpdateDeviceCard(device) {
 
     const deviceUID = device.uID;
     const isAdmin = device.type == "admin";
@@ -489,6 +511,8 @@ function createDeviceCard(device) {
 
 function updateDeviceCard(card, device) {
     
+    card.removeAttribute("data-unused");
+
     if (device.type == "admin") return;
 
     const name = card.querySelector(".device-savename");
@@ -506,126 +530,109 @@ function updateDeviceCard(card, device) {
 
 }
 
-function refreshPairingRequests(data) {
+function createOrUpdatePairingRequests(device) {
 
-    if (!data || data.start === true) {
+    const deviceMAC = device.mac;
+    const deviceUID = device.uID;
+    const domCard = pairingList.querySelector(`.device-card[data-uid='${deviceUID}']`);
 
-        pairingList.innerHTML = "";
-
+    if (domCard) {
+        updatePairingRequest(domCard, device);
+        return;
     }
 
-    if (data) {
+    const card = document.createElement("article");
+    card.className = "device-card pairing-card";
+    card.dataset.uid = deviceUID;
 
-        for(const device of data.items) {
+    const identity = document.createElement("div");
+    const name = document.createElement("span");
+    name.className = "device-name";
+    name.textContent = device.name || "Unnamed device";
 
-            const deviceMAC = device.mac;
-            const deviceUID = device.uID;
+    const mac = document.createElement("span");
+    mac.className = "device-mac";
+    mac.textContent = deviceMAC;
+    identity.append(name, mac);
 
-            const card = document.createElement("article");
-            card.className = "device-card pairing-card";
-            card.dataset.uid = deviceUID;
+    const status = document.createElement("span");
+    status.className = "device-status pairing";
+    status.textContent = "Awaiting approval";
 
-            const identity = document.createElement("div");
-            const name = document.createElement("span");
-            name.className = "device-name";
-            name.textContent = device.name || "Unnamed device";
+    const codeForm = document.createElement("form");
+    codeForm.className = "pairing-code-form";
 
-            const mac = document.createElement("span");
-            mac.className = "device-mac";
-            mac.textContent = deviceMAC;
-            identity.append(name, mac);
+    const codeLabel = document.createElement("label");
+    codeLabel.textContent = "Code shown on device";
 
-            const status = document.createElement("span");
-            status.className = "device-status pairing";
-            status.textContent = "Awaiting approval";
+    const codeInput = document.createElement("input");
+    codeInput.type = "text";
+    codeInput.inputMode = "numeric";
+    codeInput.maxLength = 8;
+    codeInput.pattern = "[0-9]{8}";
+    codeInput.className = "pairing-code-input";
+    codeInput.placeholder = "8-digit code";
+    codeInput.value = "";
+    codeInput.autocomplete = "one-time-code";
+    codeInput.setAttribute("aria-label", `Pairing code displayed by device ${device.mac}`);
+    codeForm.append(codeLabel, codeInput);
 
-            const codeForm = document.createElement("form");
-            codeForm.className = "pairing-code-form";
+    const approveButton = document.createElement("button");
+    approveButton.type = "submit";
+    approveButton.className = "pairing-approve";
+    approveButton.textContent = "Approve";
+    codeForm.append(approveButton);
 
-            const codeLabel = document.createElement("label");
-            codeLabel.textContent = "Code shown on device";
+    const codeError = document.createElement("small");
+    codeError.className = "pairing-code-error";
+    codeError.setAttribute("role", "status");
+    codeForm.append(codeError);
 
-            const codeInput = document.createElement("input");
-            codeInput.type = "text";
-            codeInput.inputMode = "numeric";
-            codeInput.maxLength = 8;
-            codeInput.pattern = "[0-9]{8}";
-            codeInput.className = "pairing-code-input";
-            codeInput.placeholder = "8-digit code";
-            codeInput.value = "";
-            codeInput.autocomplete = "one-time-code";
-            codeInput.setAttribute("aria-label", `Pairing code displayed by device ${device.mac}`);
-            codeForm.append(codeLabel, codeInput);
+    codeForm.addEventListener("submit", async event => {
+        
+        // event.preventDefault();
+        // const code = codeInput.value.trim();
+        // if (!/^\d{8}$/.test(code)) {
+        //     codeError.textContent = "Enter the 8-digit code shown by the device.";
+        //     return;
+        // }
 
-            const approveButton = document.createElement("button");
-            approveButton.type = "submit";
-            approveButton.className = "pairing-approve";
-            approveButton.textContent = "Approve";
-            codeForm.append(approveButton);
+        // approveButton.disabled = true;
+        // rejectButton.disabled = true;
 
-            const codeError = document.createElement("small");
-            codeError.className = "pairing-code-error";
-            codeError.setAttribute("role", "status");
-            codeForm.append(codeError);
+        // sendWSJsonCommand(wsCom, "pairing.code", { 'uID': device.uID, "code": code });                
 
-            codeForm.addEventListener("submit", async event => {
-                
-                // event.preventDefault();
-                // const code = codeInput.value.trim();
-                // if (!/^\d{8}$/.test(code)) {
-                //     codeError.textContent = "Enter the 8-digit code shown by the device.";
-                //     return;
-                // }
+    });
 
-                // approveButton.disabled = true;
-                // rejectButton.disabled = true;
+    const rejectButton = document.createElement("button");
+    rejectButton.type = "button";
+    rejectButton.className = "reject-device-button";
+    rejectButton.textContent = "Reject";
+    rejectButton.addEventListener("click", async event => {
 
-                // sendWSJsonCommand(wsCom, "pairing.code", { 'uID': device.uID, "code": code });                
+        // event.preventDefault();
 
-            });
+        // approveButton.disabled = true;
+        // rejectButton.disabled = true;
 
-            const rejectButton = document.createElement("button");
-            rejectButton.type = "button";
-            rejectButton.className = "reject-device-button";
-            rejectButton.textContent = "Reject";
-            rejectButton.addEventListener("click", async event => {
+        // sendWSJsonCommand(wsCom, "pairing.reject", { 'uID': device.uID });
 
-                // event.preventDefault();
+    });
 
-                // approveButton.disabled = true;
-                // rejectButton.disabled = true;
+    const actions = document.createElement("div");
+    actions.className = "pairing-actions";
+    actions.append(rejectButton);
 
-                // sendWSJsonCommand(wsCom, "pairing.reject", { 'uID': device.uID });
+    card.append(identity, status, codeForm, actions);
+    pairingList.append(card);
 
-            });
+}
 
-            const actions = document.createElement("div");
-            actions.className = "pairing-actions";
-            actions.append(rejectButton);
+function updatePairingRequest(card, device) {
 
-            card.append(identity, status, codeForm, actions);
-            pairingList.append(card);
+    card.removeAttribute("data-unused");
 
-
-        }
-
-    }
-
-    if (!data || data.end === true) {
-
-        const pairingRequests = pairingList.querySelectorAll(".pairing-card").length;
-
-        pairingCount.textContent = `${pairingRequests.length} pending ${pairingRequests.length === 1 ? "request" : "requests"}`;
-
-        pairingList.querySelector(".empty-state")?.remove();
-        if (!pairingRequests) {
-            const emptyState = document.createElement("p");
-            emptyState.className = "empty-state";
-            emptyState.textContent = "No devices are waiting for approval.";
-            pairingList.append(emptyState);
-        }
-       
-    }
+    
 
 }
 
@@ -671,7 +678,6 @@ async function initialize() {
 
     const status = await getAuthStatus();
 
-    refreshPairingRequests();
     refreshPairingWindow();
 
     wsCom = await connectWebSocket(status => {
@@ -729,16 +735,16 @@ async function connectWebSocket(onStatus) {
                 updateSensorsValue(message.data);
                 break;
 
-            case "pairing.requests":
-                refreshPairingRequests(message.data);
-                break;
-
             case "pairing.remainingms":
                 refreshPairingWindow(true, message.data);
                 break;
 
             case "device.identify":
                 showInfoModal("Info", "I'm here!");
+                break;
+
+            case "devices.list":
+                refreshDevices(message.data);
                 break;
 
             // case "pairing.wrongcode":
@@ -754,10 +760,6 @@ async function connectWebSocket(onStatus) {
             //     });
 
             //     break;
-
-            case "devices.list":
-                refreshDevices(message.data);
-                break;
 
         }
 

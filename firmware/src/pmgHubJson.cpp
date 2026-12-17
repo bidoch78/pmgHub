@@ -94,31 +94,57 @@ namespace pmgHub::json {
 
     }
 
-    void sendDevicesListToAdmin(pmgHub::services& serv) {
+    // void sendDevicesListToAdmin(pmgHub::services& serv) {
         
-        JsonDocument msg;
-        msg["type"] = "devices.list";
-        JsonObject jData = msg["data"].to<JsonObject>();        
+    //     JsonDocument msg;
+    //     msg["type"] = "devices.list";
+    //     JsonObject jData = msg["data"].to<JsonObject>();        
 
-        wsClientSession* anAdminAccount = serv.getCSManager().getFirstAdmin();
+    //     wsClientSession* anAdminAccount = serv.getCSManager().getFirstAdmin();
 
-        if (anAdminAccount == nullptr) return;
+    //     if (anAdminAccount == nullptr) return;
 
-        pmgHub::json::chunkedJsonData chunker(msg, [&]() {
-            serv.getCSManager().broadcastToWebAdmin(msg);
-        }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin        
+    //     pmgHub::json::chunkedJsonData chunker(msg, [&]() {
+    //         serv.getCSManager().broadcastToWebAdmin(msg);
+    //     }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin        
 
-        serv.getDevices().forEachRegisteredDevices([&](dUID_t id, const device& d) {
-            chunker.add(jData, [&](JsonObject obj) {
-                deviceToJson(obj, d);
-            });
-        });
+    //     serv.getDevices().forEachRegisteredDevices([&](dUID_t id, const device& d) {
+    //         chunker.add(jData, [&](JsonObject obj) {
+    //             deviceToJson(obj, d);
+    //         });
+    //     });
 
-        chunker.finish(jData);
+    //     chunker.finish(jData);
 
-    }
+    // }
 
-    void sendPairingListToAdmin(pmgHub::services& serv) {
+    // void sendPairingListToAdmin(pmgHub::services& serv) {
+
+    //     JsonDocument msg;
+    //     msg["type"] = "pairing.requests";
+    //     JsonObject jData = msg["data"].to<JsonObject>();              
+
+    //     wsClientSession* anAdminAccount = serv.getCSManager().getFirstAdmin();
+
+    //     if (anAdminAccount == nullptr) return;
+
+    //     pmgHub::json::chunkedJsonData chunker(msg, [&]() {
+    //         serv.getCSManager().broadcastToWebAdmin(msg);
+    //     }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin            
+
+    //     serv.getPairing().forEach([&](const device* d) {
+    //         if (d == nullptr) return;
+    //         chunker.add(jData, [&](JsonObject obj) {
+    //             obj["mac"] = d->getMAC();
+    //             obj["uID"] = d->getUID();
+    //         });
+    //     });
+
+    //     chunker.finish(jData);
+
+    // }
+
+    void sendRegisteredAndPairingReqDevices(pmgHub::services& serv) {
 
         JsonDocument msg;
         msg["type"] = "pairing.requests";
@@ -132,11 +158,19 @@ namespace pmgHub::json {
             serv.getCSManager().broadcastToWebAdmin(msg);
         }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin            
 
+        serv.getDevices().forEachRegisteredDevices([&](dUID_t id, const device& d) {
+            chunker.add(jData, [&](JsonObject obj) {
+                deviceToJson(obj, d);
+                obj["_t"] = "d"; // add identity tag
+            });
+        });
+
         serv.getPairing().forEach([&](const device* d) {
             if (d == nullptr) return;
             chunker.add(jData, [&](JsonObject obj) {
                 obj["mac"] = d->getMAC();
                 obj["uID"] = d->getUID();
+                obj["_t"] = "p"; // add identity tag
             });
         });
 

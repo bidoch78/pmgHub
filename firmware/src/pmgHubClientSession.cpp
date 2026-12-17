@@ -134,8 +134,7 @@ namespace pmgHub {
 
             ////////////////////////////////////////
             // Send devices & pairing requests to admins
-            pmgHub::json::sendDevicesListToAdmin(*_device.getServices());
-            pmgHub::json::sendPairingListToAdmin(*_device.getServices());
+            pmgHub::json::sendRegisteredAndPairingReqDevices(*_device.getServices());
 
             return { procError::None };
 
@@ -159,7 +158,7 @@ namespace pmgHub {
             pairing.addPairingDevice(_device, pairingCode);
             
             //Send pairing requests to admins
-            pmgHub::json::sendPairingListToAdmin(*_device.getServices());
+            pmgHub::json::sendRegisteredAndPairingReqDevices(*_device.getServices());
 
             return { procError::None };
 

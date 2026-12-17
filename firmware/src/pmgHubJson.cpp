@@ -144,10 +144,10 @@ namespace pmgHub::json {
 
     // }
 
-    void sendRegisteredAndPairingReqDevices(pmgHub::services& serv) {
+    void sendRegisteredAndPairingReqDevicesToAdmin(pmgHub::services& serv) {
 
         JsonDocument msg;
-        msg["type"] = "pairing.requests";
+        msg["type"] = "devices.list";
         JsonObject jData = msg["data"].to<JsonObject>();              
 
         wsClientSession* anAdminAccount = serv.getCSManager().getFirstAdmin();

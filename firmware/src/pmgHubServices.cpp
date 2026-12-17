@@ -13,7 +13,7 @@ namespace pmgHub {
             if (_csManager.remove(uID)) deviceCloseConnection(uID, false);
         });
 
-        pmgHub::json::sendRegisteredAndPairingReqDevices(*this);
+        pmgHub::json::sendRegisteredAndPairingReqDevicesToAdmin(*this);
 
     }
 
@@ -33,7 +33,7 @@ namespace pmgHub {
         if (!currDevice->isPersistent()) _devices.unregister(*currDevice);
 
         if (send) {
-            pmgHub::json::sendRegisteredAndPairingReqDevices(*this);
+            pmgHub::json::sendRegisteredAndPairingReqDevicesToAdmin(*this);
         }
 
     }

@@ -143,7 +143,7 @@ function renderDevice(device) {
 function updatePairingCodeDisplay(device) {
     if (!device) return;
     const pairingCode = device.getCard().querySelector(".device-pairing-code");
-    pairingCode.hidden = Boolean(device.token);
+    pairingCode.hidden = false;
     pairingCode.querySelector(".pairing-code-value").textContent = device.pairingCode || "--------";
 }
 
@@ -212,11 +212,7 @@ async function connectDevice(device) {
     }
 
     if (data.socket && data.socket.readyState < WebSocket.CLOSING) return;
-
-    if (!data.device.token) {
-        updatePairingCodeDisplay(data.device);
-    }
-
+    
     data.disconnecting = false;
     setConnectionState(data.device, "connecting");
 
@@ -247,45 +243,46 @@ async function connectDevice(device) {
             return;
         }
 
-        let message = null;
-        if (event.data.startsWith("J:")) message = event.data.substr(2);
+        let message = (event.data.startsWith("J:")) ? event.data.substr(2) : event.data;
 
         try {
-            message = JSON.parse(event.data);
+            message = JSON.parse(message);
         } catch {
             return;
         }
 
-//         if (message.type === "pairing.pending") {
-//             const deviceCard = data.device.getCard();
-//             deviceCard.querySelector(".token-input").value = "";
-//             deviceCard.querySelector(".pair-state").textContent = "No valid token - awaiting hub approval";
-//             setConnectionState(data.device, "waiting");
-//             setMessage("Pairing request sent. Approve this device in the pmgHub dashboard.");
-//             return;
-//         }
+        if (message.type === "pairing.pending") {
+            const deviceCard = data.device.getCard();
+            updatePairingCodeDisplay(data.device);                 
+            deviceCard.querySelector(".token-input").value = "";
+            deviceCard.querySelector(".pair-state").textContent = "No valid token - awaiting hub approval";
+            setConnectionState(data.device, "waiting");
+            setMessage("Pairing request sent. Approve this device in the pmgHub dashboard.");
+            return;
+        }
 
-//         if (message.type === "pairing.rejected") {
-//             const reason = message.data === "PAIRING_WINDOW_CLOSED"
-//                 ? "Open the hub pairing window, then retry."
-//                 : "Pairing was rejected by the hub.";
-//             setConnectionState(data.device, "error", "Pairing unavailable");
-//             setMessage(reason);
-//             return;
-//         }
+        if (message.type === "device.authenticated") {
+            setConnectionState(data.device, "connected");
+            data.device.nonce = message.data.nonce;
+            if (message.data.token) data.device.token = message.data.token; //Received only 1 time after pairing
+            const deviceCard = data.device.getCard();
+            deviceCard.querySelector(".pair-state").textContent = "Token stored locally · authenticated";
+            deviceCard.querySelector(".device-live-reading").classList.remove("is-inactive");
+            deviceCard.querySelector(".token-input").value = data.device.token;
+            deviceCard.querySelector(".device-pairing-code").hidden = true;
+            setMessage("Device connected to pmgHub.");
 
-//         if (message.type === "device.authenticated") {
-//             setConnectionState(data.device, "connected");
-//             data.device.token = message.data.token;
-//             const deviceCard = data.device.getCard();
-//             deviceCard.querySelector(".pair-state").textContent = "Token stored locally · authenticated";
-//             deviceCard.querySelector(".device-live-reading").classList.remove("is-inactive");
-//             deviceCard.querySelector(".token-input").value = data.device.token;
-// //             sensorPanel.hidden = false;
-//             setMessage("Device connected to pmgHub.");
+            signNonce(data.device.token, data.device.nonce).then(checkSignature => {
+                const msgCheck = `Nonce: ${message.data.nonce}\nSignature RCV: ${message.data.signature}\nSignature CHK: ${checkSignature}`;
+                deviceCard.querySelector(".checksignature-input").value = msgCheck;
+            })
+            .catch(error => {
+                deviceCard.querySelector(".checksignature-input").value = "Signature error: " + error;
+            });
+
 //             data.socket.send(JSON.stringify({ type: "sensors.read", data: [ "engine.coolant-temp" ] }));
-//             return;
-//         }
+            return;
+        }
 
 //         if (message.type === "sensors.value") {
 // //             sensorPanel.hidden = false;
@@ -294,14 +291,14 @@ async function connectDevice(device) {
 
     });
 
-    data.socket.addEventListener("error", () => {
-        setConnectionState(data.device, "error");
+    data.socket.addEventListener("error", event => {
+        setConnectionState(data.device);
         setMessage("Unable to connect to the hub WebSocket.");
     });
 
     data.socket.addEventListener("close", event => {
 
-        if (event.code === 4200) {
+        if (event.code === 4110) {
             setConnectionState(data.device, "reject");
         }
         else {
@@ -404,6 +401,4 @@ window.addEventListener("pagehide", () => {
 });
 
 hubUrlInput.value = "http://localhost:3000";
-hubUrlInput.value = "http://192.168.1.65";
-
-alert("IL FAUT REGARDER LA PARTIE HMAC & UTILISER POUR LE SIMULATEUR LE MEME ALGO DE HASH");
+//hubUrlInput.value = "http://192.168.1.65";

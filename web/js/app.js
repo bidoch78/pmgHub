@@ -590,17 +590,17 @@ function createOrUpdatePairingRequests(device) {
 
     codeForm.addEventListener("submit", async event => {
         
-        // event.preventDefault();
-        // const code = codeInput.value.trim();
-        // if (!/^\d{8}$/.test(code)) {
-        //     codeError.textContent = "Enter the 8-digit code shown by the device.";
-        //     return;
-        // }
+        event.preventDefault();
+        const code = codeInput.value.trim();
+        if (!/^\d{8}$/.test(code)) {
+            codeError.textContent = "Enter the 8-digit code shown by the device.";
+            return;
+        }
 
-        // approveButton.disabled = true;
-        // rejectButton.disabled = true;
+        approveButton.disabled = true;
+        rejectButton.disabled = true;
 
-        // sendWSJsonCommand(wsCom, "pairing.code", { 'uID': device.uID, "code": code });                
+        sendWSJsonCommand(wsCom, "pairing.code", { 'uID': device.uID, "code": code });                
 
     });
 
@@ -610,12 +610,12 @@ function createOrUpdatePairingRequests(device) {
     rejectButton.textContent = "Reject";
     rejectButton.addEventListener("click", async event => {
 
-        // event.preventDefault();
+        event.preventDefault();
 
-        // approveButton.disabled = true;
-        // rejectButton.disabled = true;
+        approveButton.disabled = true;
+        rejectButton.disabled = true;
 
-        // sendWSJsonCommand(wsCom, "pairing.reject", { 'uID': device.uID });
+        sendWSJsonCommand(wsCom, "pairing.reject", { 'uID': device.uID });
 
     });
 
@@ -747,19 +747,19 @@ async function connectWebSocket(onStatus) {
                 refreshDevices(message.data);
                 break;
 
-            // case "pairing.wrongcode":
+            case "pairing.wrongcode":
                 
-            //     card = pairingList.querySelector(`.pairing-card[data-uid='${message.data.uID}']`);
-            //     if (!card) return;
+                card = pairingList.querySelector(`.pairing-card[data-uid='${message.data.uID}']`);
+                if (!card) return;
 
-            //     const target = card.querySelector(`.pairing-code-error`);
-            //     if (target) target.textContent = `Wrong pairing code. You have ${message.data.remainingAttempts} attempt(s) remaining.`;
+                const target = card.querySelector(`.pairing-code-error`);
+                if (target) target.textContent = `Wrong pairing code. You have ${message.data.remainingAttempts} attempt(s) remaining.`;
 
-            //     const button = card.querySelectorAll('button').forEach(button => {
-            //         button.disabled = false;
-            //     });
+                const button = card.querySelectorAll('button').forEach(button => {
+                    button.disabled = false;
+                });
 
-            //     break;
+                break;
 
         }
 

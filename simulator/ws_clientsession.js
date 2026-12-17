@@ -18,7 +18,8 @@ class WSClientSession {
         MissingTicket:          4104,
         InvalidTicket:          4105,
         PairingNotAvailaible:   4103,
-        InvalidCommand:         4102
+        InvalidCommand:         4102,
+        PairingReject:          4110
     });
 
     static getErrorMessage(error) {
@@ -29,6 +30,7 @@ class WSClientSession {
             case this.procError.InvalidTicket:        return "Invalid ticket";
             case this.procError.PairingNotAvailaible: return "Unauthorized";
             case this.procError.InternalError:        return "Internal error";
+            case this.procError.PairingReject:        return "Pairing rejected";
             default:                                  return "Unknown error";
         }
     };
@@ -156,42 +158,55 @@ class WSClientSession {
 
         }
         else {
-            
-            const pairing = this._device.services.getPairing();
 
-        //                 // Standard
-        //                 if (message.data && message.data.mac && message.data.nonce && message.data.signature) {
+            // Standard
+            if (jsonMessage.data && jsonMessage.data.mac && jsonMessage.data.nonce && jsonMessage.data.signature) {
 
-        //                     console.log("Device connection - init");
-        //                     const device = devices.getPersistentDeviceByMAC(message.data.mac);
+                console.log("Device connection - init");
+                const device = devices.getPersistentDeviceByMAC(jsonMessage.data.mac);
 
-        //                     if (device) {
-        //                         console.log(`Device ${message.data.mac} found`);
-        //                         //calculate signature
-        //                         const expected = crypto.createHmac("sha256", Buffer.from(device.token, "hex")).update(message.data.nonce, "utf8").digest("hex");
-        //                         console.log(`${device.token} - ${message.data.nonce}`);
-        //                         if (expected == message.data.signature) {
-        //                             console.log(`Device connection - Signature validated`);
-        //                             console.log(`Device ${message.data.mac} accepted`);
-        //                             //Update the connection device with device
-        //                             devices.swapDevice(device, this._device);
-        //                             this._device.nonce = message.data.nonce; //keep the new nonce
-        //                             this._rxtx.sendJson(this._ws, { type: "device.authenticated", "data": devices.connectDevice(this._device, false) });
-        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-        //                             break;
-        //                         }  
-        //                         else {
-        //                             console.log(`Device connection - Signature error`);
-        //                         }
-        //                     }
-        //                     else {
-        //                         console.log(`Device connection - ${message.data.mac} not found`);
-        //                     }
+                if (device) {
+                    console.log(`Device ${jsonMessage.data.mac} found`);
+                    //calculate signature
+                    const expected = crypto.createHmac("sha256", Buffer.from(device.token, "hex")).update(jsonMessage.data.nonce, "utf8").digest("hex");
+                    console.log(`Check Signature | token: ${device.token} | nonce:${jsonMessage.data.nonce}`);
+                    if (expected == jsonMessage.data.signature) {
+                        console.log(`Device connection - Signature validated`);
+                        console.log(`Device ${jsonMessage.data.mac} accepted`);
+                        //Update the connection device with device
+                        devices.swapDevice(device, this._device);
+                        this._device.nonce = jsonMessage.data.nonce; //keep the new nonce
 
-        //                 }
+                        devices.connectDevice(this._device);
+
+                        //Send authentification data
+                        const authData = {
+                            nonce: this._device.nonce,
+                            signature: crypto.createHmac("sha256", Buffer.from(this._device.token, "hex")).update(this._device.nonce, "utf8").digest("hex")
+                        };
+
+                        csManager.sendToDevice(this._device.uID, WSRxTx.dType.Json, { type: "device.authenticated", "data": authData });
+
+                        //Update devices lists
+                        this._device.services.sendRegisteredAndPairingRequestDevicesToAdmin();
+
+                        return new WSClientSession.processReturn(WSClientSession.procError.None);
+
+                    }  
+                    else {
+                        console.log(`Device connection - Signature error`);
+                    }
+                }
+                else {
+                    console.log(`Device connection - ${jsonMessage.data.mac} not found`);
+                }
+
+            }
 
             //////////////////////////////////////////////////
             // Pairing
+
+            const pairing = this._device.services.getPairing();
 
             const checkPairing = pairing.checkDevicePairingConnect(jsonMessage.data);    
             if (checkPairing !== true) {
@@ -204,7 +219,9 @@ class WSClientSession {
 
             //save the pairing request
             pairing.addPairingDevice(this._device, jsonMessage.data);
-            
+
+            this._rxtx.sendJson(this._ws, { type: "pairing.pending" });
+
             this._device.services.sendRegisteredAndPairingRequestDevicesToAdmin();
 
             return new WSClientSession.processReturn(WSClientSession.procError.None);
@@ -273,6 +290,83 @@ class WSClientSession {
 
     }
 
+    pairingCode(jsonMessage) {
+
+        if (this._device.isWebAdmin && jsonMessage.data && jsonMessage.data.uID) {
+            
+            const pairing = this._device.services.getPairing();
+            const devices = this._device.services.getDevices();
+            const csManager = this._device.services.getCSManager();
+
+            const check = pairing.checkPairingCode(jsonMessage.data.uID, jsonMessage.data.code);
+            if (check.validate) {
+
+                //Device paired!!!
+                const devicePaired = devices.getDeviceByuID(jsonMessage.data.uID);
+
+                pairing.removePairindDevice(devicePaired);
+                devicePaired.updateToken();
+                devicePaired.generateNonce();
+                devices.setPersistent(devicePaired, true);
+
+                //Remove all previous MAC (if there is a token update)
+                devices.cleanMACDevices(devicePaired);
+
+                //Send authentification data
+                const authData = {
+                    token: devicePaired.token,
+                    nonce: devicePaired.nonce,
+                    signature: crypto.createHmac("sha256", Buffer.from(devicePaired.token, "hex")).update(devicePaired.nonce, "utf8").digest("hex")
+                };
+
+                csManager.sendToDevice(devicePaired.uID, WSRxTx.dType.Json, { type: "device.authenticated", "data": authData });
+
+                //Update devices lists
+                this._device.services.sendRegisteredAndPairingRequestDevicesToAdmin();
+
+            }
+            else {
+
+                if (check.remainingAttempts) {
+                    this._rxtx.sendJson(this._ws, { type: "pairing.wrongcode", "data": { 'uID': jsonMessage.data.uID , 'remainingAttempts': check.remainingAttempts } });
+                }
+                else {
+                    //Reject
+                    return new WSClientSession.processReturn(WSClientSession.procError.PairingReject);
+                }
+
+            }
+
+            return new WSClientSession.processReturn(WSClientSession.procError.None);
+
+        }
+
+        return new WSClientSession.processReturn(WSClientSession.procError.InvalidCommand);
+
+    }
+
+    deviceReject(jsonMessage) {
+
+        if (this._device.isWebAdmin && jsonMessage.data && jsonMessage.data.uID) {
+
+            const devices = this._device.services.getDevices();
+            const csManager = this._device.services.getCSManager();
+
+            console.log("reject device: " + jsonMessage.data.uID);
+            const deviceRejected = devices.getDeviceByuID(jsonMessage.data.uID);
+            devices.setPersistent(deviceRejected, false);
+            csManager.close(deviceRejected.uID, WSClientSession.procError.PairingReject, WSClientSession.getErrorMessage(WSClientSession.procError.PairingReject));
+
+            this._device.services.sendRegisteredAndPairingRequestDevicesToAdmin();
+
+            return new WSClientSession.processReturn(WSClientSession.procError.None);
+
+        }
+
+        return new WSClientSession.processReturn(WSClientSession.procError.InvalidCommand);
+
+    }
+
     onMessage(rawMessage, isbinary) {
 
         this._rxtx.readData(rawMessage, isbinary);
@@ -308,6 +402,15 @@ class WSClientSession {
 
                     case "device.identify":
                         err = this.deviceIdentify(message);
+                        break;
+
+                    case "pairing.code":
+                        err = this.pairingCode(message);
+                        break;
+
+                    case "pairing.reject":
+                    case "device.reject":
+                        err = this.deviceReject(message);
                         break;
 
                 }
@@ -365,73 +468,6 @@ class WSClientSession {
         //                     boolInvalidCommand = true;
         //                 }
 
-        //                 break;
-
-        //             case "pairing.reject":
-        //             case "device.reject":
-
-        //                 if (this._device.isWebAdmin) {
-        //                     if (message.data && message.data.uID) {
-        //                         console.log("reject device: " + message.data.uID);
-        //                         const deviceRejected = devices.getDeviceByuID(message.data.uID);
-        //                         devices.setPersistent(deviceRejected, false);
-        //                         if (!csManager.close(deviceRejected.uID)) {
-        //                             //if return false, device is not connected so clean here
-        //                             devices.unregister(deviceRejected);
-        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-        //                         }
-        //                     }
-        //                 }
-        //                 else {
-        //                     boolInvalidCommand = true;
-        //                 }
-
-        //                 break;
-
-            
-        //             case "pairing.code":
-                        
-        //                 if (this._device.isWebAdmin) {
-        //                     if (message.data && message.data.uID) {
-                                
-        //                         const check = pairing.checkPairingCode(message.data.uID, message.data.code);
-        //                         if (check.validate) {
-
-        //                             //Device paired!!!
-        //                             console.log("Device accepted");
-
-        //                             const devicePaired = devices.getDeviceByuID(message.data.uID);
-
-        //                             pairing.removePairindDevice(devicePaired);
-        //                             devicePaired.updateToken();
-        //                             devices.setPersistent(devicePaired, true);
-
-        //                             const devicePairedWS = csManager.getById(devicePaired.uID);
-        //                             devicePairedWS.client.getRxTx().sendJson(devicePairedWS.client.getWebSocket(), { type: "sensors.list", "data": this._device.services.getSensors().get(sensorsList, true) });
-
-        //                             //Remove all previous MAC (if there is a token update)
-        //                             devices.cleanMACDevices(devicePaired);
-
-        //                             //Update pairing list on webAdmin
-        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "pairing.requests", "data": pairing.getPairingDevices(true) });
-        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-
-        //                         }
-        //                         else {
-        //                             if (check.remainingAttempts) {
-        //                                 this._rxtx.sendJson(this._ws, { type: "pairing.wrongcode", "data": { 'uID': message.data.uID , 'remainingAttempts': check.remainingAttempts } });
-        //                             }
-        //                             else {
-        //                                 //Reject
-        //                                 csManager.close(message.data.uID);
-        //                             }
-        //                         }
-
-        //                     }
-        //                 }
-        //                 else {
-        //                     boolInvalidCommand = true;
-        //                 }
         //                 break;
 
         //             case "device.connect":

@@ -158,20 +158,6 @@ class PairingDeviceManager {
 
         }
 
-        if (forMessage) {
-            devData.push({
-                uID: crypto.randomUUID(),
-                mac: Devices.generateMacAddress(),
-                _t: "p"
-            });
-            devData.push({
-                uID: crypto.randomUUID(),
-                mac: Devices.generateMacAddress(),
-                _t: "p"
-            });
-
-        }
-
         return devData;
         
     }

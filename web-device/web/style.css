@@ -94,10 +94,10 @@ h1 { margin: 0; font-size: clamp(32px, 5vw, 47px); line-height: 1.1; }
 .hub-details h2 { margin: 0 0 4px; font-size: 15px; }
 .hub-details p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .hub-url-label, .field-label { color: #9caab2; font-size: 10px; font-weight: 700; letter-spacing: .06em; }
-.hub-url-input, .mac-input, .token-input { min-width: 0; height: 39px; padding: 0 11px; border: 1px solid #33414a; border-radius: 8px; outline: none; background: #11191e; color: #e5edf0; font-size: 11px; }
+.hub-url-input, .mac-input, .token-input, .checksignature-input { min-width: 0; height: 39px; padding: 0 11px; border: 1px solid #33414a; border-radius: 8px; outline: none; background: #11191e; color: #e5edf0; font-size: 11px; }
 .hub-url-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(88 214 176 / 9%); }
 .mac-input, .token-input { color: #9aa8b0; font: 11px 'SFMono-Regular', Consolas, monospace; letter-spacing: .02em; }
-.token-input { width: 100%; height: auto; min-height: 52px; padding: 9px 11px; resize: vertical; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--accent); }
+.token-input, .checksignature-input { width: 100%; height: auto; min-height: 52px; padding: 9px 11px; resize: vertical; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--accent); }
 
 .devices-section { margin-top: 54px; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 18px; }

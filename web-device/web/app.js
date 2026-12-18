@@ -211,6 +211,8 @@ async function connectDevice(device) {
         data = deviceData.get(device.mac);
     }
 
+    device.pairingCode = createPairingCode();
+
     if (data.socket && data.socket.readyState < WebSocket.CLOSING) return;
     
     data.disconnecting = false;
@@ -375,7 +377,6 @@ document.getElementById("createDeviceButton").addEventListener("click", () => {
     const device = {
         mac: mac,
         token: enteredToken,
-        pairingCode: createPairingCode(),
         getMacId: function() { return `mac${this.mac.replaceAll(':', '_')}` },
         getCard: function() { return deviceList.querySelector(`#mac${this.mac.replaceAll(':', '_')}`); }
     };

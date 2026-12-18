@@ -355,9 +355,10 @@ class WSClientSession {
             console.log("reject device: " + jsonMessage.data.uID);
             const deviceRejected = devices.getDeviceByuID(jsonMessage.data.uID);
             devices.setPersistent(deviceRejected, false);
-            csManager.close(deviceRejected.uID, WSClientSession.procError.PairingReject, WSClientSession.getErrorMessage(WSClientSession.procError.PairingReject));
-
-            this._device.services.sendRegisteredAndPairingRequestDevicesToAdmin();
+            // if closing return true so it means websocket is connected so no need to send the list (it will be done automatically)
+            if (!csManager.close(deviceRejected.uID, WSClientSession.procError.PairingReject, WSClientSession.getErrorMessage(WSClientSession.procError.PairingReject))) {
+                this._device.services.sendRegisteredAndPairingRequestDevicesToAdmin();
+            }
 
             return new WSClientSession.processReturn(WSClientSession.procError.None);
 

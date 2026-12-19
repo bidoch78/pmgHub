@@ -42,7 +42,15 @@ namespace pmgHub {
                     else if (type == "device.identify") {
                         err = deviceIdentify(doc);
                         if (err.error == procError::None) return;
-                    }               
+                    }
+                    else if (type == "pairing.code") {
+                        err = pairingCode(doc);
+                        if (err.error == procError::None) return;
+                    }
+                    else if (type == "pairing.reject" || type == "device.reject") {
+                        err = deviceReject(doc);
+                        if (err.error == procError::None) return;
+                    }
              
                     if (err.error == procError::None) err = { procError::InvalidCommand };
 

@@ -277,7 +277,7 @@ namespace pmgHub {
         }
 
         if (check.remainingAttempts) {
-
+            json::sendPairingWrongCode(_ws, dUID, check.remainingAttempts);
             return { procError::None };
         }
 

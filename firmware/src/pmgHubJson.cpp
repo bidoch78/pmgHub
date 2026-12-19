@@ -202,6 +202,19 @@ namespace pmgHub::json {
 
     }
 
+    void sendPairingWrongCode(pmg::core::webSocket& ws, const dUID_t& duid, uint32_t remainingAttempts) {
+
+        JsonDocument msg;
+        msg["type"] = "pairing.wrongcode";
+        JsonObject jData = msg["data"].to<JsonObject>();      
+        
+        jData["uID"] = duid; 
+        jData["remainingAttempts"] = remainingAttempts;
+
+        ws.sendJson(msg);
+
+    }
+
     ///////////////////////////////////////////////////////////
     ///////////////////////////////////////////////////////////
     ///////////////////////////////////////////////////////////

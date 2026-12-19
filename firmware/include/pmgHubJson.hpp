@@ -26,6 +26,7 @@ namespace pmgHub {
         void sendPairingRemainingTimeToAdmin(pmgHub::services& serv, uint32_t ms);
         void sendRegisteredAndPairingReqDevicesToAdmin(pmgHub::services& serv);
         void sendAuthentificationData(pmg::core::webSocket& ws, const token_t& token, const std::string& nonce, const std::string&signature);
+        void sendPairingWrongCode(pmg::core::webSocket& ws, const dUID_t& duid, uint32_t remainingAttempts);
 
         class chunkedJsonData {
 

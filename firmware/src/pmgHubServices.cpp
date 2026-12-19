@@ -9,11 +9,16 @@ namespace pmgHub {
 
         LOG_APPLICATION(pmg::core::log::PAIRING, "Remove all pairing devices");
         
+        uint32_t countRemoved = 0;
+
         _pairing.forEach([&](const dUID_t uID) {
-            if (_csManager.remove(uID)) deviceCloseConnection(uID, false);
+            if (_csManager.remove(uID)) { 
+                countRemoved++; 
+                deviceCloseConnection(uID, false); 
+            }
         });
 
-        pmgHub::json::sendRegisteredAndPairingReqDevicesToAdmin(*this);
+        if (countRemoved) pmgHub::json::sendRegisteredAndPairingReqDevicesToAdmin(*this);
 
     }
 

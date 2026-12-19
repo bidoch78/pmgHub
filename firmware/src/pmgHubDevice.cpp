@@ -41,6 +41,12 @@ namespace pmgHub {
     bool device::isPairing() const  { return _pairing; }
     void device::setPairing(bool p) { _pairing = p; }
     
+    const token_t& device::getToken() const { return _token; }
+    void device::setToken(const token_t token) { _token = token; }
+
+    const std::string& device::getNonce() const { return _nonce; }
+    void device::setNounce(const std::string nonce) { _nonce = nonce; }
+
     void device::startListenAllSensors() {
 
         _sensors.clear();

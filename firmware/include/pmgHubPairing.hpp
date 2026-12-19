@@ -54,7 +54,7 @@ namespace pmgHub {
 
             void addPairingDevice(device& d, std::string &pairingCode);
             void removePairindDevice(device& d);
-            checkReturnPairingCode checkPairingCode(dUID_t uID, std::string& code);
+            checkReturnPairingCode checkPairingCode(dUID_t& uID, std::string& code);
 
             std::vector<dUID_t> cleanPairingDevices();
             uint32_t pairingDeviceCount();

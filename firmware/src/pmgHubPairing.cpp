@@ -75,7 +75,7 @@ namespace pmgHub {
         LOG_APPLICATION(pmg::core::log::PAIRING, "Pairing remove device %s - count: %d", d.getUID().c_str(), _pairingDevices.size());
     }
 
-    pairingDevices::checkReturnPairingCode pairingDevices::checkPairingCode(dUID_t uID, std::string& code) {
+    pairingDevices::checkReturnPairingCode pairingDevices::checkPairingCode(dUID_t& uID, std::string& code) {
 
         auto it = _pairingDevices.find(uID);
         if (it == _pairingDevices.end()) return checkReturnPairingCode { false, 0 };

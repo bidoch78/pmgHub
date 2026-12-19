@@ -23,6 +23,7 @@ namespace pmgHub {
             void unregister(device& d);
             void unregisterByUID(const dUID_t& uID);
             void disconnectDevice(device& d);
+            void cleanMACDevices(const device& d);
 
             template<typename Func> 
             void forEachRegisteredDevices(Func&& func) const {

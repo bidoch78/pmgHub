@@ -12,13 +12,14 @@ namespace pmgHub {
         private:
 
             enum class procError : uint16_t {
-                None = 0,
-                InternalError = 4000,
-                InvalidData = 4101,
-                MissingTicket = 4104,
-                InvalidTicket = 4105,
-                PairingNotAvailaible = 4103,
-                InvalidCommand = 4102
+                None                    = 0,
+                InternalError           = 4000,
+                InvalidData             = 4101,
+                MissingTicket           = 4104,
+                InvalidTicket           = 4105,
+                PairingNotAvailaible    = 4103,
+                InvalidCommand          = 4102,
+                PairingReject           = 4110
             };
 
             struct processReturn {
@@ -36,6 +37,7 @@ namespace pmgHub {
                     case procError::InvalidTicket:          return "Invalid ticket";
                     case procError::PairingNotAvailaible:   return "Unauthorized";
                     case procError::InternalError:          return "Internal error";
+                    case procError::PairingReject:          return "Pairing rejected";
                     default:                                return "Unknown error";
                 }
             };
@@ -49,7 +51,9 @@ namespace pmgHub {
             processReturn sensorsRead(const JsonDocument& doc);
             processReturn pairingWindow(const JsonDocument& doc);
             processReturn deviceIdentify(const JsonDocument& doc);
-
+            processReturn pairingCode(const JsonDocument& doc);
+            processReturn deviceReject(const JsonDocument& doc);
+            
         public:
 
             wsClientSession(webSocket& ws, device& dv);

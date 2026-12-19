@@ -188,6 +188,24 @@ namespace pmgHub::json {
 
     }
 
+    void sendAuthentificationData(pmg::core::webSocket& ws, const token_t& token, const std::string& nonce, const std::string&signature) {
+
+        JsonDocument msg;
+        msg["type"] = "device.authenticated";
+        JsonObject jData = msg["data"].to<JsonObject>();      
+        
+        jData["token"] = token; 
+        jData["nonce"] = nonce;
+        jData["signature"] = signature;
+
+        ws.sendJson(msg);
+
+    }
+
+    ///////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////
     //////////////////// JSON CHUNKER
 
     void chunkedJsonData::add(JsonObject toJ, chunkedJsonData::ItemBuilder builder) {

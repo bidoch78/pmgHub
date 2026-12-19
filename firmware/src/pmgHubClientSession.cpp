@@ -102,13 +102,13 @@ namespace pmgHub {
             msg["type"] = "init.sensorunit";
             JsonObject jData = msg["data"].to<JsonObject>();
 
-            pmgHub::json::chunkedJsonData chunker(msg, [&]() {
+            json::chunkedJsonData chunker(msg, [&]() {
                 _ws.sendJson(msg);
             }, _ws.tx().getBufferSize() - 100); //add bit of margin
 
             _device.getServices()->getSensors().forEach([&](sensorId id, const sensor& s) {
                 chunker.add(jData, [&](JsonObject obj) {
-                    pmgHub::json::sensorToJson(obj, s, true);
+                    json::sensorToJson(obj, s, true);
                     obj["_t"] = "s";
                 });
             });
@@ -121,7 +121,7 @@ namespace pmgHub {
                     obj["type"] = std::to_string(tId);
                     JsonArray uArray = obj["units"].to<JsonArray>();
                     for(const auto& unitD: lstUnits) {
-                        pmgHub::json::unitToJson(uArray.add<JsonObject>(), unitD, false);
+                        json::unitToJson(uArray.add<JsonObject>(), unitD, false);
                     }
                 });
 
@@ -134,14 +134,14 @@ namespace pmgHub {
 
             ////////////////////////////////////////
             // Send devices & pairing requests to admins
-            pmgHub::json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
+            json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
 
             return { procError::None };
 
         }
         else {
 
-            pmgHub::pairingDevices& pairing = _device.getServices()->getPairing();
+            pairingDevices& pairing = _device.getServices()->getPairing();
             std::string mac = data["mac"] | "";
             std::string pairingCode = data["pairingCode"] | "";
 
@@ -158,7 +158,7 @@ namespace pmgHub {
             pairing.addPairingDevice(_device, pairingCode);
             
             //Send pairing requests to admins
-            pmgHub::json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
+            json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
 
             return { procError::None };
 
@@ -215,6 +215,86 @@ namespace pmgHub {
             JsonDocument msg;
             msg["type"] = "device.identify";
             cliSession->getWebSocket().sendJson(msg);
+        }
+
+        return { procError::None };
+
+    }
+
+
+    wsClientSession::processReturn wsClientSession::pairingCode(const JsonDocument& doc) {
+
+        if (!_device.isWebAdmin()) return { procError::InvalidCommand };
+
+        JsonObjectConst data = doc["data"].as<JsonObjectConst>();
+        if (data.isNull()) return { procError::InvalidData };
+
+        dUID_t dUID = data["uID"] | "";
+        std::string code = data["code"] | "";
+
+        if (dUID == "" || code == "") return { procError::InvalidData };
+
+        pairingDevices& pairing = _device.getServices()->getPairing();
+        pairingDevices::checkReturnPairingCode check = pairing.checkPairingCode(dUID, code);
+
+        if (check.validate) {
+
+            devices& ds = _device.getServices()->getDevices();
+            device* devicePaired = ds.get(dUID);
+            wsClientSession* wsDevicePaired = _device.getServices()->getCSManager().find(dUID);
+
+            if (wsDevicePaired == nullptr) return { procError::InternalError };
+
+            pairing.removePairindDevice(*devicePaired);
+            devicePaired->setToken(CryptoManager::generateToken());
+            devicePaired->setNounce(CryptoManager::generateNonce());
+            devicePaired->setPersistent(true);
+
+            //Remove all previous MAC 
+            ds.cleanMACDevices(*devicePaired);
+
+            //Send authentification data
+            std::string signature;
+            bool cpHMAC = CryptoManager::computeHMAC(devicePaired->getToken(), devicePaired->getNonce(), signature);
+            if (!cpHMAC) return { procError::InternalError };
+
+            json::sendAuthentificationData(wsDevicePaired->getWebSocket(), devicePaired->getToken(), devicePaired->getNonce(), signature);
+            
+            json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
+
+        }
+
+        if (check.remainingAttempts) {
+
+            return { procError::None };
+        }
+
+        return { procError::PairingReject };
+
+    }
+
+    wsClientSession::processReturn wsClientSession::deviceReject(const JsonDocument& doc) {
+
+        if (!_device.isWebAdmin()) return { procError::InvalidCommand };
+
+        JsonObjectConst data = doc["data"].as<JsonObjectConst>();
+        if (data.isNull()) return { procError::InvalidData };
+
+        dUID_t dUID = data["uID"] | "";
+        if (dUID == "") return { procError::InvalidData };
+
+        devices& ds = _device.getServices()->getDevices();
+        wsClientSessionManager& csManager = _device.getServices()->getCSManager();
+            
+        LOG_APPLICATION(pmg::core::log::PAIRING, "Reject device %s", dUID.c_str());
+
+        device* deviceRejected = ds.get(dUID);
+        if (deviceRejected != nullptr) {
+            deviceRejected->setPersistent(false);
+            // if closing return true so it means websocket is connected so no need to send the list (it will be done automatically)
+            if (csManager.close(dUID, static_cast<uint32_t>(procError::PairingReject), getErrorMessage(procError::PairingReject))) {
+                json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
+            }
         }
 
         return { procError::None };

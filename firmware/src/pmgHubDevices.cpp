@@ -49,4 +49,16 @@ namespace pmgHub {
         d.stopListenSensors();
     }
 
+    //Unregistered all devices with the same MAC address
+    void devices::cleanMACDevices(const device& d) {
+
+        for (auto it = _devices.begin(); it != _devices.end();) {
+            device& current = it->second;
+            if (current.getUID() == d.getUID() || current.getMAC() != d.getMAC()) { ++it; continue; }
+            ++it;
+            unregister(current);
+        }
+
+    }
+
 }

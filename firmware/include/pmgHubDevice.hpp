@@ -45,6 +45,9 @@ namespace pmgHub {
 
             const dUID_t& getUID() const;
             const std::string& getMAC() const; 
+            const token_t& getToken() const;
+            const std::string& getNonce() const;
+
             bool isWebAdmin() const;
             bool isConnected() const;
             bool isPersistent() const;
@@ -55,6 +58,8 @@ namespace pmgHub {
             void setConnected(bool conn);
             void setPersistent(bool p);
             void setPairing(bool p);
+            void setToken(const token_t token);
+            void setNounce(const std::string nonce);
 
             void startListenAllSensors();
             //void startListenSensors(const std::vector<sensorId>& sensors);

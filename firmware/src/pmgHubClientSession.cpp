@@ -159,7 +159,7 @@ namespace pmgHub {
         
             //Send pairing requests to admins
             JsonDocument msg;
-            msg["type"] = "device.identify";
+            msg["type"] = "pairing.pending";
             _ws.sendJson(msg);
 
             json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());

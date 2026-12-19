@@ -156,8 +156,12 @@ namespace pmgHub {
             _authHasBeenRequested = true; // Flag the session as authenticated for the internal mechanism - so heartbeat will not close the connection
             _device.setMAC(mac);
             pairing.addPairingDevice(_device, pairingCode);
-            
+        
             //Send pairing requests to admins
+            JsonDocument msg;
+            msg["type"] = "device.identify";
+            _ws.sendJson(msg);
+
             json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
 
             return { procError::None };

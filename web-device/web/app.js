@@ -401,5 +401,5 @@ window.addEventListener("pagehide", () => {
 //     }
 });
 
-hubUrlInput.value = "http://localhost:3000";
-//hubUrlInput.value = "http://192.168.1.65";
+//hubUrlInput.value = "http://localhost:3000";
+hubUrlInput.value = "http://192.168.1.65";

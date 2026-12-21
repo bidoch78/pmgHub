@@ -1,9 +1,11 @@
+#include <pmgHubStorage.hpp>
 #include <pmgHubDevices.hpp>
 #include <pmgHubDevice.hpp>
 #include <pmgUtils.hpp>
-
+#include <pmgHubServices.hpp>
 #include <pmgLog.hpp>
 #include <pmgHubConfigLog.h>
+#include <LittleFS.h>
 
 namespace pmgHub {
 
@@ -33,6 +35,18 @@ namespace pmgHub {
         return &it->second;
     }
 
+    device* devices::getByMAC(const std::string& mac) {
+
+        if (mac.empty()) return nullptr;
+
+        for (auto& [key, current] : _devices) {
+            if (current.getMAC() == mac) return &current;
+        }
+
+        return nullptr;
+
+    }
+
     void devices::unregister(device& d) {
         LOG_APPLICATION(pmg::core::Log::STDOUTPUT, "unregister device %s", d.getUID().c_str());
         d.stopListenSensors();
@@ -58,6 +72,122 @@ namespace pmgHub {
             ++it;
             unregister(current);
         }
+
+    }
+
+    /** USE WHEN A DEVICE IS CONNECTED
+     * server has created a new device and attach the websocket
+     * the goal is to transfert the persistant info (like token ..) to this new device
+     */
+    void devices::swapDevice(device& from, device& to) {
+
+        if (&from == &to) return;
+
+        to._token = from._token;
+        to._isWebAdmin = from._isWebAdmin;
+        to._connected = from._connected;
+        to._pairing = from._pairing;
+        to._persistent = from._persistent;
+        to._name = from._name;
+        to._mac = from._mac;
+        to._nonce = from._nonce;
+        to._listenSensors = from._listenSensors;
+        
+        //Create a copy of the map
+        to._sensors = from._sensors;
+
+        // device_to.typeUnits = device_from.typeUnits;
+
+        unregister(from);
+
+    }
+
+    void devices::save() {
+
+        JsonDocument doc;
+        JsonArray devicesArray = doc.to<JsonArray>();
+        size_t countRegDevices = 0;
+
+        for (const auto& [uid, dev] : _devices) {
+
+            if (!dev._persistent || isTokenEmpty(dev._token)) {
+                continue;
+            }
+
+            JsonObject deviceJson = devicesArray.add<JsonObject>();
+
+            deviceJson["token"] = dev._token;
+            deviceJson["mac"] = dev._mac;
+            deviceJson["name"] = dev._name;
+            countRegDevices++;
+
+        }        
+
+        storageWriteFile cFile = _services->getStorage().getDataFile(devices::filename);
+
+        if (!cFile.open()) {
+            LOG_SYSTEM(pmg::core::Log::STORAGE, cFile.getError().c_str());
+            return;
+        }
+        
+        size_t expectedSize = measureJson(doc);
+        size_t bytesWritten = serializeJson(doc, cFile.get());
+        
+        if (bytesWritten != expectedSize) {
+            LOG_SYSTEM(pmg::core::Log::STORAGE, "Failed to write registered devices.");
+            cFile.abort();
+            return;
+        }
+
+        if (!cFile.close()) {
+            LOG_SYSTEM(pmg::core::Log::STORAGE, cFile.getError().c_str());
+            return;
+        }
+        
+        LOG_SYSTEM(pmg::core::Log::STORAGE, "Saved %uz registered devices", countRegDevices);
+
+    }
+
+    void devices::load() {
+
+        if (!_services->getStorage().isDataReady()) {
+           LOG_SYSTEM(pmg::core::Log::STARTUP, "Impossible to load devices. Storage not ready");
+           return;
+        }
+        
+        fs::LittleFSFS& dataFS = _services->getStorage().getDataFS();
+
+        if (!dataFS.exists(devices::filename)) return;
+
+        File file = LittleFS.open(devices::filename, "r");
+
+        JsonDocument doc;
+        DeserializationError error = deserializeJson(doc, file);
+        file.close();
+
+        if (error) {
+            LOG_APPLICATION(Log::STARTUP, "%s file is corrupted. Impossible to read JSON", devices::filename);
+            return;
+        }
+
+        JsonArray devicesArray = doc.as<JsonArray>();
+        for (JsonObject deviceOnFile : devicesArray) {
+
+            if (!deviceOnFile["token"].is<const char*>() || !deviceOnFile["mac"].is<const char*>()) continue;
+            
+            const std::string name = deviceOnFile["name"] | "";
+            const std::string mac = deviceOnFile["mac"];
+            const std::string token = deviceOnFile["token"];
+
+            device& dev = registerDevice();
+            dev.setToken(token);
+            dev.setMAC(mac);
+            if (!name.empty()) dev.setName(name);
+            dev.setPersistent(true);
+
+        }
+
+        LOG_APPLICATION(Log::STARTUP, "Loaded %zu registered devices", _devices.size());
 
     }
 

@@ -21,12 +21,13 @@ namespace pmgHub {
         void deviceRegisteredToJson(JsonArray deviceArray, const devices& devices);
 
         void sensorsDataToJson(JsonObject data, const std::vector<pmg::core::sensor::sensorData>& sdata);
-        //void sendDevicesListToAdmin(pmgHub::services& serv);
-        //void sendPairingListToAdmin(pmgHub::services& serv);
+        void sendPairingPending(pmg::core::webSocket& ws);
         void sendPairingRemainingTimeToAdmin(pmgHub::services& serv, uint32_t ms);
         void sendRegisteredAndPairingReqDevicesToAdmin(pmgHub::services& serv);
         void sendAuthentificationData(pmg::core::webSocket& ws, const token_t& token, const std::string& nonce, const std::string&signature);
         void sendPairingWrongCode(pmg::core::webSocket& ws, const dUID_t& duid, uint32_t remainingAttempts);
+        void sendIdentify(pmg::core::webSocket& ws);
+
 
         class chunkedJsonData {
 

@@ -94,56 +94,6 @@ namespace pmgHub::json {
 
     }
 
-    // void sendDevicesListToAdmin(pmgHub::services& serv) {
-        
-    //     JsonDocument msg;
-    //     msg["type"] = "devices.list";
-    //     JsonObject jData = msg["data"].to<JsonObject>();        
-
-    //     wsClientSession* anAdminAccount = serv.getCSManager().getFirstAdmin();
-
-    //     if (anAdminAccount == nullptr) return;
-
-    //     pmgHub::json::chunkedJsonData chunker(msg, [&]() {
-    //         serv.getCSManager().broadcastToWebAdmin(msg);
-    //     }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin        
-
-    //     serv.getDevices().forEachRegisteredDevices([&](dUID_t id, const device& d) {
-    //         chunker.add(jData, [&](JsonObject obj) {
-    //             deviceToJson(obj, d);
-    //         });
-    //     });
-
-    //     chunker.finish(jData);
-
-    // }
-
-    // void sendPairingListToAdmin(pmgHub::services& serv) {
-
-    //     JsonDocument msg;
-    //     msg["type"] = "pairing.requests";
-    //     JsonObject jData = msg["data"].to<JsonObject>();              
-
-    //     wsClientSession* anAdminAccount = serv.getCSManager().getFirstAdmin();
-
-    //     if (anAdminAccount == nullptr) return;
-
-    //     pmgHub::json::chunkedJsonData chunker(msg, [&]() {
-    //         serv.getCSManager().broadcastToWebAdmin(msg);
-    //     }, anAdminAccount->getWebSocket().tx().getBufferSize() - 100); //add bit of margin            
-
-    //     serv.getPairing().forEach([&](const device* d) {
-    //         if (d == nullptr) return;
-    //         chunker.add(jData, [&](JsonObject obj) {
-    //             obj["mac"] = d->getMAC();
-    //             obj["uID"] = d->getUID();
-    //         });
-    //     });
-
-    //     chunker.finish(jData);
-
-    // }
-
     void sendRegisteredAndPairingReqDevicesToAdmin(pmgHub::services& serv) {
 
         JsonDocument msg;
@@ -178,6 +128,14 @@ namespace pmgHub::json {
 
     }
 
+    void sendPairingPending(pmg::core::webSocket& ws) {
+
+        JsonDocument msg;
+        msg["type"] = "pairing.pending";
+
+        ws.sendJson(msg);        
+    }
+
     void sendPairingRemainingTimeToAdmin(pmgHub::services& serv, uint32_t ms) {
 
         JsonDocument msg;
@@ -194,7 +152,7 @@ namespace pmgHub::json {
         msg["type"] = "device.authenticated";
         JsonObject jData = msg["data"].to<JsonObject>();      
         
-        jData["token"] = token; 
+        if (!isTokenEmpty(token)) jData["token"] = token; 
         jData["nonce"] = nonce;
         jData["signature"] = signature;
 
@@ -211,6 +169,15 @@ namespace pmgHub::json {
         jData["uID"] = duid; 
         jData["remainingAttempts"] = remainingAttempts;
 
+        ws.sendJson(msg);
+
+    }
+
+    void sendIdentify(pmg::core::webSocket& ws) {
+
+        JsonDocument msg;
+        msg["type"] = "device.identify";
+                
         ws.sendJson(msg);
 
     }

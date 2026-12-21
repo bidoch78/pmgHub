@@ -12,6 +12,7 @@ namespace pmgHub {
     using dUID_t = std::string;
 
     class device : public servicesBase {
+        friend class devices;
 
         private:
 
@@ -47,6 +48,7 @@ namespace pmgHub {
             const std::string& getMAC() const; 
             const token_t& getToken() const;
             const std::string& getNonce() const;
+            const std::string& getName() const;
 
             bool isWebAdmin() const;
             bool isConnected() const;
@@ -60,6 +62,7 @@ namespace pmgHub {
             void setPairing(bool p);
             void setToken(const token_t token);
             void setNounce(const std::string nonce);
+            void setName(const std::string name);
 
             void startListenAllSensors();
             //void startListenSensors(const std::vector<sensorId>& sensors);

@@ -7,6 +7,8 @@
 namespace pmgHub {
 
     using token_t = std::string;
+    inline bool isTokenEmpty(const token_t& token) { return token.empty(); }
+    inline token_t emptyToken() { return {}; }
 
     class CryptoManager {
         

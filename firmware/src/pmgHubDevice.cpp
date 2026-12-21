@@ -47,6 +47,9 @@ namespace pmgHub {
     const std::string& device::getNonce() const { return _nonce; }
     void device::setNounce(const std::string nonce) { _nonce = nonce; }
 
+    const std::string& device::getName() const { return _name; }
+    void device::setName(const std::string name) { _name = name; }
+
     void device::startListenAllSensors() {
 
         _sensors.clear();

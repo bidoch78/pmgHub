@@ -10,6 +10,8 @@ namespace pmgHub {
 
         private:
 
+            inline static char* filename = "paired-devices.json";
+
             std::map<dUID_t, device> _devices;
             
         public:
@@ -25,6 +27,10 @@ namespace pmgHub {
             void disconnectDevice(device& d);
             void cleanMACDevices(const device& d);
 
+            void swapDevice(device& from, device& to);
+            void save();
+            void load();
+
             template<typename Func> 
             void forEachRegisteredDevices(Func&& func) const {
 
@@ -36,6 +42,8 @@ namespace pmgHub {
             }
 
             device* get(const dUID_t& uID);
+            device* getByMAC(const std::string& mac);
+
     };
     
 }

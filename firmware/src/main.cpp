@@ -52,6 +52,9 @@ void setup()
 
     ////////////////////
 
+    LOG_SYSTEM(pmg::core::Log::STARTUP, "Read registered devices");
+    myDevices.load();
+
     LOG_SYSTEM(pmg::core::Log::STARTUP, "WebServer init");
     myWebServer.initialize();
 

@@ -1,9 +1,7 @@
-// #include <pmgHubConfig.h>
 #include <pmgHubWebCredentials.hpp>
-// #include <LittleFS.h>
-// #include <pmgHubServices.h>
+#include <pmgHubStorage.hpp>
 #include <ArduinoJson.h>
-// #include <pmgHubCryptoManager.h>
+#include <pmgLog.hpp>
 
 namespace pmgHub {
 
@@ -65,17 +63,11 @@ namespace pmgHub {
 
         const JsonDocument credentials = readCredentials();
 
-        //Serial.printf("Credentials read: %s\n", credentials.as<std::string>().c_str());
-
         if (!credentials.is<JsonObjectConst>() || credentials.size() == 0) return false;
 
         const std::string algorithm = credentials["algorithm"].as<std::string>();
 
-        //Serial.printf("Verifying password using algorithm: %s\n", algorithm.c_str());
-
         if (algorithm == "pbkdf2-sha256") {
-                        
-            //Serial.println("Verifying password using PBKDF2-HMAC-SHA256...");
 
             const std::string salt = credentials["salt"].as<std::string>();
             const std::string expectedHash = credentials["hash"].as<std::string>();
@@ -98,32 +90,31 @@ namespace pmgHub {
     bool webCredentials::initializeCredentials(const std::string& password) {
                 
         if (password.empty()) return false;
-        if (hasCredentials()) return false;
+        
+        //Test if a file already exists
+        constexpr const char* finalPath = "/credentials.json";
+
         if (!_services.getStorage().isDataReady()) return false;
 
-        fs::LittleFSFS& fs = _services.getStorage().getDataFS();
-
-        constexpr const char* tempPath = "/credentials.tmp";
-        constexpr const char* finalPath = "/credentials.json";    
-
-        // Prevent overwriting existing credentials
-        if (fs.exists(finalPath)) {
-            fs.remove(tempPath);
+        if (_services.getStorage().getDataFS().exists(finalPath)) {
+            LOG_SYSTEM(pmg::core::Log::STORAGE, "Credentials file already exists.");
             return false;
         }
 
-        // Save credentials
+        if (hasCredentials()) return false;
+
         std::string salt = pmgHub::CryptoManager::generateSalt();
         if (salt.empty()) return false;
 
         std::string hash;
         if (!pmgHub::CryptoManager::hashPassword(password, salt, hash, pmgHub::config::PBKDF2_HMAC_SHA256_iterations)) {
-            Serial.println("Failed to hash password.");
             return false;        
         }
 
         if (hash.empty()) return false;
 
+        storageWriteFile cFile = _services.getStorage().getDataFile(finalPath);    
+        
         JsonDocument doc;
 
         doc["algorithm"] = "pbkdf2-sha256";
@@ -131,31 +122,26 @@ namespace pmgHub {
         doc["salt"] = salt;
         doc["hash"] = hash;
 
-        File file = fs.open(tempPath, "w");
-        if (!file) {
-            Serial.println("Failed to open credentials file for writing.");
+        if (!cFile.open()) {
+            LOG_SYSTEM(pmg::core::Log::STORAGE, cFile.getError().c_str());
             return false;
         }
 
         size_t expectedSize = measureJson(doc);
-        size_t bytesWritten = serializeJson(doc, file);
-        file.flush();
-        file.close();
-
+        size_t bytesWritten = serializeJson(doc, cFile.get());
+       
         if (bytesWritten != expectedSize) {
-            Serial.println("Failed to write credentials.");
-            fs.remove(tempPath);
+            LOG_SYSTEM(pmg::core::Log::STORAGE, "Failed to write credentials.");
+            cFile.abort();
             return false;
         }
 
-        if (!fs.rename(tempPath, finalPath)) {
-            Serial.println("Failed to rename credentials file.");
-            fs.remove(tempPath);
+        if (!cFile.close()) {
+            LOG_SYSTEM(pmg::core::Log::STORAGE, cFile.getError().c_str());
             return false;
         }
 
-        Serial.println("Credentials initialized successfully.");
-        return true;
+       return true;
 
     }
 

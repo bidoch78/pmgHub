@@ -286,7 +286,6 @@ namespace pmgHub {
 
     }
 
-
     wsClientSession::processReturn wsClientSession::pairingCode(const JsonDocument& doc) {
 
         if (!_device.isWebAdmin()) return { procError::InvalidCommand };

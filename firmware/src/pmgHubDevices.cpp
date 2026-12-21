@@ -144,7 +144,7 @@ namespace pmgHub {
             return;
         }
         
-        LOG_SYSTEM(pmg::core::Log::STORAGE, "Saved %uz registered devices", countRegDevices);
+        LOG_SYSTEM(pmg::core::Log::STORAGE, "Saved %zu registered devices", countRegDevices);
 
     }
 
@@ -157,16 +157,19 @@ namespace pmgHub {
         
         fs::LittleFSFS& dataFS = _services->getStorage().getDataFS();
 
-        if (!dataFS.exists(devices::filename)) return;
+        if (!dataFS.exists(devices::filename)) {
+            LOG_SYSTEM(pmg::core::Log::STORAGE, "%s file does not exist. No registered devices to load", devices::filename);
+            return;
+        }
 
-        File file = LittleFS.open(devices::filename, "r");
+        File file = dataFS.open(devices::filename, "r");
 
         JsonDocument doc;
         DeserializationError error = deserializeJson(doc, file);
         file.close();
 
         if (error) {
-            LOG_APPLICATION(Log::STARTUP, "%s file is corrupted. Impossible to read JSON", devices::filename);
+            LOG_SYSTEM(Log::STARTUP, "%s file is corrupted. Impossible to read JSON", devices::filename);
             return;
         }
 
@@ -187,7 +190,7 @@ namespace pmgHub {
 
         }
 
-        LOG_APPLICATION(Log::STARTUP, "Loaded %zu registered devices", _devices.size());
+        LOG_SYSTEM(Log::STARTUP, "Loaded %zu registered devices", _devices.size());
 
     }
 

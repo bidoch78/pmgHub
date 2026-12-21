@@ -189,6 +189,8 @@ namespace pmgHub {
                         //Send auth
                         json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
 
+                         return { procError::None };
+
                     }
                     else {
                         LOG_APPLICATION(pmg::core::log::PAIRING, "Device %s (uID: %s) - Signature error", mac.c_str(), dev->getUID().c_str());

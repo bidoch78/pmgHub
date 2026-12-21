@@ -187,7 +187,7 @@ namespace pmgHub {
 
         }
 
-        LOG_APPLICATION(Log::STARTUP, "Loaded %u registered devices", (unsigned int)_devices.size());
+        LOG_APPLICATION(Log::STARTUP, "Loaded %zu registered devices", _devices.size());
 
     }
 

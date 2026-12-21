@@ -10,7 +10,7 @@ namespace pmgHub {
 
         private:
 
-            inline static char* filename = "paired-devices.json";
+            inline static char* filename = "/paired-devices.json";
 
             std::map<dUID_t, device> _devices;
             

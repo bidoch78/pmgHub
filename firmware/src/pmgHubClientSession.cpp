@@ -364,7 +364,7 @@ namespace pmgHub {
             deviceRejected->setPersistent(false);
 
             // if closing return true so it means websocket is connected so no need to send the list (it will be done automatically)
-            if (csManager.close(dUID, static_cast<uint32_t>(procError::PairingReject), getErrorMessage(procError::PairingReject))) {
+            if (!csManager.close(dUID, static_cast<uint32_t>(procError::PairingReject), getErrorMessage(procError::PairingReject))) {
                 json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
             }
 

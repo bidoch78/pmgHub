@@ -315,6 +315,7 @@ namespace pmgHub {
             devicePaired->setToken(CryptoManager::generateToken());
             devicePaired->setNounce(CryptoManager::generateNonce());
             devicePaired->setPersistent(true);
+            devicePaired->setConnected(true);
 
             //Remove all previous MAC 
             ds.cleanMACDevices(*devicePaired);

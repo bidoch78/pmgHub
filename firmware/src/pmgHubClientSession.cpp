@@ -179,11 +179,13 @@ namespace pmgHub {
 
                         LOG_APPLICATION(pmg::core::log::PAIRING, "Device %s (uID: %s) accepted", mac.c_str(), dev->getUID().c_str());
 
+                        _authHasBeenRequested = true; // Flag the session as authenticated
+                    
                         //Update the connection device with dev
                         refToDevices.swapDevice(*dev, _device);
                         _device.setNounce(nonce); //keep the new nonce
                         _device.setConnected(true);
-
+                        
                         json::sendAuthentificationData(_ws, emptyToken(), nonce, signature);
 
                         //Send auth

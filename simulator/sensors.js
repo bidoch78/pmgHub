@@ -35,32 +35,31 @@ class Sensors {
         this._lastUpdate = null;
 
         this._sensors = [
-            { info: { id: "engine.airpressure", category: "ENGINE", name: "Air Pressure", type: "pressure", rate: Sensors.rates.HIGH }, sim: { dtype: 'range', data: [ 0, 5], out: [ -0.5, 2], unit: 'psi' }, unit: null, read: null, _data: null },
-            { info: { id: "engine.coolant-temp", category: "ENGINE", name: "Coolant Temperature", type: "temperature", rate: Sensors.rates.LOW }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0, 120 ], unit: 'celcius' }, unit: null, read: null, _data: null },
-            { info: { id: "engine.wb-left", category: "ENGINE", name: "WB Left", type: "fuelmixture", rate: Sensors.rates.HIGH }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0.68, 1.36 ], unit: 'fuelmixture' }, unit: null, read: null, _data: null },
-            { info: { id: "engine.wb-right", category: "ENGINE", name: "WB Right", type: "fuelmixture", rate: Sensors.rates.HIGH }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0.68, 1.36 ], unit: 'fuelmixture' }, unit: null, read: null, _data: null },
-            { info: { id: "engine.oil-pressure", category: "ENGINE", name: "Oil Pressure", type: "pressure", rate: Sensors.rates.MEDIUM }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0, 7 ], unit: 'psi' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.ENGINE_AIRPRESSURE, category: "ENGINE", name: "Air Pressure", type: "pressure", rate: Sensors.rates.HIGH }, sim: { dtype: 'range', data: [ 0, 5], out: [ -0.5, 2], unit: 'psi' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.ENGINE_COOLANTTEMP, category: "ENGINE", name: "Coolant Temperature", type: "temperature", rate: Sensors.rates.LOW }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0, 120 ], unit: 'celcius' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.ENGINE_WB_LEFT, category: "ENGINE", name: "WB Left", type: "fuelmixture", rate: Sensors.rates.HIGH }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0.68, 1.36 ], unit: 'fuelmixture' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.ENGINE_WB_RIGHT, category: "ENGINE", name: "WB Right", type: "fuelmixture", rate: Sensors.rates.HIGH }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0.68, 1.36 ], unit: 'fuelmixture' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.ENGINE_OIL_PRESSURE, category: "ENGINE", name: "Oil Pressure", type: "pressure", rate: Sensors.rates.MEDIUM }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0, 7 ], unit: 'psi' }, unit: null, read: null, _data: null },
 
-            { info: { id: "fuel.pressure", category: "FUEL", name: "Fuel Pressure", type: "pressure", rate: Sensors.rates.MEDIUM }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0, 5 ], unit: 'psi' }, unit: null, read: null, _data: null },
-            { info: { id: "fuel.level", category: "FUEL", name: "Fuel Level", type: "percentage", rate: Sensors.rates.LOW }, sim: { dtype: 'range', data: [ 0, 12 ], out: [ 0, 100 ], unit: 'percentage' }, unit: null, read: null, _data: null },
-            //{ info: { id: "fuel.level-low-warning", category: "FUEL", name: "Fuel Low Warning", rate: Sensors.rates.LOW, type: "bool" }, sim: { dtype: 'pull', data: [ 0, 12], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.FUEL_PRESSURE, category: "FUEL", name: "Fuel Pressure", type: "pressure", rate: Sensors.rates.MEDIUM }, sim: { dtype: 'range', data: [ 0, 5 ], out: [ 0, 5 ], unit: 'psi' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.FUEL_LEVEL, category: "FUEL", name: "Fuel Level", type: "percentage", rate: Sensors.rates.LOW }, sim: { dtype: 'range', data: [ 0, 12 ], out: [ 0, 100 ], unit: 'percentage' }, unit: null, read: null, _data: null },
+        
+            { info: { id: Sensors.sensorId.TRANS_OIL_TEMP, category: "TRANSMISSION", name: "T. Oil Temperature", type: "temperature", rate: Sensors.rates.MEDIUM }, sim: { dtype: "range", data: [ 0, 12 ], out: [ 0, 120 ], unit: 'celcius' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_SOL_A, category: "TRANSMISSION", name: "T. SolA", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_SOL_B, category: "TRANSMISSION", name: "T. SolB", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_SOL_LC, category: "TRANSMISSION", name: "T. SolLC", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_GEARSEL_NA, category: "TRANSMISSION", name: "T. Selector NA", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_GEARSEL_1, category: "TRANSMISSION", name: "T. Selector 1", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_GEARSEL_2, category: "TRANSMISSION", name: "T. Selector 2", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_GEARSEL_D, category: "TRANSMISSION", name: "T. Selector D", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_GEARSEL_R, category: "TRANSMISSION", name: "T. Selector R", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
 
-            { info: { id: "trans.oil-temp", category: "TRANSMISSION", name: "T. Oil Temperature", type: "temperature", rate: Sensors.rates.MEDIUM }, sim: { dtype: "range", data: [ 0, 12 ], out: [ 0, 120 ], unit: 'celcius' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.sol-a", category: "TRANSMISSION", name: "T. SolA", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.sol-b", category: "TRANSMISSION", name: "T. SolB", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.sol-lockconv", category: "TRANSMISSION", name: "T. SolLC", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.gearsel-na", category: "TRANSMISSION", name: "T. Selector NA", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.gearsel-1", category: "TRANSMISSION", name: "T. Selector 1", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.gearsel-2", category: "TRANSMISSION", name: "T. Selector 2", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.gearsel-d", category: "TRANSMISSION", name: "T. Selector D", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.gearsel-r", category: "TRANSMISSION", name: "T. Selector R", type: "bool", rate: Sensors.rates.MEDIUM }, sim: { dtype: "pull", data: [ 0, 12 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
-
-            { info: { id: "env.daynight", category: "ENV", name: "Day/Night", type: "bool", rate: Sensors.rates.LOW }, sim: { dtype: "pull", data: [ 0, 5 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.ENV_DAYNIGHT, category: "ENV", name: "Day/Night", type: "bool", rate: Sensors.rates.LOW }, sim: { dtype: "pull", data: [ 0, 5 ], out: [ 0, 1 ], unit: 'bool' }, unit: null, read: null, _data: null },
 
             // Virtual sensors
-            { info: { id: "trans.gearsel", category: "TRANSMISSION", name: "T. Gear", type: "virtual", rate: Sensors.rates.MEDIUM }, sim: { dtype: "virtual", data: null, out: [], unit: 'default' }, unit: null, read: null, _data: null },
-            { info: { id: "trans.selector", category: "TRANSMISSION", name: "T. Selector", type: "virtual", rate: Sensors.rates.MEDIUM }, sim: { dtype: "virtual", data: null, out: [], unit: 'default' }, unit: null, read: null, _data: null },
-            { info: { id: "fuel.level-low-warning", category: "FUEL", name: "Fuel Low Warning", type: "virtual", rate: Sensors.rates.LOW }, sim: { dtype: "virtual", data: null, out: [], unit: 'bool' }, unit: null, read: null, _data: null }
+            { info: { id: Sensors.sensorId.TRANS_GEARSEL, category: "TRANSMISSION", name: "T. Gear", type: "virtual", rate: Sensors.rates.MEDIUM }, sim: { dtype: "virtual", data: null, out: [], unit: 'default' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.TRANS_SELECTOR, category: "TRANSMISSION", name: "T. Selector", type: "virtual", rate: Sensors.rates.MEDIUM }, sim: { dtype: "virtual", data: null, out: [], unit: 'default' }, unit: null, read: null, _data: null },
+            { info: { id: Sensors.sensorId.FUEL_LEVEL_LOW, category: "FUEL", name: "Fuel Low Warning", type: "virtual", rate: Sensors.rates.LOW }, sim: { dtype: "virtual", data: null, out: [], unit: 'bool' }, unit: null, read: null, _data: null }
 
         ];
 
@@ -77,14 +76,14 @@ class Sensors {
             item._data = { 'lastread': null, 'count': 0  }
         }
 
-        this.addUserData("trans.sol-a", "", null, 0);
-        this.addUserData("trans.sol-b", "", null, 0);
-        this.addUserData("trans.sol-lockconv", "", null, 0);
-        this.addUserData("trans.gearsel-na", "", null, 0);
-        this.addUserData("trans.gearsel-1", "", null, 0);
-        this.addUserData("trans.gearsel-2", "", null, 0);
-        this.addUserData("trans.gearsel-d", "", null, 0);
-        this.addUserData("trans.gearsel-r", "", null, 12);
+        // this.addUserData("trans.sol-a", "", null, 0);
+        // this.addUserData("trans.sol-b", "", null, 0);
+        // this.addUserData("trans.sol-lockconv", "", null, 0);
+        // this.addUserData("trans.gearsel-na", "", null, 0);
+        // this.addUserData("trans.gearsel-1", "", null, 0);
+        // this.addUserData("trans.gearsel-2", "", null, 0);
+        // this.addUserData("trans.gearsel-d", "", null, 0);
+        // this.addUserData("trans.gearsel-r", "", null, 12);
 
     }
 
@@ -329,7 +328,7 @@ class Sensors {
 
             switch(item.info.id) {
 
-                case "trans.gearsel":
+                case Sensors.sensorId.TRANS_GEARSEL:
 
                     /* if trans.gearsel-na != 0
 
@@ -350,10 +349,10 @@ class Sensors {
                             value = "-"
                     */
                     
-                    sensorsToRead = [ 'trans.gearsel-na', 'trans.sol-a', 'trans.sol-b', 'trans.sol-lockconv', 'trans.gearsel-r' ];
+                    sensorsToRead = [ Sensors.sensorId.TRANS_GEARSEL_NA, Sensors.sensorId.TRANS_SOL_A, Sensors.sensorId.TRANS_SOL_B, Sensors.sensorId.TRANS_SOL_LC, Sensors.sensorId.TRANS_GEARSEL_R ];
                     sensorsData = this.getReadDataOf(sensorsToRead);
 
-                    const na = sensorsData.has('trans.gearsel-na') && sensorsData.get('trans.gearsel-na').value === 1;
+                    const na = sensorsData.has(Sensors.sensorId.TRANS_GEARSEL_NA) && sensorsData.get(Sensors.sensorId.TRANS_GEARSEL_NA).value === 1;
 
                     // default
                     item.read.value = "-";
@@ -363,14 +362,14 @@ class Sensors {
                     }
                     else {
 
-                        const rev = sensorsData.has('trans.gearsel-r') && sensorsData.get('trans.gearsel-r').value;
+                        const rev = sensorsData.has(Sensors.sensorId.TRANS_GEARSEL_R) && sensorsData.get(Sensors.sensorId.TRANS_GEARSEL_R).value;
                         if (rev) {
                             item.read.value = 1;
                             break;
                         }
                         
-                        const sola = sensorsData.has('trans.sol-a') && sensorsData.get('trans.sol-a').value;
-                        const solb = sensorsData.has('trans.sol-b') && sensorsData.get('trans.sol-b').value;
+                        const sola = sensorsData.has(Sensors.sensorId.TRANS_SOL_A) && sensorsData.get(Sensors.sensorId.TRANS_SOL_A).value;
+                        const solb = sensorsData.has(Sensors.sensorId.TRANS_SOL_B) && sensorsData.get(Sensors.sensorId.TRANS_SOL_B).value;
 
                         if (sola && solb) {
                             item.read.value = 1;
@@ -383,7 +382,7 @@ class Sensors {
                         }
                         else if (sola && solb === 0) {
                             
-                            const sollc = sensorsData.has('trans.sol-lockconv') && sensorsData.get('trans.sol-lockconv').value == 1;
+                            const sollc = sensorsData.has(Sensors.sensorId.TRANS_SOL_LC) && sensorsData.get(Sensors.sensorId.TRANS_SOL_LC).value == 1;
                             item.read.value = sollc ? 5 : 4;
                         
                         }
@@ -391,11 +390,11 @@ class Sensors {
                     }
                     break;
 
-                case "trans.selector":
+                case Sensors.sensorId.TRANS_SELECTOR:
 
                     /*  trans.gearsel-na & trans.gearsel-1 & trans.gearsel-2 & trans.gearsel-d & trans.gearsel-r */
 
-                    sensorsToRead = [ 'trans.gearsel-na', 'trans.gearsel-d', 'trans.gearsel-r', 'trans.gearsel-1', 'trans.gearsel-2' ];
+                    sensorsToRead = [ Sensors.sensorId.TRANS_GEARSEL_NA, Sensors.sensorId.TRANS_GEARSEL_D, Sensors.sensorId.TRANS_GEARSEL_R, Sensors.sensorId.TRANS_GEARSEL_1, Sensors.sensorId.TRANS_GEARSEL_2 ];
                     sensorsData = this.getReadDataOf(sensorsToRead);
 
                     // default
@@ -404,23 +403,23 @@ class Sensors {
                     for(const sel of sensorsToRead) {
                         if (sensorsData.has(sel) && sensorsData.get(sel).value) {
                             switch(sel) {
-                                case "trans.gearsel-na": item.read.value = "NA"; break;
-                                case "trans.gearsel-d": item.read.value = "D"; break;
-                                case "trans.gearsel-r": item.read.value = "R"; break;
-                                case "trans.gearsel-1": item.read.value = "1"; break;
-                                case "trans.gearsel-2": item.read.value = "2"; break;
+                                case Sensors.sensorId.TRANS_GEARSEL_NA: item.read.value = "NA"; break;
+                                case Sensors.sensorId.TRANS_GEARSEL_D: item.read.value = "D"; break;
+                                case Sensors.sensorId.TRANS_GEARSEL_R: item.read.value = "R"; break;
+                                case Sensors.sensorId.TRANS_GEARSEL_1: item.read.value = "1"; break;
+                                case Sensors.sensorId.TRANS_GEARSEL_2: item.read.value = "2"; break;
                             }
                             break;
                         }
                     }
                     break;
 
-                case "fuel.level-low-warning":
+                case Sensors.sensorId.FUEL_LEVEL_LOW:
 
-                    sensorsToRead = [ 'fuel.level' ];
+                    sensorsToRead = [ Sensors.sensorId.FUEL_LEVEL ];
                     sensorsData = this.getReadDataOf(sensorsToRead);                    
 
-                    const flevel = sensorsData.has('fuel.level') && sensorsData.get('fuel.level').value;
+                    const flevel = sensorsData.has(Sensors.sensorId.FUEL_LEVEL) && sensorsData.get(Sensors.sensorId.FUEL_LEVEL).value;
                     item.read.value = (flevel <= 10) ? 1 : 0;
 
                     break;

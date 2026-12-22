@@ -54,7 +54,7 @@ namespace pmgHub::json {
 
         obj["connected"] = d.isConnected();
         obj["mac"] = d.getMAC();
-        obj["name"] = nullptr;
+        obj["name"] = d.getName();
         obj["type"] = d.isWebAdmin() ? "admin": "device";
         obj["uID"] = d.getUID();
 

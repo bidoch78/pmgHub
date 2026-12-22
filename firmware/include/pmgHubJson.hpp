@@ -28,7 +28,6 @@ namespace pmgHub {
         void sendPairingWrongCode(pmg::core::webSocket& ws, const dUID_t& duid, uint32_t remainingAttempts);
         void sendIdentify(pmg::core::webSocket& ws);
 
-
         class chunkedJsonData {
 
             public:

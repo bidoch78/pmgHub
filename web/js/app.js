@@ -556,7 +556,7 @@ function createOrUpdatePairingRequests(device) {
     identity.append(name, mac);
 
     const status = document.createElement("span");
-    status.className = "device-status pairing";
+    status.className = "device-status online pairing";
     status.textContent = "Awaiting approval";
 
     const codeForm = document.createElement("form");

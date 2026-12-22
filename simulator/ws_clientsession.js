@@ -368,6 +368,29 @@ class WSClientSession {
 
     }
 
+    deviceSetName(jsonMessage) {
+
+        if (this._device.isWebAdmin && jsonMessage.data && jsonMessage.data.uID) {
+
+            const devices = this._device.services.getDevices();
+            const csManager = this._device.services.getCSManager();
+
+            const device = devices.getDeviceByuID(jsonMessage.data.uID);
+
+            if (device.persistent) {
+                device.name = jsonMessage.data.name;
+                devices.save();
+                csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
+            }
+
+            return new WSClientSession.processReturn(WSClientSession.procError.None);
+
+        }
+
+        return new WSClientSession.processReturn(WSClientSession.procError.InvalidCommand);
+
+    }
+
     onMessage(rawMessage, isbinary) {
 
         this._rxtx.readData(rawMessage, isbinary);
@@ -414,6 +437,10 @@ class WSClientSession {
                         err = this.deviceReject(message);
                         break;
 
+                    case "device.setname":
+                        err = this.deviceSetName(message);
+                        break;
+
                 }
 
             }
@@ -453,23 +480,6 @@ class WSClientSession {
 
        
 
-        //             case "device.setname":
-
-        //                 if (this._device.isWebAdmin) {
-        //                     if (message.data && message.data.uID && message.data.name !== null) {
-        //                         const device = devices.getDeviceByuID(message.data.uID);
-        //                         if (device.persistent) {
-        //                             device.name = message.data.name;
-        //                             devices.save();
-        //                             csManager.broadcastToWebAdmin(WSRxTx.dType.Json, { type: "devices.list", "data": devices.getDevices(true) });
-        //                         }
-        //                     }
-        //                 }
-        //                 else {
-        //                     boolInvalidCommand = true;
-        //                 }
-
-        //                 break;
 
         }
 

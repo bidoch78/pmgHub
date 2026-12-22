@@ -51,6 +51,10 @@ namespace pmgHub {
                         err = deviceReject(doc);
                         if (err.error == procError::None) return;
                     }
+                    else if (type == "device.setname") {
+                        err = deviceSetName(doc);
+                        if (err.error == procError::None) return;
+                    }
              
                     if (err.error == procError::None) err = { procError::InvalidCommand };
 
@@ -373,6 +377,35 @@ namespace pmgHub {
 
             //Save the registered devices
             if (isPeristent) ds.save();
+
+        }
+
+        return { procError::None };
+
+    }
+
+wsClientSession::processReturn wsClientSession::deviceSetName(const JsonDocument& doc) {
+
+        if (!_device.isWebAdmin()) return { procError::InvalidCommand };
+
+        JsonObjectConst data = doc["data"].as<JsonObjectConst>();
+        if (data.isNull()) return { procError::InvalidData };
+
+        dUID_t dUID = data["uID"] | "";
+        if (dUID.empty()) return { procError::InvalidData };
+
+        devices& ds = _device.getServices()->getDevices();
+        device* d = ds.get(dUID);
+
+        if (d != nullptr) {
+
+            bool isPeristent = d->isPersistent();
+            if (isPeristent) {
+                std::string name = data["name"] | "";
+                d->setName(name);
+                ds.save();
+                json::sendRegisteredAndPairingReqDevicesToAdmin(*_device.getServices());
+            }
 
         }
 

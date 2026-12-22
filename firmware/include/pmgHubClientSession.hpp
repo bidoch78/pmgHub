@@ -53,6 +53,7 @@ namespace pmgHub {
             processReturn deviceIdentify(const JsonDocument& doc);
             processReturn pairingCode(const JsonDocument& doc);
             processReturn deviceReject(const JsonDocument& doc);
+            processReturn deviceSetName(const JsonDocument& doc);
             
         public:
 

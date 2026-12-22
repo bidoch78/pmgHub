@@ -398,7 +398,7 @@ setInterval(() => {
 
     for(const device of devices.getDevicesAuthenticated()) {
         const dtSensor = devices.sensorsValueToSend(device, sensorsValue, sensors);
-        //if (dtSensor.size) csManager.sendToDevice(device.uID, WSRxTx.dType.Json, { 'type': "sensors.value", data: Object.fromEntries(dtSensor) });
+        if (dtSensor.size) csManager.sendToDevice(device.uID, WSRxTx.dType.Json, { 'type': "sensors.value", data: Object.fromEntries(dtSensor) });
     }
 
     //Pairing

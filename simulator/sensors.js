@@ -6,6 +6,29 @@ class Sensors {
         HIGH: 100
     };
 
+    static sensorId = {
+        ENGINE_AIRPRESSURE: 1,
+        ENGINE_COOLANTTEMP: 2,
+        ENGINE_WB_LEFT: 3,
+        ENGINE_WB_RIGHT: 4,
+        ENGINE_OIL_PRESSURE: 5,
+        FUEL_PRESSURE: 6,
+        FUEL_LEVEL: 7,
+        TRANS_OIL_TEMP: 8,
+        TRANS_SOL_A: 9,
+        TRANS_SOL_B: 10,
+        TRANS_SOL_LC: 11,
+        TRANS_GEARSEL_NA: 12,
+        TRANS_GEARSEL_1: 13,
+        TRANS_GEARSEL_2: 14,
+        TRANS_GEARSEL_D: 15,
+        TRANS_GEARSEL_R: 16,
+        ENV_DAYNIGHT: 17,
+        FUEL_LEVEL_LOW: 18,
+        TRANS_GEARSEL: 19,
+        TRANS_SELECTOR: 20
+    };
+
     constructor(services) {
 
         this._services = services;
